@@ -538,13 +538,87 @@ extern class Http {
         and NO_PROXY (or the lowercase versions thereof).
     **/
     @:native("DefaultTransport") static var defaultTransport: go.net.http.RoundTripper;
+    /**
+        ErrAbortHandler is a sentinel panic value to abort a handler.
+        While any panic from ServeHTTP aborts the response to the client,
+        panicking with ErrAbortHandler also suppresses logging of a stack
+        trace to the server's error log.
+    **/
+    @:native("ErrAbortHandler") static var errAbortHandler: go.Error;
+    /**
+        Errors used by the HTTP server.
+    **/
+    @:native("ErrBodyNotAllowed") static var errBodyNotAllowed: go.Error;
+    /**
+        ErrBodyReadAfterClose is returned when reading a [Request] or [Response]
+        Body after the body has been closed. This typically happens when the body is
+        read after an HTTP [Handler] calls WriteHeader or Write on its
+        [ResponseWriter].
+    **/
+    @:native("ErrBodyReadAfterClose") static var errBodyReadAfterClose: go.Error;
+    /**
+        Errors used by the HTTP server.
+    **/
+    @:native("ErrContentLength") static var errContentLength: go.Error;
+    /**
+        ErrHandlerTimeout is returned on [ResponseWriter] Write calls
+        in handlers which have timed out.
+    **/
+    @:native("ErrHandlerTimeout") static var errHandlerTimeout: go.Error;
     @:native("ErrHeaderTooLong") static var errHeaderTooLong: go.Pointer<go.net.http.ProtocolError>;
+    /**
+        Errors used by the HTTP server.
+    **/
+    @:native("ErrHijacked") static var errHijacked: go.Error;
+    /**
+        ErrLineTooLong is returned when reading request or response bodies
+        with malformed chunked encoding.
+    **/
+    @:native("ErrLineTooLong") static var errLineTooLong: go.Error;
     @:native("ErrMissingBoundary") static var errMissingBoundary: go.Pointer<go.net.http.ProtocolError>;
     @:native("ErrMissingContentLength") static var errMissingContentLength: go.Pointer<go.net.http.ProtocolError>;
+    /**
+        ErrMissingFile is returned by FormFile when the provided file field name
+        is either not present in the request or not a file field.
+    **/
+    @:native("ErrMissingFile") static var errMissingFile: go.Error;
+    /**
+        ErrNoCookie is returned by Request's Cookie method when a cookie is not found.
+    **/
+    @:native("ErrNoCookie") static var errNoCookie: go.Error;
+    /**
+        ErrNoLocation is returned by the [Response.Location] method
+        when no Location header is present.
+    **/
+    @:native("ErrNoLocation") static var errNoLocation: go.Error;
     @:native("ErrNotMultipart") static var errNotMultipart: go.Pointer<go.net.http.ProtocolError>;
     @:native("ErrNotSupported") static var errNotSupported: go.Pointer<go.net.http.ProtocolError>;
+    /**
+        ErrSchemeMismatch is returned when a server returns an HTTP response to an HTTPS client.
+    **/
+    @:native("ErrSchemeMismatch") static var errSchemeMismatch: go.Error;
+    /**
+        ErrServerClosed is returned by the [Server.Serve], [ServeTLS], [ListenAndServe],
+        and [ListenAndServeTLS] methods after a call to [Server.Shutdown] or [Server.Close].
+    **/
+    @:native("ErrServerClosed") static var errServerClosed: go.Error;
     @:native("ErrShortBody") static var errShortBody: go.Pointer<go.net.http.ProtocolError>;
+    /**
+        ErrSkipAltProtocol is a sentinel error value defined by Transport.RegisterProtocol.
+    **/
+    @:native("ErrSkipAltProtocol") static var errSkipAltProtocol: go.Error;
     @:native("ErrUnexpectedTrailer") static var errUnexpectedTrailer: go.Pointer<go.net.http.ProtocolError>;
+    /**
+        ErrUseLastResponse can be returned by Client.CheckRedirect hooks to
+        control how redirects are processed. If returned, the next request
+        is not sent and the most recent response is returned with its body
+        unclosed.
+    **/
+    @:native("ErrUseLastResponse") static var errUseLastResponse: go.Error;
+    /**
+        Errors used by the HTTP server.
+    **/
+    @:native("ErrWriteAfterFlush") static var errWriteAfterFlush: go.Error;
     @:native("LocalAddrContextKey") static var localAddrContextKey: go.Pointer<go.net.http.ContextKey>;
     /**
         NoBody is an [io.ReadCloser] with no bytes. Read always returns EOF

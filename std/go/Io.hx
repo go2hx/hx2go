@@ -31,6 +31,40 @@ extern class Io {
         without doing anything.
     **/
     @:native("Discard") static var discard: go.io.Writer;
+    /**
+        EOF is the error returned by Read when no more input is available.
+        (Read must return EOF itself, not an error wrapping EOF,
+        because callers will test for EOF using ==.)
+        Functions should return EOF only to signal a graceful end of input.
+        If the EOF occurs unexpectedly in a structured data stream,
+        the appropriate error is either [ErrUnexpectedEOF] or some other error
+        giving more detail.
+    **/
+    @:native("EOF") static var EOF: go.Error;
+    /**
+        ErrClosedPipe is the error used for read or write operations on a closed pipe.
+    **/
+    @:native("ErrClosedPipe") static var errClosedPipe: go.Error;
+    /**
+        ErrNoProgress is returned by some clients of a [Reader] when
+        many calls to Read have failed to return any data or error,
+        usually the sign of a broken [Reader] implementation.
+    **/
+    @:native("ErrNoProgress") static var errNoProgress: go.Error;
+    /**
+        ErrShortBuffer means that a read required a longer buffer than was provided.
+    **/
+    @:native("ErrShortBuffer") static var errShortBuffer: go.Error;
+    /**
+        ErrShortWrite means that a write accepted fewer bytes than requested
+        but failed to return an explicit error.
+    **/
+    @:native("ErrShortWrite") static var errShortWrite: go.Error;
+    /**
+        ErrUnexpectedEOF means that EOF was encountered in the
+        middle of reading a fixed-size block or data structure.
+    **/
+    @:native("ErrUnexpectedEOF") static var errUnexpectedEOF: go.Error;
 
     /**
         Copy copies from src to dst until either EOF is reached

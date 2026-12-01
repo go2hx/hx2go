@@ -61,6 +61,23 @@ package go;
 extern class Errors {
 
     /**
+        ErrUnsupported indicates that a requested operation cannot be performed,
+        because it is unsupported. For example, a call to [os.Link] when using a
+        file system that does not support hard links.
+        
+        Functions and methods should not return this error but should instead
+        return an error including appropriate context that satisfies
+        
+        	errors.Is(err, errors.ErrUnsupported)
+        
+        either by directly wrapping ErrUnsupported or by implementing an [Is] method.
+        
+        Functions and methods should document the cases in which an error
+        wrapping this will be returned.
+    **/
+    @:native("ErrUnsupported") static var errUnsupported: go.Error;
+
+    /**
         As finds the first error in err's tree that matches target, and if one is found, sets
         target to that error value and returns true. Otherwise, it returns false.
         

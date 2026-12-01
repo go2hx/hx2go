@@ -228,6 +228,12 @@ extern class Dwarf {
     @:native("TagWithStmt") static final tagWithStmt: go.debug.dwarf.Tag;
 
     /**
+        ErrUnknownPC is the error returned by LineReader.ScanPC when the
+        seek PC is not covered by any entry in the line table.
+    **/
+    @:native("ErrUnknownPC") static var errUnknownPC: go.Error;
+
+    /**
         New returns a new [Data] object initialized from the given parameters.
         Rather than calling this function directly, clients should typically use
         the DWARF method of the File type of the appropriate package [debug/elf],

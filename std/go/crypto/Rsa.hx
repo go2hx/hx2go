@@ -46,6 +46,23 @@ extern class Rsa {
     @:native("PSSSaltLengthEqualsHash") static final pSSSaltLengthEqualsHash: go.GoInt;
 
     /**
+        ErrDecryption represents a failure to decrypt a message.
+        It is deliberately vague to avoid adaptive attacks.
+    **/
+    @:native("ErrDecryption") static var errDecryption: go.Error;
+    /**
+        ErrMessageTooLong is returned when attempting to encrypt or sign a message
+        which is too large for the size of the key. When using [SignPSS], this can also
+        be returned if the size of the salt is too large.
+    **/
+    @:native("ErrMessageTooLong") static var errMessageTooLong: go.Error;
+    /**
+        ErrVerification represents a failure to verify a signature.
+        It is deliberately vague to avoid adaptive attacks.
+    **/
+    @:native("ErrVerification") static var errVerification: go.Error;
+
+    /**
         DecryptOAEP decrypts ciphertext using RSA-OAEP.
         
         OAEP is parameterised by a hash function that is used as a random oracle.

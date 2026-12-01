@@ -48,6 +48,10 @@ extern class Zlib {
     **/
     @:native("NoCompression") static final noCompression: go.GoInt;
 
+    @:native("ErrChecksum") static var errChecksum: go.Error;
+    @:native("ErrDictionary") static var errDictionary: go.Error;
+    @:native("ErrHeader") static var errHeader: go.Error;
+
     /**
         NewReader creates a new ReadCloser.
         Reads from the returned ReadCloser read and decompress data from r.

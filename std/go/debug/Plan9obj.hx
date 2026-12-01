@@ -20,6 +20,12 @@ extern class Plan9obj {
     @:native("MagicARM") static final magicARM: go.GoInt;
 
     /**
+        ErrNoSymbols is returned by [File.Symbols] if there is no such section
+        in the File.
+    **/
+    @:native("ErrNoSymbols") static var errNoSymbols: go.Error;
+
+    /**
         NewFile creates a new [File] for accessing a Plan 9 binary in an underlying reader.
         The Plan 9 binary is expected to start at position 0 in the ReaderAt.
     **/

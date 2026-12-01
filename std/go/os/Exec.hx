@@ -92,6 +92,27 @@ package go.os;
 extern class Exec {
 
     /**
+        ErrDot indicates that a path lookup resolved to an executable
+        in the current directory due to ‘.’ being in the path, either
+        implicitly or explicitly. See the package documentation for details.
+        
+        Note that functions in this package do not return ErrDot directly.
+        Code should use errors.Is(err, ErrDot), not err == ErrDot,
+        to test whether a returned error err is due to this condition.
+    **/
+    @:native("ErrDot") static var errDot: go.Error;
+    /**
+        ErrNotFound is the error resulting if a path search failed to find an executable file.
+    **/
+    @:native("ErrNotFound") static var errNotFound: go.Error;
+    /**
+        ErrWaitDelay is returned by [Cmd.Wait] if the process exits with a
+        successful status code but its output pipes are not closed before the
+        command's WaitDelay expires.
+    **/
+    @:native("ErrWaitDelay") static var errWaitDelay: go.Error;
+
+    /**
         Command returns the [Cmd] struct to execute the named program with
         the given arguments.
         

@@ -62,6 +62,15 @@ extern class Strconv {
     @:native("IntSize") static final intSize: go.GoInt;
 
     /**
+        ErrRange indicates that a value is out of range for the target type.
+    **/
+    @:native("ErrRange") static var errRange: go.Error;
+    /**
+        ErrSyntax indicates that a value does not have the right syntax for the target type.
+    **/
+    @:native("ErrSyntax") static var errSyntax: go.Error;
+
+    /**
         AppendBool appends "true" or "false", according to the value of b,
         to dst and returns the extended buffer.
     **/

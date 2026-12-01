@@ -1536,6 +1536,12 @@ extern class Elf {
     @:native("VER_FLG_WEAK") static final VER_FLG_WEAK: go.debug.elf.DynamicVersionFlag;
 
     /**
+        ErrNoSymbols is returned by [File.Symbols] and [File.DynamicSymbols]
+        if there is no such section in the File.
+    **/
+    @:native("ErrNoSymbols") static var errNoSymbols: go.Error;
+
+    /**
         NewFile creates a new [File] for accessing an ELF binary in an underlying reader.
         The ELF binary is expected to start at position 0 in the ReaderAt.
     **/

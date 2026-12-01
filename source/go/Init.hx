@@ -10,7 +10,6 @@ import haxe.macro.Context;
 import haxe.Timer;
 import haxe.io.Path;
 import haxe.hxb.WriterConfig;
-import sys.io.Process;
 
 class Init {
 	@:persistent static var builtLibs = [];
@@ -41,6 +40,9 @@ class Init {
 		}
 		Compiler.addClassPath(librariesOutput);
 
+		var sourceOutput = Path.join([absoluteOutput, "main"]);
+		var newGoMod = initGoMod(sourceOutput);
+
 		var libraries = getGoLibs();
 		if (libraries.length > 0 && builtLibs.join("+") != libraries.join("+")) {
 
@@ -50,10 +52,10 @@ class Init {
 			var libCachePath = Path.join([librariesOutput, ".libset"]);
 			var prevLibCache = FileSystem.exists(libCachePath) ? File.getContent(libCachePath) : "";
 			var forceRebuild = rebuildBool(path, false);
-			if (!forceRebuild && prevLibCache == libCache) {
-				builtLibs = libraries;
-				return;
-			}
+
+			if (newGoMod || prevLibCache != libCache)
+				addGoLibs(sourceOutput, libraries);
+
 			var externDir = Path.join([path, "hx2go-extern"]);
 			if (!FileSystem.exists(externDir)) {
 				fail('hx2go-extern submodule not found at $externDir — run: git submodule update --init hx2go-extern');
@@ -68,7 +70,7 @@ class Init {
 				if (code != 0)
 					Sys.exit(code);
 			}
-			var code = Sys.command(bin, libraries.concat(["-genfile", Path.join([pathstd, "gen"]), librariesOutput, Sys.getCwd()]));
+			var code = Sys.command(bin, libraries.concat(["-moddir", sourceOutput, "-genfile", Path.join([pathstd, "gen"]), librariesOutput, Sys.getCwd()]));
 			if (code != 0)
 				Sys.exit(code);
 			File.saveContent(libCachePath, libCache);
@@ -109,6 +111,44 @@ class Init {
 			i++;
 		}
 		return libs;
+	}
+
+	static function goPackage():String {
+		var goPackage = Context.definedValue("go-package") ?? "main";
+		if (goPackage == "1" || goPackage == "")
+			fail("-D go-package needs a package name, e.g. -D go-package=mypackage");
+		return goPackage;
+	}
+
+	static function initGoMod(sourceOutput:String):Bool {
+		var goMod = Path.join([sourceOutput, "go.mod"]);
+		if (FileSystem.exists(goMod))
+			return false;
+		var std = Path.join([Path.directory(Context.resolvePath("go/Init.hx")), "..", "..", "std"]);
+		FileSystem.createDirectory(sourceOutput);
+		// copy over std's go.mod to source's output
+		File.copy(Path.join([std, "go.mod"]), goMod);
+		File.copy(Path.join([std, "go.sum"]), Path.join([sourceOutput, "go.sum"]));
+		if (Sys.command("go", ["-C", sourceOutput, "mod", "edit", "-module=" + goPackage()]) != 0)
+			fail('cannot create $goMod');
+		return true;
+	}
+
+	static function addGoLibs(sourceOutput:String, libs:Array<String>) {
+		var pkgs = [];
+		var gets = [];
+		for (lib in libs) {
+			var parts = lib.split("@");
+			var libName = StringTools.replace(parts[0], "/...", "");
+			pkgs.push(libName);
+			if (parts.length > 1)
+				gets.push(lib);
+		}
+
+		if (gets.length > 0 && Sys.command("go", ["-C", sourceOutput, "get"].concat(gets)) != 0) {
+			fail('go get ${gets.join(" ")} failed');
+		}
+		Sys.command("go", ["-C", sourceOutput, "list", "-mod=mod", "-e", "-deps", "-f", "{{if .Error}}{{.ImportPath}}: {{.Error}}{{end}}"].concat(pkgs));
 	}
 	// --custom-target go=output
 	public static function init() {
@@ -157,7 +197,6 @@ class Init {
 		var resOutput = Path.join([ absoluteOutput, "resources" ]);
 		var librariesOutput = Path.join([ absoluteOutput, "libs" ]);
 		var sourceOutput = Path.join([ absoluteOutput, "main" ]);
-		var goModOutput = Path.join([ absoluteOutput, "main", "go.mod" ]);
 
 		if (!FileSystem.exists(absoluteOutput)) {
 			FileSystem.createDirectory(absoluteOutput);
@@ -198,25 +237,8 @@ class Init {
 				fail("cannot find HXB! something went wrong, perhaps the onAfterGenerate callback fired too early?");
 			}
 
-			if (!FileSystem.exists(sourceOutput)) {
-				FileSystem.createDirectory(sourceOutput);
-			}
-
-			var goPackage = Context.definedValue("go-package") ?? "main";
-			if (goPackage == "1" || goPackage == "") {
-				fail("-D go-package needs a package name, e.g. -D go-package=mypackage");
-			}
+			var goPackage = goPackage();
 			var noEntry = Context.defined("go-no-entry");
-
-			if (!FileSystem.exists(goModOutput)) {
-				var ps = new Process("go", ["-C", sourceOutput, "mod", "init", goPackage]);
-				ps.exitCode(true);
-				ps.close();
-				// set version
-				var ps = new Process("go", ["-C", sourceOutput, "mod", "edit", "-go=1.26.0"]);
-				ps.exitCode(true);
-				ps.close();
-			}
 
 			final mainClass = Compiler.getConfiguration().mainClass;
 			final mainClassName = mainClass.pack.length > 0 ? '${mainClass.pack.join(".")}.${mainClass.name}' : '${mainClass.name}';

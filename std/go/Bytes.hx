@@ -16,6 +16,11 @@ extern class Bytes {
     @:native("MinRead") static final minRead: go.GoInt;
 
     /**
+        ErrTooLarge is passed to panic if memory cannot be allocated to store data in a buffer.
+    **/
+    @:native("ErrTooLarge") static var errTooLarge: go.Error;
+
+    /**
         Clone returns a copy of b[:len(b)].
         The result may have additional unused capacity.
         Clone(nil) returns nil.

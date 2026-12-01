@@ -26,6 +26,12 @@ package go.mime;
 extern class Multipart {
 
     /**
+        ErrMessageTooLarge is returned by ReadForm if the message form
+        data is too large to be processed.
+    **/
+    @:native("ErrMessageTooLarge") static var errMessageTooLarge: go.Error;
+
+    /**
         FileContentDisposition returns the value of a Content-Disposition header
         with the provided field name and file name.
     **/

@@ -7,6 +7,11 @@ package go.testing;
 extern class Iotest {
 
     /**
+        ErrTimeout is a fake timeout error.
+    **/
+    @:native("ErrTimeout") static var errTimeout: go.Error;
+
+    /**
         DataErrReader changes the way errors are handled by a Reader. Normally, a
         Reader returns an error (typically EOF) from the first Read call after the
         last piece of data is read. DataErrReader wraps a Reader and changes its

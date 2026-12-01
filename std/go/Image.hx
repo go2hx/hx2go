@@ -48,6 +48,10 @@ extern class Image {
     @:native("YCbCrSubsampleRatio444") static final yCbCrSubsampleRatio444: go.image.YCbCrSubsampleRatio;
 
     @:native("Black") static var black: go.Pointer<go.image.Uniform>;
+    /**
+        ErrFormat indicates that decoding encountered an unknown format.
+    **/
+    @:native("ErrFormat") static var errFormat: go.Error;
     @:native("Opaque") static var opaque: go.Pointer<go.image.Uniform>;
     @:native("Transparent") static var transparent: go.Pointer<go.image.Uniform>;
     @:native("White") static var white: go.Pointer<go.image.Uniform>;

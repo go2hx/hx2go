@@ -146,6 +146,48 @@ extern class Fs {
     @:native("ModeType") static final modeType: go.io.fs.FileMode;
 
     /**
+        ErrClosed is returned when operations are attempted on a file that
+        has already been closed, including when Close is called more than once.
+    **/
+    @:native("ErrClosed") static var errClosed: go.Error;
+    /**
+        Generic file system errors.
+        Errors returned by file systems can be tested against these errors
+        using [errors.Is].
+    **/
+    @:native("ErrExist") static var errExist: go.Error;
+    /**
+        Generic file system errors.
+        Errors returned by file systems can be tested against these errors
+        using [errors.Is].
+    **/
+    @:native("ErrInvalid") static var errInvalid: go.Error;
+    /**
+        Generic file system errors.
+        Errors returned by file systems can be tested against these errors
+        using [errors.Is].
+    **/
+    @:native("ErrNotExist") static var errNotExist: go.Error;
+    /**
+        Generic file system errors.
+        Errors returned by file systems can be tested against these errors
+        using [errors.Is].
+    **/
+    @:native("ErrPermission") static var errPermission: go.Error;
+    /**
+        SkipAll is used as a return value from [WalkDirFunc] to indicate that
+        all remaining files and directories are to be skipped. It is not returned
+        as an error by any function.
+    **/
+    @:native("SkipAll") static var skipAll: go.Error;
+    /**
+        SkipDir is used as a return value from [WalkDirFunc] to indicate that
+        the directory named in the call is to be skipped. It is not returned
+        as an error by any function.
+    **/
+    @:native("SkipDir") static var skipDir: go.Error;
+
+    /**
         FileInfoToDirEntry returns a [DirEntry] that returns information from info.
         If info is nil, FileInfoToDirEntry returns nil.
     **/

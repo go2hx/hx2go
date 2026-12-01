@@ -4,6 +4,25 @@ package go.encoding.json.v2;
 extern class Json {
 
     /**
+        ErrUnknownName indicates that a JSON object member could not be
+        unmarshaled because the name is not known to the target Go struct.
+        This error is directly wrapped within a [SemanticError] when produced.
+        
+        The name of an unknown JSON object member can be extracted as:
+        
+        	err := ...
+        	serr, ok := errors.AsType[*json.SemanticError](err)
+        	if ok && serr.Err == json.ErrUnknownName {
+        		ptr := serr.JSONPointer // JSON pointer to unknown name
+        		name := ptr.LastToken() // unknown name itself
+        		...
+        	}
+        
+        This error is only returned if [RejectUnknownMembers] is true.
+    **/
+    @:native("ErrUnknownName") static var errUnknownName: go.Error;
+
+    /**
         DefaultOptionsV2 is the full set of all options that define v2 semantics.
         It is equivalent to the set of options in [encoding/json.DefaultOptionsV1]
         all being set to false. All other options are not present.

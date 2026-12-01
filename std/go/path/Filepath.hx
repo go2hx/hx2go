@@ -16,6 +16,23 @@ extern class Filepath {
     @:native("Separator") static final separator: go.Rune;
 
     /**
+        ErrBadPattern indicates a pattern was malformed.
+    **/
+    @:native("ErrBadPattern") static var errBadPattern: go.Error;
+    /**
+        SkipAll is used as a return value from [WalkFunc] to indicate that
+        all remaining files and directories are to be skipped. It is not returned
+        as an error by any function.
+    **/
+    @:native("SkipAll") static var skipAll: go.Error;
+    /**
+        SkipDir is used as a return value from [WalkFunc] to indicate that
+        the directory named in the call is to be skipped. It is not returned
+        as an error by any function.
+    **/
+    @:native("SkipDir") static var skipDir: go.Error;
+
+    /**
         Abs returns an absolute representation of path.
         If the path is not absolute it will be joined with the current
         working directory to turn it into an absolute path. The absolute

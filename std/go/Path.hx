@@ -13,6 +13,11 @@ package go;
 extern class Path {
 
     /**
+        ErrBadPattern indicates a pattern was malformed.
+    **/
+    @:native("ErrBadPattern") static var errBadPattern: go.Error;
+
+    /**
         Base returns the last element of path.
         Trailing slashes are removed before extracting the last element.
         If the path is empty, Base returns ".".

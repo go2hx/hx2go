@@ -118,6 +118,31 @@ extern class Jsontext {
     @:native("BeginObject") static var beginObject: go.encoding.json.jsontext.Token;
     @:native("EndArray") static var endArray: go.encoding.json.jsontext.Token;
     @:native("EndObject") static var endObject: go.encoding.json.jsontext.Token;
+    /**
+        ErrDuplicateName indicates that a JSON token could not be
+        encoded or decoded because it results in a duplicate JSON object name.
+        This error is directly wrapped within a [SyntacticError] when produced.
+        
+        The name of a duplicate JSON object member can be extracted as:
+        
+        	err := ...
+        	serr, ok := errors.AsType[*jsontext.SyntacticError](err)
+        	if ok && serr.Err == jsontext.ErrDuplicateName {
+        		ptr := serr.JSONPointer // JSON pointer to duplicate name
+        		name := ptr.LastToken() // duplicate name itself
+        		...
+        	}
+        
+        This error is only returned if [AllowDuplicateNames] is false.
+    **/
+    @:native("ErrDuplicateName") static var errDuplicateName: go.Error;
+    /**
+        ErrNonStringName indicates that a JSON token could not be
+        encoded or decoded because it is not a string,
+        as required for JSON object names according to RFC 8259, section 4.
+        This error is directly wrapped within a [SyntacticError] when produced.
+    **/
+    @:native("ErrNonStringName") static var errNonStringName: go.Error;
     @:native("False") static var _false: go.encoding.json.jsontext.Token;
     /**
         Internal is for internal use only.

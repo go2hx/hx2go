@@ -11,6 +11,40 @@ extern class Bufio {
     @:native("MaxScanTokenSize") static final maxScanTokenSize: go.GoInt;
 
     /**
+        Errors returned by Scanner.
+    **/
+    @:native("ErrAdvanceTooFar") static var errAdvanceTooFar: go.Error;
+    /**
+        Errors returned by Scanner.
+    **/
+    @:native("ErrBadReadCount") static var errBadReadCount: go.Error;
+    @:native("ErrBufferFull") static var errBufferFull: go.Error;
+    /**
+        ErrFinalToken is a special sentinel error value. It is intended to be
+        returned by a Split function to indicate that the scanning should stop
+        with no error. If the token being delivered with this error is not nil,
+        the token is the last token.
+        
+        The value is useful to stop processing early or when it is necessary to
+        deliver a final empty token (which is different from a nil token).
+        One could achieve the same behavior with a custom error value but
+        providing one here is tidier.
+        See the emptyFinalToken example for a use of this value.
+    **/
+    @:native("ErrFinalToken") static var errFinalToken: go.Error;
+    @:native("ErrInvalidUnreadByte") static var errInvalidUnreadByte: go.Error;
+    @:native("ErrInvalidUnreadRune") static var errInvalidUnreadRune: go.Error;
+    /**
+        Errors returned by Scanner.
+    **/
+    @:native("ErrNegativeAdvance") static var errNegativeAdvance: go.Error;
+    @:native("ErrNegativeCount") static var errNegativeCount: go.Error;
+    /**
+        Errors returned by Scanner.
+    **/
+    @:native("ErrTooLong") static var errTooLong: go.Error;
+
+    /**
         NewReadWriter allocates a new [ReadWriter] that dispatches to r and w.
     **/
     @:native("NewReadWriter") static function newReadWriter(r: go.Pointer<go.bufio.Reader>, w: go.Pointer<go.bufio.Writer>): (go.Pointer<go.bufio.ReadWriter>);

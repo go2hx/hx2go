@@ -10,6 +10,13 @@ extern class Mime {
     @:native("QEncoding") static final qEncoding: go.mime.WordEncoder;
 
     /**
+        ErrInvalidMediaParameter is returned by [ParseMediaType] if
+        the media type value was found but there was an error parsing
+        the optional parameters
+    **/
+    @:native("ErrInvalidMediaParameter") static var errInvalidMediaParameter: go.Error;
+
+    /**
         AddExtensionType sets the MIME type associated with
         the extension ext to typ. The extension should begin with
         a leading dot, as in ".html".

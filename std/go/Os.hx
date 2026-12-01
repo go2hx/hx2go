@@ -235,6 +235,57 @@ extern class Os {
     **/
     @:native("Args") static var args: go.Slice<String>;
     /**
+        Portable analogs of some common system call errors.
+        
+        Errors returned from this package may be tested against these errors
+        with [errors.Is].
+    **/
+    @:native("ErrClosed") static var errClosed: go.Error;
+    /**
+        Portable analogs of some common system call errors.
+        
+        Errors returned from this package may be tested against these errors
+        with [errors.Is].
+    **/
+    @:native("ErrDeadlineExceeded") static var errDeadlineExceeded: go.Error;
+    /**
+        Portable analogs of some common system call errors.
+        
+        Errors returned from this package may be tested against these errors
+        with [errors.Is].
+    **/
+    @:native("ErrExist") static var errExist: go.Error;
+    /**
+        Portable analogs of some common system call errors.
+        
+        Errors returned from this package may be tested against these errors
+        with [errors.Is].
+    **/
+    @:native("ErrInvalid") static var errInvalid: go.Error;
+    /**
+        Portable analogs of some common system call errors.
+        
+        Errors returned from this package may be tested against these errors
+        with [errors.Is].
+    **/
+    @:native("ErrNoDeadline") static var errNoDeadline: go.Error;
+    @:native("ErrNoHandle") static var errNoHandle: go.Error;
+    /**
+        Portable analogs of some common system call errors.
+        
+        Errors returned from this package may be tested against these errors
+        with [errors.Is].
+    **/
+    @:native("ErrNotExist") static var errNotExist: go.Error;
+    /**
+        Portable analogs of some common system call errors.
+        
+        Errors returned from this package may be tested against these errors
+        with [errors.Is].
+    **/
+    @:native("ErrPermission") static var errPermission: go.Error;
+    @:native("ErrProcessDone") static var errProcessDone: go.Error;
+    /**
         The only signal values guaranteed to be present in the os package on all
         systems are os.Interrupt (send the process an interrupt) and os.Kill (force
         the process to exit). On Windows, sending os.Interrupt to a process with

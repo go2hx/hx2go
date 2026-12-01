@@ -16,6 +16,8 @@ package go.net;
 @:go.Type({ name: "mail", instanceName: "mail.mail", imports: ["net/mail"] })
 extern class Mail {
 
+    @:native("ErrHeaderNotPresent") static var errHeaderNotPresent: go.Error;
+
     /**
         ParseAddress parses a single RFC 5322 address, e.g. "Barry Gibbs <bg@example.com>"
     **/

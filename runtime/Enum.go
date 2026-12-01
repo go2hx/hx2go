@@ -4,6 +4,7 @@ import "reflect"
 
 type hxEnumValue interface {
 	Hx_Field_enumIndex() int32
+	Hx_Field_enumParams() HxArray[any]
 }
 
 func HxEnumEqFast(a any, b any) int32 {

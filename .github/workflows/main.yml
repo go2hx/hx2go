@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -52,6 +52,12 @@ jobs:
       - name: create bin/go/main folder
         run: mkdir -p haxe/tests/unit/bin/go/main
 
+      - uses: actions/checkout@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          ref: unittests-history
+          path: haxe/tests/unit/bin/go/main
+
       # Only cache on ubuntu to reduce complexity
       - uses: actions/cache@v4
         with:
@@ -61,13 +67,6 @@ jobs:
             ${{ github.ref_name }}-regression-
             ${{ github.base_ref }}-regression-
             main-regression-
-
-      - uses: actions/cache@v4
-        if: matrix.os == 'ubuntu-latest'
-        with:
-          path: haxe/tests/unit/bin/go/main/unittests.json
-          key: ${{ github.ref_name }}-history-${{ github.run_id }}
-          restore-keys: ${{ github.ref_name }}-history-
 
       - name: Setup hx2go dev
         run: haxelib dev hx2go .
@@ -110,6 +109,14 @@ jobs:
         run: haxe scripts/haxeunit.hxml -D testsys
       - name: Run unit + std Haxe tests
         run: haxe scripts/haxeunit.hxml
+      - name: Save unit-test history
+        if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: haxe/tests/unit/bin/go/main
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git commit -m "update unittests history" unittests.json
+          git push
 
   # Separate job for ubuntu-only graphing and deployment
   graph-and-deploy:

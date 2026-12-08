@@ -138,11 +138,10 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       - name: Restore test files
-        uses: actions/cache/restore@v4
+        uses: actions/checkout@v4
         with:
-          path: haxe/tests/unit/bin/go/main/unittests.json
-          key: ${{ github.ref_name }}-history-${{ github.run_id }}
-          restore-keys: ${{ github.ref_name }}-history-
+          ref: unittests-history
+          path: haxe/tests/unit/bin/go/main
       - name: Setup hx2go dev
         run: haxelib dev hx2go .
       - name: Render unit-test graph

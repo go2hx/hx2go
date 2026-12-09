@@ -14,7 +14,7 @@ class Normaliser {
     public static function run(expr: HxbTypedExpr, scope: Scope, context: Context): Void {
         Semantics.clearMutateCache();
         for (pkg in context.importedPackageNames()) {
-            scope.variableIterations.set(pkg, 0);
+            scope.reserveName(pkg);
         }
         new Normaliser(context).processExpr(expr, scope, null);
     }
@@ -254,7 +254,7 @@ class Normaliser {
                 // stop collisions with the args
                 for (a in tfunc.args) {
                     var argName: String = a.v.name;
-                    local.variableAliases.remove(argName);
+                    local.removeAlias(argName);
                 }
                 return iterateExpr(expr, local, ancestor);
 

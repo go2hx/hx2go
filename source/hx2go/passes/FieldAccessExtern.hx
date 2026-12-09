@@ -25,6 +25,26 @@ enum ExternKind {
 
 class FieldAccessExtern extends CompilerPass {
 
+    static function findClassField(cls: HxbClass, name: String): Null<HxbClassField> {
+        for (f in cls.statics) {
+            if (f.name == name) return f;
+        }
+
+        for (f in cls.fields) {
+            if (f.name == name) return f;
+        }
+
+        return null;
+    }
+
+    static function findAnonField(anon: HxbAnon, name: String): Null<HxbClassField> {
+        for (f in anon.fields) {
+            if (f.name == name) return f;
+        }
+
+        return null;
+    }
+
     public static function getExternInfo(context: Context, expr: HxbTypedExpr): { kind: ExternKind, ?options: HxbExpr, ?left: HxbTypedExpr, ?right: String, ?field: HxbClassField } {
         return switch expr.expr {
             case TField(left, FAnon(cf)):
@@ -45,7 +65,7 @@ class FieldAccessExtern extends CompilerPass {
                         }
 
                         var name = cf.name;
-                        var info = anon.fields.filter(x -> x.name == cf.name)[0];
+                        var info = findAnonField(anon, cf.name);
 
                         for (fm in info.meta) {
                             switch fm.name {
@@ -81,7 +101,7 @@ class FieldAccessExtern extends CompilerPass {
                 return switch mt {
                     case MClass(cls): {
                         var name = ref.name;
-                        var info = cls.statics.concat(cls.fields).filter(x -> x.name == ref.name)[0];
+                        var info = findClassField(cls, ref.name);
                         if (info == null) {
                             return { kind: ExNone };
                         }
@@ -125,6 +145,10 @@ class FieldAccessExtern extends CompilerPass {
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
+        if (!expr.expr.match(TField(_, _))) {
+            return;
+        }
+
         switch getExternInfo(context, expr) {
             case { kind: ExModule, options: { expr: EObjectDecl(options) }, right: fieldName }: {
                 var typeName = "";

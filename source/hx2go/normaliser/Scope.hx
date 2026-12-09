@@ -11,12 +11,20 @@ import hxb.HxbType;
 import go.Map;
 #end
 
+private class LocalName {
+    public final alias: Null<String>;
+    public final iteration: Int;
+
+    public function new(alias: Null<String>, iteration: Int) {
+        this.alias = alias;
+        this.iteration = iteration;
+    }
+}
+
 @:structInit
 class Scope {
 
     public var lastValidBlock: HxbTypedExpr = null;
-    public var variableAliases: Map<String, String> = new Map();
-    public var variableIterations: Map<String, Int> = new Map();
     public var activeLoop: HxbTypedExpr = null;
     public var activeSwitch: HxbTypedExpr = null;
     public var activeFunction: HxbTypedExpr = null;
@@ -26,6 +34,48 @@ class Scope {
     public var activeLoopLabel: Null<String> = null;
     // pass by ref across scope copies
     public var tmpId: Array<Int> = [0];
+    var baseNames: Map<String, LocalName> = new Map();
+    var baseCount: Int = 0;
+    var localNames: Map<String, LocalName> = new Map();
+    var localCount: Int = 0;
+
+    function lookupName(name: String): Null<LocalName> {
+        var local = localNames.get(name);
+        return local != null ? local : baseNames.get(name);
+    }
+
+    function setName(name: String, entry: LocalName): Void {
+        if (!localNames.exists(name)) localCount++;
+        localNames.set(name, entry);
+
+        if (localCount > 16 + (baseCount >> 2)) {
+            var merged = baseNames.copy();
+            for (key in localNames.keys()) {
+                if (!baseNames.exists(key)) baseCount++;
+                merged.set(key, localNames.get(key));
+            }
+
+            baseNames = merged;
+            localNames = new Map();
+            localCount = 0;
+        }
+    }
+
+    function aliasOf(name: String): String {
+        var entry = lookupName(name);
+        return entry != null && entry.alias != null ? entry.alias : name;
+    }
+
+    public function reserveName(name: String): Void {
+        var entry = lookupName(name);
+        setName(name, new LocalName(entry?.alias, 0));
+    }
+
+    public function removeAlias(name: String): Void {
+        var entry = lookupName(name);
+        if (entry == null || entry.alias == null) return;
+        setName(name, new LocalName(null, entry.iteration));
+    }
 
     public function temp(before: HxbTypedExpr, expr: HxbTypedExpr, preprocessor: Normaliser, scope: Scope, ancestor: Ancestor, ?explicitType: HxbType): HxbTypedExpr {
         var varInfo: HxbVar = {
@@ -93,7 +143,7 @@ class Scope {
 
     public function getLocal(v: HxbVar): HxbTypedExprDef {
         return TLocal({
-            name: variableAliases.exists(v.name) ? variableAliases[v.name] : v.name,
+            name: aliasOf(v.name),
             id: v.id,
             kind: v.kind,
             flags: v.flags,
@@ -105,11 +155,11 @@ class Scope {
     }
 
     public function defineLocal(v: HxbVar, expr: HxbTypedExpr): HxbTypedExprDef {
-        var iter = variableIterations.exists(v.name) ? variableIterations[v.name] + 1 : 0;
+        var entry = lookupName(v.name);
+        var iter = entry != null ? entry.iteration + 1 : 0;
         var name = iter == 0 ? v.name : 'tmp_${v.name}_${iter}';
 
-        variableIterations.set(v.name, iter);
-        variableAliases.set(v.name, name);
+        setName(v.name, new LocalName(name, iter));
 
         return TVar({
             name: name,
@@ -126,8 +176,10 @@ class Scope {
     public function copy(): Scope {
         return {
             lastValidBlock: lastValidBlock,
-            variableAliases: variableAliases.copy(),
-            variableIterations: variableIterations.copy(),
+            baseNames: baseNames,
+            baseCount: baseCount,
+            localNames: localNames.copy(),
+            localCount: localCount,
             activeLoop: activeLoop,
             activeSwitch: activeSwitch,
             activeFunction: activeFunction,

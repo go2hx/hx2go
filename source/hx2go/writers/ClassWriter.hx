@@ -73,6 +73,7 @@ class ClassWriter extends WriterImpl {
         }
 
         var fields: Map<String, HxbClassField> = [];
+        var fieldOrder: Array<String> = [];
         var vtables: Array<String> = [];
         var current: HxbClass = cls;
         var hasInterfaces: Map<String, Bool> = [];
@@ -105,6 +106,7 @@ class ClassWriter extends WriterImpl {
                     dynMethods.push({ inst: current, field: f });
                 }
 
+                fieldOrder.push(f.name);
                 fields.set(f.name, f);
             }
 
@@ -192,7 +194,10 @@ class ClassWriter extends WriterImpl {
                     switch mod {
                         case MClass(x):
                             for (f in x.fields) {
-                                if (f.kind.match(KMethod(_)) && !fields.exists(f.name)) fields.set(f.name, f);
+                                if (f.kind.match(KMethod(_)) && !fields.exists(f.name)) {
+                                    fieldOrder.push(f.name);
+                                    fields.set(f.name, f);
+                                }
                             }
                             queue = queue.concat(x.interfaces);
                         case _:
@@ -200,7 +205,8 @@ class ClassWriter extends WriterImpl {
                 }
             }
 
-            for (f in fields) {
+            for (name in fieldOrder) {
+                var f = fields[name];
                 if (f.flags & (HxbClassFieldFlag.CfExtern | HxbClassFieldFlag.CfGeneric) != 0 || externFields.exists(f.name)) {
                     continue;
                 }

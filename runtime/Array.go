@@ -73,6 +73,23 @@ type HxArrayImpl[T any] struct {
 	closures map[string]any
 }
 
+func hxArrayEqDirect[T any]() bool {
+	switch reflect.TypeFor[T]().Kind() {
+	case reflect.Pointer, reflect.UnsafePointer, reflect.Chan, reflect.String, reflect.Bool,
+		reflect.Int8, reflect.Int16, reflect.Int32, reflect.Uint8, reflect.Uint16, reflect.Uint32,
+		reflect.Float32, reflect.Float64:
+		return true
+	}
+	return false
+}
+
+func hxArrayEq[T any](direct bool, a T, b T) bool {
+	if direct {
+		return any(a) == any(b)
+	}
+	return Hx_Field_go_haxe_hxdynamic_equals(a, b)
+}
+
 func HxMakeArray[T any](items ...T) HxArray[T] {
 	local := make([]T, len(items))
 	copy(local, items)
@@ -522,8 +539,9 @@ func (this HxArrayView[T]) Unshift_Dyn(val any) {
 }
 
 func (this *HxArrayImpl[T]) Remove(val T) bool {
+	direct := hxArrayEqDirect[T]()
 	for i := int32(0); i < this.Len(); i++ {
-		if Hx_Field_go_haxe_hxdynamic_equals(this.data[i], val) {
+		if hxArrayEq(direct, this.data[i], val) {
 			this.data = append(this.data[:i], this.data[i+1:]...)
 			return true
 		}
@@ -554,7 +572,10 @@ func (this *HxArrayImpl[T]) Insert(idx int32, val T) {
 		idx = this.Len()
 	}
 
-	this.data = append(this.data[:idx], append([]T{val}, this.data[idx:]...)...)
+	var zero T
+	this.data = append(this.data, zero)
+	copy(this.data[idx+1:], this.data[idx:])
+	this.data[idx] = val
 }
 
 func (this *HxArrayImpl[T]) Insert_Dyn(idx int32, val any) {
@@ -601,8 +622,18 @@ func Hx_Array_ToString[T any](this HxArray[T]) string {
 }
 
 func Hx_Array_Contains[T any](this HxArray[T], value T) bool {
+	direct := hxArrayEqDirect[T]()
+	if arr, ok := this.(*HxArrayImpl[T]); ok {
+		for i := range arr.data {
+			if hxArrayEq(direct, arr.data[i], value) {
+				return true
+			}
+		}
+		return false
+	}
+
 	for i := int32(0); i < this.Len(); i++ {
-		if Hx_Field_go_haxe_hxdynamic_equals(this.Get(i), value) {
+		if hxArrayEq(direct, this.Get(i), value) {
 			return true
 		}
 	}
@@ -775,9 +806,10 @@ func Hx_Array_IndexOf[T any](this HxArray[T], x T, fromIndex HxNullable[int32]) 
 		return -1
 	}
 
+	direct := hxArrayEqDirect[T]()
 	if arr, ok := this.(*HxArrayImpl[T]); ok {
 		for i := start; i < length; i++ {
-			if Hx_Field_go_haxe_hxdynamic_equals(arr.data[i], x) {
+			if hxArrayEq(direct, arr.data[i], x) {
 				return i
 			}
 		}
@@ -785,7 +817,7 @@ func Hx_Array_IndexOf[T any](this HxArray[T], x T, fromIndex HxNullable[int32]) 
 	}
 
 	for i := start; i < length; i++ {
-		if Hx_Field_go_haxe_hxdynamic_equals(this.Get(i), x) {
+		if hxArrayEq(direct, this.Get(i), x) {
 			return i
 		}
 	}
@@ -809,9 +841,10 @@ func Hx_Array_LastIndexOf[T any](this HxArray[T], x T, fromIndex HxNullable[int3
 		}
 	}
 
+	direct := hxArrayEqDirect[T]()
 	if arr, ok := this.(*HxArrayImpl[T]); ok {
 		for i := start; i >= 0; i-- {
-			if Hx_Field_go_haxe_hxdynamic_equals(arr.data[i], x) {
+			if hxArrayEq(direct, arr.data[i], x) {
 				return i
 			}
 		}
@@ -819,7 +852,7 @@ func Hx_Array_LastIndexOf[T any](this HxArray[T], x T, fromIndex HxNullable[int3
 	}
 
 	for i := start; i >= 0; i-- {
-		if Hx_Field_go_haxe_hxdynamic_equals(this.Get(i), x) {
+		if hxArrayEq(direct, this.Get(i), x) {
 			return i
 		}
 	}

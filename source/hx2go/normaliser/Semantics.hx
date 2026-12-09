@@ -53,12 +53,25 @@ class Semantics {
         }
     }
 
+    static var snippetCache: Map<String, Bool> = new Map();
+
     static function isGoExpressionSnippet(params: Array<HxbTypedExpr>): Bool {
         var template = switch (params[0] != null ? params[0].expr : null) {
             case TConst(TString(s)): s;
             case _: return false;
         }
 
+        var cached = snippetCache.get(template);
+        if (cached != null) {
+            return cached;
+        }
+
+        var result = isExpressionTemplate(template);
+        snippetCache.set(template, result);
+        return result;
+    }
+
+    static function isExpressionTemplate(template: String): Bool {
         var t = StringTools.trim(template);
         if (t.indexOf(" = ") != -1 || t.indexOf(":=") != -1 || t.indexOf("<-") != -1) {
             return false;
@@ -111,17 +124,16 @@ class Semantics {
         }
     }
 
-    static var mutateCache: haxe.ds.ObjectMap<HxbTypedExpr, Bool> = new haxe.ds.ObjectMap();
+    static var mutateGeneration: Int = 1;
 
     public static function clearMutateCache(): Void {
-        mutateCache = new haxe.ds.ObjectMap();
+        mutateGeneration++;
     }
 
     static function internalMutates(e: HxbTypedExpr): Bool {
         if (e == null || e.expr == null) return false;
 
-        var cached = mutateCache.get(e);
-        if (cached != null) return cached;
+        if (e.cacheStamp == mutateGeneration) return e.cacheFlag;
 
         var res = false;
         TypedExprTools.iter(e, c -> {
@@ -130,7 +142,8 @@ class Semantics {
             if (!canHold(e, c) || internalMutates(c)) res = true;
         });
 
-        mutateCache.set(e, res);
+        e.cacheStamp = mutateGeneration;
+        e.cacheFlag = res;
         return res;
     }
 

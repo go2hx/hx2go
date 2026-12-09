@@ -3,6 +3,10 @@ package main
 import (
 	"math"
 	"strconv"
+	"strings"
+	"sync"
+	"unicode/utf8"
+	"unsafe"
 )
 
 // HxStringNull is the Haxe null string representation.
@@ -57,4 +61,150 @@ func HxFloatToString(f float64) string {
 		return strconv.FormatFloat(f, 'f', -1, 64)
 	}
 	return strconv.FormatFloat(f, 'g', -1, 64)
+}
+
+func hxStringWalk(s string, i int, r int, idx int) (int, int) {
+	n := len(s)
+	for r < idx && i < n && s[i] < utf8.RuneSelf {
+		i++
+		r++
+	}
+
+	for r < idx && i < n {
+		if s[i] < utf8.RuneSelf {
+			i++
+		} else {
+			_, size := utf8.DecodeRuneInString(s[i:])
+			i += size
+		}
+		r++
+	}
+
+	return i, r
+}
+
+const hxStringCursorMinLen = 256
+
+type hxStringCursor struct {
+	mu    sync.Mutex
+	s     string
+	runes int
+	bytes int
+}
+
+var hxStringCursors [16]hxStringCursor
+
+func hxStringOffset(s string, idx int) int {
+	n := len(s)
+	if idx >= n {
+		return n
+	}
+
+	if n < hxStringCursorMinLen {
+		i, _ := hxStringWalk(s, 0, 0, idx)
+		return i
+	}
+
+	data := unsafe.StringData(s)
+	c := &hxStringCursors[(uintptr(unsafe.Pointer(data))>>6)%uintptr(len(hxStringCursors))]
+	c.mu.Lock()
+	i, r := 0, 0
+	if unsafe.StringData(c.s) == data && len(c.s) == n {
+		if c.runes <= idx {
+			i, r = c.bytes, c.runes
+		} else if c.runes-idx < idx {
+			i, r = c.bytes, c.runes
+			for r > idx {
+				if s[i-1] < utf8.RuneSelf {
+					i--
+				} else {
+					_, size := utf8.DecodeLastRuneInString(s[:i])
+					i -= size
+				}
+				r--
+			}
+		}
+	}
+	i, r = hxStringWalk(s, i, r, idx)
+	c.s, c.runes, c.bytes = s, r, i
+	c.mu.Unlock()
+	return i
+}
+
+func hxStringCharCodeAt(s string, idx int32) HxNullable[int32] {
+	if idx < 0 {
+		return HxNullable[int32]{}
+	}
+
+	i := hxStringOffset(s, int(idx))
+	if i >= len(s) {
+		return HxNullable[int32]{}
+	}
+
+	if c := s[i]; c < utf8.RuneSelf {
+		return HxNullable[int32]{Value: int32(c), Valid: true}
+	}
+
+	r, _ := utf8.DecodeRuneInString(s[i:])
+	return HxNullable[int32]{Value: r, Valid: true}
+}
+
+func hxStringFrom(s string, start int32) string {
+	return s[hxStringOffset(s, int(start)):]
+}
+
+func hxStringRange(s string, start int32, count int32) string {
+	a := hxStringOffset(s, int(start))
+	b, _ := hxStringWalk(s, a, 0, int(count))
+	return s[a:b]
+}
+
+func hxStringIndexOf(s string, sub string) int32 {
+	found := strings.Index(s, sub)
+	if found < 0 {
+		return -1
+	}
+
+	return int32(utf8.RuneCountInString(s[:found]))
+}
+
+func hxStringIndexOfFrom(s string, sub string, start int32) int32 {
+	if start < 0 {
+		start = 0
+	}
+
+	a := hxStringOffset(s, int(start))
+	found := strings.Index(s[a:], sub)
+	if found < 0 {
+		return -1
+	}
+
+	if a == len(s) {
+		return int32(utf8.RuneCountInString(s))
+	}
+
+	return start + int32(utf8.RuneCountInString(s[a:a+found]))
+}
+
+func hxStringLastIndexOf(s string, sub string) int32 {
+	found := strings.LastIndex(s, sub)
+	if found < 0 {
+		return -1
+	}
+
+	return int32(utf8.RuneCountInString(s[:found]))
+}
+
+func hxStringLastIndexOfFrom(s string, sub string, start int32) int32 {
+	end := int(start) + utf8.RuneCountInString(sub)
+	if start < 0 || end < 0 {
+		return -1
+	}
+
+	found := strings.LastIndex(s[:hxStringOffset(s, end)], sub)
+	if found < 0 {
+		return -1
+	}
+
+	return int32(utf8.RuneCountInString(s[:found]))
 }

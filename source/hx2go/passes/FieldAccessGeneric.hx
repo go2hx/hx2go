@@ -8,6 +8,7 @@ import hxb.HxbType;
 import hxb.flags.HxbClassFieldFlag;
 import hxb.flags.HxbClassFlag;
 import hx2go.util.TypeHelper;
+import hxb.HxbClassField;
 
 class FieldAccessGeneric extends CompilerPass {
 
@@ -23,10 +24,31 @@ class FieldAccessGeneric extends CompilerPass {
      static function containsDynamic(t:HxbType):Bool {
         return switch (t) {
             case TDynamicAny | TDynamic(_): true;
-            case TFun(args, ret): containsDynamic(ret) || Lambda.exists(args, a -> containsDynamic(a.t));
-            case TInst(_, params) | TEnum(_, params) | TType(_, params) | TAbstract(_, params): Lambda.exists(params, containsDynamic);
+            case TFun(args, ret):
+                if (containsDynamic(ret)) return true;
+                for (a in args) {
+                    if (containsDynamic(a.t)) return true;
+                }
+                false;
+            case TInst(_, params) | TEnum(_, params) | TType(_, params) | TAbstract(_, params):
+                for (p in params) {
+                    if (containsDynamic(p)) return true;
+                }
+                false;
             case _: false;
         }
+    }
+
+    static function findField(cls: HxbClass, name: String): Null<HxbClassField> {
+        for (f in cls.fields) {
+            if (f.name == name) return f;
+        }
+
+        for (f in cls.statics) {
+            if (f.name == name) return f;
+        }
+
+        return null;
     }
 
     public function match(expr: HxbTypedExpr): Bool {
@@ -46,8 +68,7 @@ class FieldAccessGeneric extends CompilerPass {
 
                 switch mt {
                     case MClass(cls): {
-                        var fields = cls.fields.concat(cls.statics); // cant use same name for static and instance, so this is ok
-                        var field = fields.filter(f -> f.name == ref.name)[0];
+                        var field = findField(cls, ref.name); // cant use same name for static and instance, so this is ok
                         if (field == null) {
                             return;
                         }

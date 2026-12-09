@@ -30,19 +30,45 @@ import hx2go.normaliser.Semantics;
 class ExprWriter extends WriterImpl {
 
     var absolutePathCache: Map<String, String> = new Map();
+    var jumpPathCache: Map<String, String> = new Map();
     var lineIndexCache = new Map<String, Null<Array<Int>>>();
+    var lastIndexFile: Null<String> = null;
+    var lastIndexOffsets: Null<Array<Int>> = null;
+    var lastAbsoluteFile: Null<String> = null;
+    var lastAbsolutePath: String = "";
 
     function lineIndexFor(file: String): Null<Array<Int>> {
+        if (file == lastIndexFile) {
+            return lastIndexOffsets;
+        }
+        lastIndexFile = file;
+        lastIndexOffsets = lineIndexForUncached(file);
+        return lastIndexOffsets;
+    }
+
+    function lineIndexForUncached(file: String): Null<Array<Int>> {
         if (lineIndexCache.exists(file)) {
             return lineIndexCache.get(file);
         }
         var offsets: Null<Array<Int>> = null;
         if (sys.FileSystem.exists(file)) {
-            var bytes = File.getBytes(file);
             offsets = [];
+            #if go
+            var rest = File.getContent(file);
+            var base = 0;
+            while (true) {
+                var i: Int = cast go.Strings.indexByte(rest, cast "\n".code);
+                if (i < 0) break;
+                offsets.push(base + i);
+                base += i + 1;
+                rest = go.Syntax.code("{0}[{1}:]", rest, i + 1);
+            }
+            #else
+            var bytes = File.getBytes(file);
             for (i in 0...bytes.length) {
                 if (bytes.get(i) == "\n".code) offsets.push(i);
             }
+            #end
         }
         lineIndexCache.set(file, offsets);
         return offsets;
@@ -85,6 +111,24 @@ class ExprWriter extends WriterImpl {
             case TContinue: new OutputBuffer("continue");
             case _: new OutputBuffer();
         }
+    }
+
+    function lineOf(pos: hxb.Pos): Int {
+        var offsets = lineIndexFor(pos.file);
+        if (offsets == null) {
+            return -1;
+        }
+
+        var min = pos.min;
+        var lo = 0;
+        var hi = offsets.length;
+        while (lo < hi) {
+            var mid = (lo + hi) >> 1;
+            if (offsets[mid] < min) lo = mid + 1;
+            else hi = mid;
+        }
+
+        return lo + 1;
     }
 
     public function toLocation(p):haxe.display.Position.Location {
@@ -452,6 +496,17 @@ class ExprWriter extends WriterImpl {
         var buf = new OutputBuffer();
         buf.add("{");
         var lastMap = '';
+        var maps: Array<String> = [];
+        if (writer.context.sourcemaps) {
+            var next = '';
+            var j = exprs.length - 1;
+            while (j >= 0) {
+                var map = sourcemap(exprs[j]);
+                if (map != '') next = map;
+                maps[j] = next;
+                j--;
+            }
+        }
         for (i in 0...exprs.length) {
             var e = exprs[i];
             if (buf.endedWithBlock()) {
@@ -464,8 +519,7 @@ class ExprWriter extends WriterImpl {
 
             var stmt = writeExpr(e);
             if (writer.context.sourcemaps) {
-                var map = sourcemap(e);
-                if (map == '') map = nextSourcemap(exprs, i + 1);
+                var map = maps[i];
                 if (map == '') map = lastMap;
                 lastMap = map;
 
@@ -483,13 +537,16 @@ class ExprWriter extends WriterImpl {
     function addJumpComment(e:HxbTypedExpr) {
         #if go
         if (e.pos != null) {
-            var lineNumber = toLocation(e.pos)?.range.start.line;
-            if (lineNumber == null)
+            var lineNumber = lineOf(e.pos);
+            if (lineNumber == -1)
                 return '';
-            var path = haxe.io.Path.normalize(e.pos.file);
-            path = go.path.Filepath.abs(path).sure();
-            if (Sys.systemName() == "Windows") {
-                path = "/" + path;
+            var path = jumpPathCache.get(e.pos.file);
+            if (path == null) {
+                path = go.path.Filepath.abs(haxe.io.Path.normalize(e.pos.file)).sure();
+                if (Sys.systemName() == "Windows") {
+                    path = "/" + path;
+                }
+                jumpPathCache.set(e.pos.file, path);
             }
             return '// file://' + path + "#" + lineNumber + "\n";
         }
@@ -497,25 +554,49 @@ class ExprWriter extends WriterImpl {
         return '';
     }
 
+    #if !go
+    static final lineDirectiveStart = ~/^[\t\x0B\x0C\r ]*\/\*line/;
+    static final unmappedLine = ~/\n(?![\t\x0B\x0C\r ]*\/\*line)/g;
+    #end
+
     function stampLines(text:String, sourcemap:String):String {
+        #if go
+        if (!StringTools.contains(text, "\n")) {
+            return hasLineDirective(text) ? text : sourcemap + text;
+        }
+
         var lines = text.split("\n");
         var out = new StringBuf();
         for (i in 0...lines.length) {
             if (i > 0) out.add("\n");
             var line = lines[i];
-            if (StringTools.ltrim(line).substr(0, 6) == "/*line") {
-                out.add(line);
-            } else {
-                out.add(sourcemap + line);
+            if (!hasLineDirective(line)) {
+                out.add(sourcemap);
             }
+            out.add(line);
         }
         return out.toString();
+        #else
+        if (sourcemap == '') {
+            return text;
+        }
+
+        var replacement = "\n" + sourcemap;
+        var stamped = unmappedLine.map(text, _ -> replacement);
+        return lineDirectiveStart.match(text) ? stamped : sourcemap + stamped;
+        #end
     }
+
+    #if go
+    static inline function hasLineDirective(line: String): Bool {
+        return StringTools.startsWith(StringTools.ltrim(line), "/*line");
+    }
+    #end
 
     function sourcemap(e: HxbTypedExpr): String {
         if (e.pos != null) {
-            var lineNumber = toLocation(e.pos)?.range.start.line;
-            if (lineNumber == null)
+            var lineNumber = lineOf(e.pos);
+            if (lineNumber == -1)
                 return '';
             return '/*line ' + absoluteSourcePath(e.pos.file) + ':' + lineNumber + '*/ ';
         }
@@ -523,6 +604,13 @@ class ExprWriter extends WriterImpl {
     }
 
     function absoluteSourcePath(file: String): String {
+        if (file == lastAbsoluteFile) return lastAbsolutePath;
+        lastAbsoluteFile = file;
+        lastAbsolutePath = absoluteSourcePathUncached(file);
+        return lastAbsolutePath;
+    }
+
+    function absoluteSourcePathUncached(file: String): String {
         var cached = absolutePathCache.get(file);
         if (cached != null) return cached;
 
@@ -530,15 +618,6 @@ class ExprWriter extends WriterImpl {
 
         absolutePathCache.set(file, path);
         return path;
-    }
-
-    function nextSourcemap(exprs: Array<HxbTypedExpr>, from: Int): String {
-        for (i in from...exprs.length) {
-            var map = sourcemap(exprs[i]);
-            if (map != '') return map;
-        }
-
-        return '';
     }
 
     function isNumericConst(e: HxbTypedExpr): Bool {
@@ -762,7 +841,10 @@ class ExprWriter extends WriterImpl {
             var cpy = args.copy();
             // {name:String, data:String, str:String}
             buf.add('HxMakeArray[any](\n');
-            for (name => value in writer.context.res) {
+            var names = [for (name in writer.context.res.keys()) name];
+            names.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));
+            for (name in names) {
+                var value = writer.context.res[name];
                 var valueString = haxe.crypto.Base64.encode(value).toString();
                 buf.add('any(map[string]any{"name": any(`$name`), "data": any(`$valueString`), "str": any(HxStringNull)}),\n');
             }

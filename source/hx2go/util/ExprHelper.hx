@@ -6,6 +6,7 @@ import hxb.HxbType;
 import hxb.Typed.HxbModuleTypeRef;
 import hxb.TypePath;
 import hxb.Typed.HxbFieldAccess;
+import hxb.HxbClassField;
 
 class ExprHelper {
 
@@ -109,7 +110,16 @@ class ExprHelper {
         }
 
         var field = switch mod {
-            case MClass(cls): cls.statics.filter(f -> f.name == typeField)[0];
+            case MClass(cls): {
+                var found: Null<HxbClassField> = null;
+                for (f in cls.statics) {
+                    if (f.name == typeField) {
+                        found = f;
+                        break;
+                    }
+                }
+                found;
+            }
             case MAbstract(a): return createCallStatic(context, a.impl, typeField, params);
             case _:
                 throw 'static call on unsupported module type $mod';

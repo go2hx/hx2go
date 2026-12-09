@@ -39,7 +39,7 @@ class TypeNormaliserCall extends CompilerPass {
             switch param.t {
                 case TAbstract({ pack: ['haxe'], name: 'Rest' }, restTypeParams):
                     if (isSpreadOfRest(arg)) {
-                        if (ext.kind != ExNone) {
+                        if (!ext.kind.match(ExNone)) {
                             spread = true;
                             restElement = restTypeParams[0];
                         }
@@ -101,7 +101,7 @@ class TypeNormaliserCall extends CompilerPass {
             }
         }
 
-        if (ext.kind != ExNone || params.length == 0) {
+        if (!ext.kind.match(ExNone) || params.length == 0) {
             return;
         }
 

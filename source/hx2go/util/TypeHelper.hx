@@ -28,11 +28,7 @@ class TypeHelper {
 
             case TFun(args, ret):
                 TFun(
-                    [for (a in args) {
-                        var a2 = Copy.copy(a);
-                        a2.t = goEraseType(a.t);
-                        a2;
-                    }],
+                    [for (a in args) new HxbFunArg(a.name, a.opt, goEraseType(a.t))],
                     goEraseType(ret)
                 );
 
@@ -49,20 +45,22 @@ class TypeHelper {
                 TAbstract(ab, [for (p in params) goEraseType(p)]);
 
             case TAnon(anon):
-                var anon2 = Copy.copy(anon);
-                anon2.fields = [for (cf in anon.fields) {
-                    var cf2 = Copy.copy(cf);
+                var fields = [for (cf in anon.fields) {
+                    var cf2 = cf.shallowCopy();
                     cf2.type = goEraseType(cf.type);
                     cf2;
                 }];
-                anon2.status = switch (anon.status) {
+                var status = switch (anon.status) {
                     case AExtend(types): AExtend([for (x in types) goEraseType(x)]);
                     case s: s;
                 };
-                TAnon(anon2);
+                TAnon(new HxbAnon(status, fields));
+
+            case TExprType(_):
+                Copy.copy(t);
 
             case _:
-                Copy.copy(t);
+                t;
         }
     }
 

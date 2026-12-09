@@ -15,7 +15,10 @@ class RewriteGoBuiltinCreation extends CompilerPass {
     ];
 
     public function match(expr: HxbTypedExpr): Bool {
-        return moduleOf(expr) != null;
+        return switch expr.expr {
+            case TCall(_): moduleOf(expr) != null;
+            case _: false;
+        }
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {

@@ -62,6 +62,16 @@ class Context {
     private var outputDirectory: String;
     private var topLevelPackage: String;
     private var passes: Array<ICompilerPass>;
+    private var passTimerIds: Array<String>;
+    private var passKinds: Array<Null<Array<Int>>>;
+    private var passesByKind: Array<Array<Int>> = [];
+    private var allPassIndices: Array<Int>;
+    private var knownDirectories: Map<String, Bool> = new Map();
+    #if go
+    private static inline var WRITE_SLOTS = 8;
+    private var pendingWrites: go.sync.WaitGroup;
+    private var writeSlots: go.Chan<Bool>;
+    #end
     private var writer: Writer;
     private var contextStack: Array<ContextFrame>;
     private var typesByModule: Map<String, Array<{ type: HxbModuleType, name: String, module: String }>>;
@@ -92,10 +102,16 @@ class Context {
         this.topLevelPackage = goPackage ?? Path.normalize(outputDirectory).split("/").pop();
         this.noEntry = noEntry;
         this.passes = createPasses();
+        this.passTimerIds = [for (p in passes) "transform.passes." + Type.getClassName(Type.getClass(p)).split(".").pop()];
+        this.passKinds = [for (p in passes) p.matchKinds()];
+        this.allPassIndices = [for (i in 0...passes.length) i];
         this.writer = new Writer(this);
         this.contextStack = [];
         this.processList = [];
         this.writtenFiles = new Map();
+        #if go
+        this.writeSlots = new go.Chan(WRITE_SLOTS);
+        #end
         this.archive = archive;
         this.codegenVersion = codegenVersion;
         this.disableIncrementalCache = disableIncrementalCache;
@@ -361,11 +377,10 @@ class Context {
             buf.add('}');
         }
 
-        classInits.sort((a, b) -> {
-            final oa: Int = initOrder[a.path.dotPath()] ?? 9999999;
-            final ob: Int = initOrder[b.path.dotPath()] ?? 9999999;
-            return oa != ob ? (oa < ob ? -1 : 1) : a.index - b.index;
-        });
+        final orderKeys: Array<Int> = [for (ci in classInits) initOrder[ci.path.dotPath()] ?? 9999999];
+        final sortedIndices: Array<Int> = [for (i in 0...classInits.length) i];
+        sortedIndices.sort((a, b) -> orderKeys[a] != orderKeys[b] ? (orderKeys[a] < orderKeys[b] ? -1 : 1) : a - b);
+        classInits = [for (i in sortedIndices) classInits[i]];
 
         buf.add('func Hx_Boot() {');
         for (ci in classInits) if (!isGenericTemplate(ci.def)) buf.add('Hx_ClassInit_${ci.name}()', 1);
@@ -390,6 +405,7 @@ class Context {
         }
 
         writeFile("", "Main", prefix + buf.toString());
+        flushWrites();
 
         var closeFinalize = times.start("finalize");
         var closePrune = times.start("finalize.cache.prune");
@@ -408,7 +424,9 @@ class Context {
         closeFinalize();
 
         var closeFmt = times.start("gofmt");
+        #if !go
         Sys.command('gofmt -w $outputDirectory');
+        #end
 
         var closeDeps = times.start("go get");
         installGoDeps(imports);
@@ -457,8 +475,9 @@ class Context {
     }
 
     public function resolve(tp: TypePath): HxbModuleType {
-        if (types.exists(tp.dotPath())) {
-            return types[tp.dotPath()];
+        var known = types.get(tp.dotPath());
+        if (known != null) {
+            return known;
         }
 
         var mod = resolveModule(tp);
@@ -539,8 +558,36 @@ class Context {
         ensureDirectory(Path.directory(fullPath));
 
         writtenFiles.set(Path.normalize(fullPath), true);
+        #if go
+        writeSlots.send(true);
+        pendingWrites.go(() -> {
+            File.saveContent(fullPath, formatGo(sourcemaps ? resetLineDirectives(fullPath, content) : content));
+            writeSlots.receive();
+        });
+        #else
         File.saveContent(fullPath, sourcemaps ? resetLineDirectives(fullPath, content) : content);
+        #end
         closeWrite();
+    }
+
+    public static function formatGo(content: String): String {
+        #if go
+        var res = go.go.Format.source(go.Slice.fromString(content)).tuple();
+        if (res.error != null) {
+            return content;
+        }
+
+        var formatted: String = res.result;
+        return formatted;
+        #else
+        return content;
+        #end
+    }
+
+    private function flushWrites(): Void {
+        #if go
+        pendingWrites.wait();
+        #end
     }
 
     private function resetLineDirectives(fullPath: String, content: String): String {
@@ -562,17 +609,20 @@ class Context {
             out.push(line);
 
             if (line.indexOf('/*line ') >= 0) mapped = true;
-            if (line.split('`').length % 2 == 0) inRaw = !inRaw;
+            if (line.indexOf('`') >= 0 && line.split('`').length % 2 == 0) inRaw = !inRaw;
         }
 
         return out.join('\n');
     }
 
     private static function isTopLevelDecl(line: String): Bool {
-        return StringTools.startsWith(line, 'func ')
-        || StringTools.startsWith(line, 'type ')
-        || StringTools.startsWith(line, 'var ')
-        || StringTools.startsWith(line, 'const ');
+        return switch StringTools.fastCodeAt(line, 0) {
+            case 'f'.code: StringTools.startsWith(line, 'func ');
+            case 't'.code: StringTools.startsWith(line, 'type ');
+            case 'v'.code: StringTools.startsWith(line, 'var ');
+            case 'c'.code: StringTools.startsWith(line, 'const ');
+            case _: false;
+        }
     }
 
     private function removeStaleFiles(): Void {
@@ -601,6 +651,8 @@ class Context {
 
     private function ensureDirectory(path: String): Void {
         if (path == null || path == "") return;
+        if (knownDirectories.exists(path)) return;
+        knownDirectories.set(path, true);
 
         var norm = Path.normalize(path);
         var parts = norm.split("/");
@@ -620,6 +672,25 @@ class Context {
         }
     }
 
+    private function passesFor(node: HxbTypedExpr): Array<Int> {
+        if (node.expr == null) {
+            return allPassIndices;
+        }
+
+        #if go
+        var kind: Int = go.Syntax.code('{0}.Hx_Field_enumIndex()', node.expr);
+        #else
+        var kind = node.expr.getIndex();
+        #end
+        var list = passesByKind[kind];
+        if (list == null) {
+            list = [for (i in 0...passes.length) if (passKinds[i] == null || passKinds[i].contains(kind)) i];
+            passesByKind[kind] = list;
+        }
+
+        return list;
+    }
+
     public function submitNode(child: HxbTypedExpr, recursive: Bool = false, passOffset: Int = 0): Void {
         if (child == null || contextStack.length == 0) return;
         prepass(child);
@@ -632,10 +703,9 @@ class Context {
                 return;
             }
 
-            for (i in startIndex...frame.passes.length) {
-                var p = frame.passes[i];
-                if (p.match(node)) {
-                    frame.pending[p].push(node);
+            for (i in passesFor(node)) {
+                if (i >= startIndex && frame.passes[i].match(node)) {
+                    frame.enqueue(i, node);
                 }
             }
         };
@@ -661,7 +731,8 @@ class Context {
 
         var dequeue = (node: HxbTypedExpr) -> {
             for (i in startIndex...frame.passes.length) {
-                var queue = frame.pending[frame.passes[i]];
+                var queue = frame.pending[i];
+                if (queue == null) continue;
                 var idx = queue.indexOf(node);
 
                 while (idx != -1) {
@@ -1064,9 +1135,9 @@ class Context {
             var match: HxbTypedExpr -> Void;
 
             match = node -> {
-                for (p in frame.passes) {
-                    if (!p.match(node)) continue;
-                    frame.pending[p].push(node);
+                for (i in passesFor(node)) {
+                    if (!frame.passes[i].match(node)) continue;
+                    frame.enqueue(i, node);
                 }
 
                 TypedExprTools.iter(node, match);
@@ -1084,11 +1155,10 @@ class Context {
                 frame.currentPassIndex = i;
 
                 var p = frame.passes[i];
-                var queue = frame.pending[p];
-                if (queue.length == 0) continue;
+                var queue = frame.pending[i];
+                if (queue == null || queue.length == 0) continue;
 
-                var passName = Type.getClassName(Type.getClass(p)).split(".").pop();
-                var close = times.start("transform.passes." + passName);
+                var close = times.start(passTimerIds[i]);
                 var idx = 0;
                 while (idx < queue.length) {
                     p.execute(queue[idx], frame);
@@ -1126,7 +1196,7 @@ class Context {
             if (StringTools.startsWith(content, "package main\n")) {
                 content = 'package $topLevelPackage\n' + content.substr("package main\n".length);
             }
-            File.saveContent(dst, content);
+            File.saveContent(dst, formatGo(content));
         }
     }
 

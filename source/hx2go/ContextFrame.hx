@@ -7,7 +7,7 @@ import hxb.HxbClassField;
 class ContextFrame {
 
     public var passes: Array<ICompilerPass>;
-    public var pending: Map<ICompilerPass, Array<HxbTypedExpr>>;
+    public var pending: Array<Null<Array<HxbTypedExpr>>>;
     public var currentPassIndex: Int;
     public var type: HxbModuleType;
     public var moduleKey: String;
@@ -20,10 +20,16 @@ class ContextFrame {
         this.pending = [];
         this.currentPassIndex = -1;
         this.field = field;
+    }
 
-        for (p in passes) {
-            this.pending[p] = [];
+    public function enqueue(passIndex: Int, node: HxbTypedExpr): Void {
+        var queue = pending[passIndex];
+        if (queue == null) {
+            queue = [];
+            pending[passIndex] = queue;
         }
+
+        queue.push(node);
     }
 
 }

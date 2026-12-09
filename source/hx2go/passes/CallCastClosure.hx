@@ -30,7 +30,7 @@ class CallCastClosure extends CompilerPass {
                             } else {
                                 var castExpr = ExprHelper.createCast(args[i], fromArgs[i].t);
                                 callArgs.push(castExpr);
-                                context.submitNode(cast, false, 1);
+                                context.submitNode(castExpr, false, 1);
                             }
                         }
 

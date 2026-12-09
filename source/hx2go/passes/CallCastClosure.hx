@@ -28,8 +28,8 @@ class CallCastClosure extends CompilerPass {
                             if (args[i].t == null || TypeHelper.compare(args[i].t, fromArgs[i].t)) {
                                 callArgs.push(args[i]);
                             } else {
-                                var cast = ExprHelper.createCast(args[i], fromArgs[i].t);
-                                callArgs.push(cast);
+                                var castExpr = ExprHelper.createCast(args[i], fromArgs[i].t);
+                                callArgs.push(castExpr);
                                 context.submitNode(cast, false, 1);
                             }
                         }

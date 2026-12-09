@@ -137,6 +137,7 @@ class Init {
 		var pkgs = [];
 		var gets = [];
 		for (lib in libs) {
+			// specify @version_tag
 			var parts = lib.split("@");
 			var libName = StringTools.replace(parts[0], "/...", "");
 			pkgs.push(libName);
@@ -147,6 +148,7 @@ class Init {
 		if (gets.length > 0 && Sys.command("go", ["-C", sourceOutput, "get"].concat(gets)) != 0) {
 			fail('go get ${gets.join(" ")} failed');
 		}
+		// install all missing/erroring Go libraries only
 		Sys.command("go", ["-C", sourceOutput, "list", "-mod=mod", "-e", "-deps", "-f", "{{if .Error}}{{.ImportPath}}: {{.Error}}{{end}}"].concat(pkgs));
 	}
 	// --custom-target go=output

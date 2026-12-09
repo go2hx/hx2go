@@ -140,16 +140,33 @@ class Init {
 			// specify @version_tag
 			var parts = lib.split("@");
 			var libName = StringTools.replace(parts[0], "/...", "");
-			pkgs.push(libName);
-			if (parts.length > 1)
+
+			// if lib@version 
+			// or lib/... missing from go.mod
+			if (parts.length > 1 || (libName != parts[0] && getCommandOutput(sourceOutput, ["list", "-mod=mod", "-e", parts[0]], false) == ""))
 				gets.push(lib);
+			pkgs.push(parts[0]);
 		}
 
 		if (gets.length > 0 && Sys.command("go", ["-C", sourceOutput, "get"].concat(gets)) != 0) {
 			fail('go get ${gets.join(" ")} failed');
 		}
-		// install all missing/erroring Go libraries only
-		Sys.command("go", ["-C", sourceOutput, "list", "-mod=mod", "-e", "-deps", "-f", "{{if .Error}}{{.ImportPath}}: {{.Error}}{{end}}"].concat(pkgs));
+		// adds missing packages, fail on reported errors
+		var errors = getCommandOutput(sourceOutput, ["list", "-mod=mod", "-e", "-deps", "-f", "{{if .Error}}{{.ImportPath}}: {{.Error}}{{end}}"].concat(pkgs));
+		if (errors != "")
+			fail(errors);
+	}
+
+	static function getCommandOutput(sourceOutput:String, args:Array<String>, printStderr = true):String {
+		args = ["-C", sourceOutput].concat(args);
+		Sys.println("go " + args.join(" "));
+		var proc = new sys.io.Process("go", args);
+		var out = proc.stdout.readAll().toString();
+		var err = proc.stderr.readAll().toString();
+		if (printStderr)
+			Sys.print(err);
+		proc.close();
+		return StringTools.trim(out);
 	}
 	// --custom-target go=output
 	public static function init() {

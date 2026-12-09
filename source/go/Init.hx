@@ -41,7 +41,7 @@ class Init {
 		Compiler.addClassPath(librariesOutput);
 
 		var sourceOutput = Path.join([absoluteOutput, "main"]);
-		var newGoMod = initGoMod(sourceOutput);
+		var newGoMod = initGoMod(sourceOutput, pathstd);
 
 		var libraries = getGoLibs();
 		if (libraries.length > 0 && builtLibs.join("+") != libraries.join("+")) {
@@ -120,11 +120,10 @@ class Init {
 		return goPackage;
 	}
 
-	static function initGoMod(sourceOutput:String):Bool {
+	static function initGoMod(sourceOutput:String, std:String):Bool {
 		var goMod = Path.join([sourceOutput, "go.mod"]);
 		if (FileSystem.exists(goMod))
 			return false;
-		var std = Path.join([Path.directory(Context.resolvePath("go/Init.hx")), "..", "..", "std"]);
 		FileSystem.createDirectory(sourceOutput);
 		// copy over std's go.mod to source's output
 		File.copy(Path.join([std, "go.mod"]), goMod);

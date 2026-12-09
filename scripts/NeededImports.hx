@@ -8,10 +8,6 @@ var root = "";
 
 function main() {
     root = Sys.getCwd();
-    var imps:Array<String> = [];
-    getImports(imps, "./output/bootstrap/main");
-    getGoImports(imps, "std");
-
     var externDir = Path.join([root, "hx2go-extern"]);
     var bin = Path.join([externDir, "output", "main", "main"]);
     if (Sys.systemName() == "Windows") bin += ".exe";
@@ -23,8 +19,15 @@ function main() {
         Sys.setCwd(oldCwd);
     }
     
+    Sys.putEnv("GOOS", "darwin");
+    Sys.putEnv("GOARCH", "arm64");
+    // grab Go version from ./std/gen
+    var goVersion = StringTools.trim(File.getContent("std/gen").split("\n")[0]);
+    Sys.putEnv("GOTOOLCHAIN", goVersion);
+    var imps:Array<String> = [];
+    getImports(imps, "./output/bootstrap/main");
+    getGoImports(imps, "std");
     getImports(imps, Path.join([externDir, "output/main"]));
-    var goVersion = StringTools.trim(runCommand("go", ["env", "GOVERSION"]));
     File.saveContent("std/gen", [goVersion].concat(imps).join("\n"));
     var args = ["-stdgen", "-moddir", Path.join([root, "std"]), "-genfile", "std/gen", "./std", root];
     trace(bin + " " + args.join(" "));

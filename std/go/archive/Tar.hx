@@ -84,6 +84,12 @@ extern class Tar {
     **/
     @:native("TypeXHeader") static final typeXHeader: go.Rune;
 
+    @:native("ErrFieldTooLong") static var errFieldTooLong: go.Error;
+    @:native("ErrHeader") static var errHeader: go.Error;
+    @:native("ErrInsecurePath") static var errInsecurePath: go.Error;
+    @:native("ErrWriteAfterClose") static var errWriteAfterClose: go.Error;
+    @:native("ErrWriteTooLong") static var errWriteTooLong: go.Error;
+
     /**
         FileInfoHeader creates a partially-populated [Header] from fi.
         If fi describes a symlink, FileInfoHeader records link as the link target.

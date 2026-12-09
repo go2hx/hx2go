@@ -74,6 +74,23 @@ extern class Sql {
     @:native("LevelWriteCommitted") static final levelWriteCommitted: go.database.sql.IsolationLevel;
 
     /**
+        ErrConnDone is returned by any operation that is performed on a connection
+        that has already been returned to the connection pool.
+    **/
+    @:native("ErrConnDone") static var errConnDone: go.Error;
+    /**
+        ErrNoRows is returned by [Row.Scan] when [DB.QueryRow] doesn't return a
+        row. In such a case, QueryRow returns a placeholder [*Row] value that
+        defers this error until a Scan.
+    **/
+    @:native("ErrNoRows") static var errNoRows: go.Error;
+    /**
+        ErrTxDone is returned by any operation that is performed on a transaction
+        that has already been committed or rolled back.
+    **/
+    @:native("ErrTxDone") static var errTxDone: go.Error;
+
+    /**
         ConvertAssign copies the value in src to the value pointed at by dest.
         See the documentation on [Rows.Scan] for details on conversions.
         dest must be a pointer or must implement [Scanner].

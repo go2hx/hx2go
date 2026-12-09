@@ -134,6 +134,7 @@ extern class Rpc {
         DefaultServer is the default instance of [*Server].
     **/
     @:native("DefaultServer") static var defaultServer: go.Pointer<go.net.rpc.Server>;
+    @:native("ErrShutdown") static var errShutdown: go.Error;
 
     /**
         Accept accepts connections on the listener and serves requests

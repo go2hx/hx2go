@@ -33,6 +33,9 @@ extern class Gzip {
     **/
     @:native("NoCompression") static final noCompression: go.GoInt;
 
+    @:native("ErrChecksum") static var errChecksum: go.Error;
+    @:native("ErrHeader") static var errHeader: go.Error;
+
     /**
         NewReader creates a new [Reader] reading the given reader.
         If r does not also implement [io.ByteReader],

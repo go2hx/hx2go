@@ -26,7 +26,7 @@ function main() {
     getImports(imps, Path.join([externDir, "output/main"]));
     var goVersion = StringTools.trim(runCommand("go", ["env", "GOVERSION"]));
     File.saveContent("std/gen", [goVersion].concat(imps).join("\n"));
-    var args = ["-stdgen", "-genfile", "std/gen"].concat(["./std", root]);
+    var args = ["-stdgen", "-moddir", Path.join([root, "std"]), "-genfile", "std/gen", "./std", root];
     trace(bin + " " + args.join(" "));
     Sys.command(bin, args);
 }
@@ -61,7 +61,7 @@ function getGoImports(imps:Array<String>, goPath:String) {
     var template = isMetaPattern(goPath) ? '{{.ImportPath}}' : '{{range .Imports}}{{.}}{{"\\n"}}{{end}}';
     for (line in runCommand("go", ["list", "-f", template, goPath]).split("\n")) {
         var imp = StringTools.trim(line);
-        if (imp == "" || imps.contains(imp)) {
+        if (imp == "" || imps.contains(imp) || imp.split("/").contains("internal")) {
             continue;
         }
         imps.push(imp);

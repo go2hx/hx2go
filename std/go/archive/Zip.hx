@@ -29,6 +29,11 @@ extern class Zip {
     **/
     @:native("Store") static final store: go.UInt16;
 
+    @:native("ErrAlgorithm") static var errAlgorithm: go.Error;
+    @:native("ErrChecksum") static var errChecksum: go.Error;
+    @:native("ErrFormat") static var errFormat: go.Error;
+    @:native("ErrInsecurePath") static var errInsecurePath: go.Error;
+
     /**
         FileInfoHeader creates a partially-populated [FileHeader] from an
         fs.FileInfo.

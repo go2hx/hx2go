@@ -101,6 +101,11 @@ extern class Flag {
     **/
     @:native("CommandLine") static var commandLine: go.Pointer<go.flag.FlagSet>;
     /**
+        ErrHelp is the error returned if the -help or -h flag is invoked
+        but no such flag is defined.
+    **/
+    @:native("ErrHelp") static var errHelp: go.Error;
+    /**
         Usage prints a usage message documenting all defined command-line flags
         to [CommandLine]'s output, which by default is [os.Stderr].
         It is called when an error occurs while parsing flags.

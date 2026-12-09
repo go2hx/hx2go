@@ -103,6 +103,16 @@ extern class X509 {
     @:native("UnknownSignatureAlgorithm") static final unknownSignatureAlgorithm: go.crypto.x509.SignatureAlgorithm;
 
     /**
+        ErrUnsupportedAlgorithm results from attempting to perform an operation that
+        involves algorithms that are not currently implemented.
+    **/
+    @:native("ErrUnsupportedAlgorithm") static var errUnsupportedAlgorithm: go.Error;
+    /**
+        IncorrectPasswordError is returned when an incorrect password is detected.
+    **/
+    @:native("IncorrectPasswordError") static var incorrectPasswordError: go.Error;
+
+    /**
         CreateCertificate creates a new X.509 v3 certificate based on a template.
         The following members of template are currently used:
         

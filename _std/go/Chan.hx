@@ -5,8 +5,8 @@ package go;
 abstract Chan<T> {
     @:pure private extern static function _create<T>(length: Int): T;
 
-    public inline function new(?length: Int) {
-        this = _create(length ?? 0);
+    public inline function new(length:Int = 0) {
+        this = _create(length);
     }
 
     public extern inline function send(value: T) {
@@ -18,7 +18,12 @@ abstract Chan<T> {
     }
 
     @:go.Tuple("value", "ok") public extern inline function tryReceive(): Tuple<{value:T, ok:Bool}> {
-        Syntax.code("return <- {0}", (this : Chan<T>));
-        throw "unreachable";
+        var ret:Tuple<{value:T, ok:Bool}> = null;
+        Syntax.code("{0}.Value, {0}.Ok = <- {1}", ret, (this : Chan<T>));
+        return ret;
+    }
+
+    public extern inline function close() {
+        Syntax.code("close({0})", (this : Chan<T>));
     }
 }

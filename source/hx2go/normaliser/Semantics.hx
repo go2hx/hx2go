@@ -64,7 +64,7 @@ class Semantics {
             return false;
         }
 
-        for (builtin in ["delete(", "clear(", "panic("]) {
+        for (builtin in ["delete(", "clear(", "panic(", "close("]) {
             if (StringTools.startsWith(t, builtin)) {
                 return false;
             }

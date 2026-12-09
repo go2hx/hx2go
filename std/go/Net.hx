@@ -115,6 +115,21 @@ extern class Net {
         functions and by Dialers without a specified Resolver.
     **/
     @:native("DefaultResolver") static var defaultResolver: go.Pointer<go.net.Resolver>;
+        /**
+        ErrClosed is the error returned by an I/O call on a network
+        connection that has already been closed, or that is closed by
+        another goroutine before the I/O is completed. This may be wrapped
+        in another error, and should normally be tested using
+        errors.Is(err, net.ErrClosed).
+    **/
+    @:native("ErrClosed") static var errClosed: go.Error;
+    /**
+        Various errors contained in OpError.
+    **/
+    @:native("ErrWriteToConnected") static var errWriteToConnected: go.Error;
+    /**
+        Well-known IPv4 addresses
+    **/
     @:native("IPv4allrouter") static var iPv4allrouter: go.net.IP;
     /**
         Well-known IPv4 addresses

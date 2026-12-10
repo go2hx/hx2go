@@ -155,6 +155,8 @@ class StringTools {
 	public static inline function contains(s:String, value:String):Bool {
 		#if (js && js_es >= 6)
 		return (cast s).includes(value);
+		#elseif go
+		return go.Strings.contains(s, value);
 		#else
 		return s.indexOf(value) != -1;
 		#end
@@ -178,6 +180,8 @@ class StringTools {
 		return (cast s).startsWith(start);
 		#elseif lua
 		return untyped __lua__("{0}:sub(1, #{1}) == {1}", s, start);
+		#elseif go
+		return go.Strings.hasPrefix(s, start);
 		#else
 		return (s.length >= start.length && s.lastIndexOf(start, 0) == 0);
 		#end
@@ -203,6 +207,8 @@ class StringTools {
 		return (cast s).endsWith(end);
 		#elseif lua
 		return end == "" || untyped __lua__("{0}:sub(-#{1}) == {1}", s, end);
+		#elseif go
+		return go.Strings.hasSuffix(s, end);
 		#else
 		var elen = end.length;
 		var slen = s.length;
@@ -238,6 +244,9 @@ class StringTools {
 		result is the empty String `""`.
 	**/
 	public inline static function ltrim(s:String):String {
+		#if go
+		return go.Strings.trimLeft(s, "\t\n\x0B\x0C\r ");
+		#else
 		var l = s.length;
 		var r = 0;
 		while (r < l && isSpace(s, r)) {
@@ -247,6 +256,7 @@ class StringTools {
 			return s.substr(r, l - r);
 		else
 			return s;
+		#end
 	}
 
 	/**
@@ -259,6 +269,9 @@ class StringTools {
 		result is the empty String `""`.
 	**/
 	public inline static function rtrim(s:String):String {
+		#if go
+		return go.Strings.trimRight(s, "\t\n\x0B\x0C\r ");
+		#else
 		var l = s.length;
 		var r = 0;
 		while (r < l && isSpace(s, l - r - 1)) {
@@ -269,6 +282,7 @@ class StringTools {
 		} else {
 			return s;
 		}
+		#end
 	}
 
 	/**
@@ -279,6 +293,8 @@ class StringTools {
 	public #if java inline #end static function trim(s:String):String {
 		#if java
 		return (cast s : java.NativeString).trim();
+		#elseif go
+		return go.Strings.trim(s, "\t\n\x0B\x0C\r ");
 		#else
 		return ltrim(rtrim(s));
 		#end
@@ -349,6 +365,11 @@ class StringTools {
 			return s.split(sub).join(by);
 		else
 			return (cast s : java.NativeString).replace(sub, by);
+		#elseif go
+		if (sub == "")
+			return s.split(sub).join(by);
+		else
+			return go.Strings.replaceAll(s, sub, by);
 		#else
 		return s.split(sub).join(by);
 		#end

@@ -19,21 +19,12 @@ class File {
 
     public static function getBytes(path: String): Bytes {
         var slice: Slice<Byte> = Os.readFile(path).sure();
-        var arr = slice.toArray();
-        var out = Bytes.alloc(arr.length);
-        for (i in 0...arr.length) {
-            out.set(i, cast arr[i]);
-        }
-        return out;
+        return Bytes.ofData(slice.toArray());
     }
 
     public static function saveBytes(path: String, bytes: Bytes): Void {
-        var n = bytes.length;
-        var slice = new Slice<Byte>(n);
-        for (i in 0...n) {
-            slice[i] = cast bytes.get(i);
-        }
-        Os.writeFile(path, slice, Syntax.code("0666")).sure();
+        var data:Slice<Byte> = bytes.getData();
+        Os.writeFile(path, data.slice(0, bytes.length), Syntax.code("0666")).sure();
     }
 
     @:access(sys.io.FileInput)

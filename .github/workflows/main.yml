@@ -82,7 +82,15 @@ jobs:
         
       - name: Run isolated test
         run: cd tests/isolated && haxe build.hxml
-        
+
+      - name: Run absolute output path test
+        run: haxe -cp examples/asciigraph -m Main -L hx2go -D go-lib=github.com/guptarohit/asciigraph --custom-target "go=${{ github.workspace }}/output/absolute"
+
+      - name: Run delve breakpoint test
+        shell: bash
+        working-directory: output/absolute/main
+        run: printf 'break Main.hx:5\ncontinue\nexit\n' | go run github.com/go-delve/delve/cmd/dlv@latest debug --allow-non-terminal-interactive | grep "Breakpoint 1.*Main.hx:5"
+
       - name: Run testbed
         run: haxe Testbed.hxml
         

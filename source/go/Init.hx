@@ -70,7 +70,10 @@ class Init {
 				if (code != 0)
 					Sys.exit(code);
 			}
-			var code = Sys.command(bin, libraries.concat(["-moddir", sourceOutput, "-genfile", Path.join([pathstd, "gen"]), librariesOutput, Sys.getCwd()]));
+			var externArgs = libraries.concat(["-moddir", sourceOutput, "-genfile", Path.join([pathstd, "gen"]), librariesOutput, Sys.getCwd()]);
+			if (Context.defined("go-cgo"))
+				externArgs.unshift("-cgo");
+			var code = Sys.command(bin, externArgs);
 			if (code != 0)
 				Sys.exit(code);
 			File.saveContent(libCachePath, libCache);
@@ -311,6 +314,11 @@ class Init {
 		Compiler.registerCustomDefine({
 			define: "go-lib=",
 			doc: "automatic extern generation of a given Go library",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-cgo",
+			doc: "run cgo during -D go-lib extern generation",
 			platforms: [CustomTarget("go")],
 		});
 		Compiler.registerCustomDefine({

@@ -109,7 +109,7 @@ class ExprHelper {
         }
 
         var field = switch mod {
-            case MClass(cls): cls.statics.filter(f -> f.name == typeField)[0];
+            case MClass(cls): Lambda.find(cls.statics, f -> f.name == typeField);
             case MAbstract(a): return createCallStatic(context, a.impl, typeField, params);
             case _:
                 throw 'static call on unsupported module type $mod';

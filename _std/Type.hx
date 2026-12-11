@@ -220,11 +220,11 @@ class Type {
 	}
 
 	public static function enumParameters(e:EnumValue):Array<Dynamic> {
-		return untyped e.enumParams();
+		return go.Syntax.code('any({0}).(hxEnumValue).Hx_Field_enumParams()', e);
 	}
 
 	public static function enumIndex(e:EnumValue):Int {
-		return untyped e.enumIndex();
+		return go.Syntax.code('any({0}).(hxEnumValue).Hx_Field_enumIndex()', e);
 	}
 
 	public static function allEnums<T>(e:Enum<T>):Array<T> {

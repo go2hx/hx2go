@@ -28,7 +28,7 @@ class CallCastClosure extends CompilerPass {
                             if (args[i].t == null || TypeHelper.compare(args[i].t, fromArgs[i].t)) {
                                 callArgs.push(args[i]);
                             } else {
-                                var castExpr = ExprHelper.createCast(args[i], fromArgs[i].t);
+                                var castExpr = new HxbTypedExpr(TCast(args[i], null), fromArgs[i].t, args[i].pos);
                                 callArgs.push(castExpr);
                                 context.submitNode(castExpr, false, 1);
                             }

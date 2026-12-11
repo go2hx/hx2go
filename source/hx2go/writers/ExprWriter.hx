@@ -56,8 +56,8 @@ class ExprWriter extends WriterImpl {
         return switch expr.expr {
             case TFunction(func): writeFunction(expr, func, topLevel);
             case TBlock(exprs): writeBlock(expr, exprs, topLevel);
-            case TCall({ expr: TField({ expr: TTypeExpr(MTEnum(_)) }, FEnum(tp, ref)) }, params): writeEnumConstructor(tp, ref.name, params);
-            case TField({ expr: TTypeExpr(MTEnum(_)) }, FEnum(tp, ref)): writeEnumConstructorRef(expr, tp, ref.name);
+            case TCall({ expr: TField(_, FEnum(tp, ref)) }, params): writeEnumConstructor(tp, ref.name, params);
+            case TField(_, FEnum(tp, ref)): writeEnumConstructorRef(expr, tp, ref.name);
             case TCall(e, args): writeCall(expr, e, args);
             case TConst(c): writeConst(expr, c);
             case TField(e, fa): writeField(expr, e, fa);

@@ -30,6 +30,7 @@ class FieldAccessDynamicSet extends CompilerPass {
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
+        var originalType = expr.t;
         var o = switch expr.expr {
             case TBinop(OpAssign, { expr: TField(e, FDynamic(field)) }, right):
                 setField(e, field, right);
@@ -37,8 +38,17 @@ class FieldAccessDynamicSet extends CompilerPass {
             case _: expr;
         }
 
+        // we must keep right
+        if (o != expr && originalType != null && !originalType.match(TDynamicAny | TDynamic(_))) {
+            o = new HxbTypedExpr(TCast(o, null), originalType, expr.pos);
+        }
+
         expr.expr = o.expr;
         expr.t = o.t;
+
+        if (expr.expr.match(TCast(_))) {
+            context.submitNode(expr); // needed for CastDynamicFrom
+        }
     }
 
 }

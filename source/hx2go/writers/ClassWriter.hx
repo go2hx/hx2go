@@ -49,7 +49,7 @@ class ClassWriter extends WriterImpl {
             return buf;
         }
 
-        if (cls.flags & HxbClassFlag.CExtern != 0) {
+        if (cls.flags & HxbClassFlag.CExtern != 0 || writer.context.isGenericTemplate(cls)) {
             // write RTTI
             buf.add('');
             buf.add('var ${StringConversions.typePathClassInstanceName(cls.path)}_RTTI = Hx_Obj_go_haxe_hxclass_CreateInstance(');

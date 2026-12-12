@@ -49,7 +49,7 @@ class Process {
     }
 
     public function getPid(): Int {
-        return -1; // TODO: expose proc.process.pid
+        return proc.process.pid;
     }
 
     public function exitCode(block: Bool = true): Null<Int> {

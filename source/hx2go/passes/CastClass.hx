@@ -73,33 +73,42 @@ class CastClass extends CompilerPass {
 
                 var isDyn = sourceType.match(TDynamic(_) | TDynamicAny | TAbstract({ name: "Any", pack: [] }, _));
                 if (isDyn) {
-                    var callExpr = ExprHelper.createCallStatic(context, {
-                        name: "HxDynamic",
-                        moduleName: "HxDynamic",
-                        pack: ["go", "haxe"]
-                    }, "castClass", [e, new HxbTypedExpr(TConst(TString(StringConversions.typePathClassInstanceName(cls.path))), TString, null)]);
-
                     var name = StringConversions.typePathClassInstanceName(cls.path);
-                    var tmp = new HxbVar(-1, 'hx_dyncast_${castId++}', VUser(TVOLocalVariable), 0, [], e.pos, callExpr.t);
-                    var tmp_local = new HxbTypedExpr(TLocal(tmp), callExpr.t, e.pos);
 
-                    var castedVal = ExprHelper.createUntyped(cls.flags & HxbClassFlag.CInterface != 0 ? '{0}.(*$name)' : '{0}.(interface{ Hx_As_$name() *$name }).Hx_As_$name()', [tmp_local]);
-                    castedVal.t = expr.t;
+                    if (cls.flags & HxbClassFlag.CInterface != 0) {
+                        var callExpr = ExprHelper.createCallStatic(context, {
+                            name: "HxDynamic",
+                            moduleName: "HxDynamic",
+                            pack: ["go", "haxe"]
+                        }, "castClass", [e, new HxbTypedExpr(TConst(TString(name)), TString, null)]);
 
-                    var o = new HxbTypedExpr(TBlock([
-                        new HxbTypedExpr(TVar(tmp, callExpr), callExpr.t, expr.pos),
-                        new HxbTypedExpr(
-                        TIf(
-                            ExprHelper.createUntyped('{0} != nil', [tmp_local]),
-                            castedVal,
-                            new HxbTypedExpr(TConst(TNull), expr.t, expr.pos)
-                        ),
-                        expr.t,
-                        expr.pos
-                        )
-                    ]), expr.t, expr.pos);
+                        var tmp = new HxbVar(-1, 'hx_dyncast_${castId++}', VUser(TVOLocalVariable), 0, [], e.pos, callExpr.t);
+                        var tmp_local = new HxbTypedExpr(TLocal(tmp), callExpr.t, e.pos);
+                        var castedVal = ExprHelper.createUntyped('{0}.(*$name)', [tmp_local]);
+                        castedVal.t = expr.t;
 
-                    expr.expr = o.expr;
+                        expr.expr = new HxbTypedExpr(TBlock([
+                            new HxbTypedExpr(TVar(tmp, callExpr), callExpr.t, expr.pos),
+                            new HxbTypedExpr(TIf(
+                                ExprHelper.createUntyped('{0} != nil', [tmp_local]),
+                                castedVal,
+                                new HxbTypedExpr(TConst(TNull), expr.t, expr.pos)
+                            ), expr.t, expr.pos)
+                        ]), expr.t, expr.pos).expr;
+                    } else {
+                        var castHelper = StringConversions.typePathStaticFieldName("castClass", { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] });
+                        var src = '_hx_dsrc_${castId++}';
+                        var fast = '_hx_dfast_${castId++}';
+                        var asIface = 'interface{ Hx_As_$name() *$name }';
+
+                        expr.expr = ExprHelper.createUntyped(
+                            '(func() *$name { $src := any({0}); if $src == nil { return nil }; '
+                            + 'if $fast, ok := $src.($asIface); ok { return $fast.Hx_As_$name() }; '
+                            + '$src = $castHelper($src, "$name"); if $src == nil { return nil }; '
+                            + 'return $src.($asIface).Hx_As_$name() })()',
+                            [e]).expr;
+                    }
+
                     context.submitNode(expr, true, 1);
                 } else {
                     var name = StringConversions.typePathClassInstanceName(cls.path);

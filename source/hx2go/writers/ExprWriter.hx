@@ -146,7 +146,16 @@ class ExprWriter extends WriterImpl {
         // guard a null panic
         var returnType = writer.types.writeHxbType(expr.t).toString();
         buf.addInline('func() $returnType { _hx_d := (');
-        buf.addBufferInline(writeExpr(e));
+
+
+        if (e.t != null && e.t.match(TDynamic(_) | TDynamicAny)) {
+            buf.addInline('Hx_Field_go_haxe_hxdynamic_ensureInterface(');
+            buf.addBufferInline(writeExpr(e));
+            buf.addInline(').(Hx_Obj_VTable_go_haxe__hxenumvalue__hxenumvalue)');
+        } else {
+            buf.addBufferInline(writeExpr(e));
+        }
+
         buf.addInline('.Hx_Field_enumParameter($index)); if _hx_d == nil { var _hx_z $returnType; return _hx_z }; ');
         buf.addInline('return _hx_d.($returnType) }()');
 

@@ -129,7 +129,11 @@ class CastClass extends CompilerPass {
                             '(func() *$name { _hx_up := {0}; if _hx_up != nil { return &_hx_up.$name }; return nil })()',
                             [e]).expr;
                     } else {
-                        expr.expr = ExprHelper.createUntyped('{0}.VTable.(interface{ Hx_As_$name() *$name }).Hx_As_$name()', [e]).expr;
+                        var src = '_hx_cast_${castId++}';
+                        expr.expr = ExprHelper.createUntyped(
+                            '(func() *$name { $src := {0}; if $src == nil { return nil }; return $src.VTable.(interface{ Hx_As_$name() *$name }).Hx_As_$name() })()',
+                            [e]
+                        ).expr;
                     }
                 }
 

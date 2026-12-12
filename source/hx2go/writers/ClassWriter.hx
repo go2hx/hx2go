@@ -811,6 +811,8 @@ class ClassWriter extends WriterImpl {
             buf.add('');
             buf.addInline('func Hx_Init_$sfName() $t ');
             buf.addBufferInline(writer.exprs.writeExpr(initExpr, true));
+        } else if (t.toString() == "string") {
+            buf.addInline(' = HxDefault[$t]()');
         }
 
         return buf;

@@ -1223,6 +1223,10 @@ class HxDynamic {
 
     public static function valueToAssign(v: Dynamic, t: Type): Value {
         if (isNull(v)) {
+            if (t.kind() == Reflect.string) {
+                return Reflect.valueOf(Syntax.code("HxStringNull")).convert(t);
+            }
+
             return Reflect.zero(t);
         }
 

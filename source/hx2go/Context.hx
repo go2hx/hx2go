@@ -977,6 +977,7 @@ class Context {
             if (baseInstFields.exists(f.name)) {
                 var base = baseInstFields.get(f.name);
                 var assign: Array<HxbTypedExpr> = [];
+                var paramVars: Array<HxbVar> = [];
                 var args: Array<HxbFunArg> = [];
 
                 if (!TypeHelper.compare(base.type, f.type)) {
@@ -992,13 +993,11 @@ class Context {
 
                                 var toType = farg.t;
                                 var fromType = b_args[idx].t;
-                                var localVar = new HxbVar(-1, name, VUser(TVOLocalVariable), 0, [], f.pos, fromType);
+                                var localVar = new HxbVar(-1, name, VUser(TVOArgument), 0, [], f.pos, fromType);
                                 var local = new HxbTypedExpr(TLocal(localVar), fromType, f.pos);
-                                var sanName = Context.sanitiseString(farg.name);
 
-                                assign.push(
-                                    ExprHelper.createUntyped('${sanName} := {0}; _ = ${sanName}', [ExprHelper.createCast(local, toType)])
-                                );
+                                paramVars.push(localVar);
+                                assign.push(ExprHelper.createCast(local, toType)); // becomes `var <arg> = cast _hx_param_<arg>` below.
 
                                 args.push({
                                     name: name,
@@ -1015,11 +1014,13 @@ class Context {
 
                     if (f.expr?.expr != null) {
                         f.expr.expr.expr = switch f.expr.expr.expr {
-                            case TFunction({ args: args, t: t, expr: { expr: TBlock(exprs), t: blockt, pos: blockpos } }) if (assign.length > 0): TFunction({
-                                args: args,
-                                t: t,
-                                expr: new HxbTypedExpr(TBlock(assign.concat(exprs)), blockt, blockpos)
-                            });
+                            case TFunction({ args: args, t: t, expr: { expr: TBlock(exprs), t: blockt, pos: blockpos } }) if (assign.length > 0 && assign.length == args.length):
+                                var rebinds = [for (i in 0...args.length) new HxbTypedExpr(TVar(args[i].v, assign[i]), TVoid, f.pos)];
+                                TFunction({
+                                    args: [for (i in 0...args.length) { v: paramVars[i], value: retypeNullDefault(args[i].value, paramVars[i].type) }],
+                                    t: t,
+                                    expr: new HxbTypedExpr(TBlock(rebinds.concat(exprs)), blockt, blockpos)
+                                });
 
                             case _: f.expr.expr.expr;
                         }
@@ -1041,7 +1042,12 @@ class Context {
         return roots;
     }
 
-
+    private function retypeNullDefault(value: Null<HxbTypedExpr>, t: HxbType): Null<HxbTypedExpr> {
+        return switch value?.expr {
+            case TConst(TNull): new HxbTypedExpr(TConst(TNull), t, value.pos);
+            case _: value;
+        }
+    }
 
     private function coerceVoidReturns(fnExpr: HxbTypedExpr): Void {
         switch fnExpr.expr {

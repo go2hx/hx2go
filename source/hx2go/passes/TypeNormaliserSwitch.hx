@@ -39,7 +39,24 @@ class TypeNormaliserSwitch extends CompilerPass {
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
-            case TSwitch(v, _, _) | TEnumParameter(v, _) | TEnumIndex(v): unwrapNull(v);
+            case TSwitch(v, cases, _): {
+                unwrapNull(v);
+
+                if (v.t != null && (v.t.match(TMono(_)) || TypeHelper.goEraseType(v.t).match(TDynamic(_) | TDynamicAny))) {
+                    for (c in cases) {
+                        for (p in c.patterns) {
+                            if (p.expr.match(TConst(TInt(_) | TFloat(_)))) {
+                                var o = ExprHelper.createCast(p, TDynamicAny);
+                                p.expr = o.expr;
+                                p.t = o.t;
+                                context.submitNode(p, true, 1);
+                            }
+                        }
+                    }
+                }
+            }
+
+            case TEnumParameter(v, _) | TEnumIndex(v): unwrapNull(v);
             case _: false;
         }
     }

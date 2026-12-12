@@ -74,6 +74,10 @@ class Reflect {
                     // keep fields backed by an actual struct field
                     return Type.getInstanceFields(c).filter(name ->
                         value.fieldByName(HxDynamic.formatField(name)).isValid());
+
+                case TEnum(_):
+                    return [];
+
                 default:
                     return o.staticFields;
             }

@@ -33,14 +33,41 @@ class Bucket<K, T> {
 }
 
 class ObjectMap<K:{}, T> implements haxe.Constraints.IMap<K, T> {
+
 	var h:go.Map<go.UIntPtr, Bucket<K, T>>;
+	var valueIds:Null<go.Map<Dynamic, go.UIntPtr>>;
+	var nextValueId:go.UIntPtr = 1;
 
 	public function new():Void {
 		h = new go.Map<go.UIntPtr, Bucket<K, T>>();
 	}
 
-	static inline function id(key:Dynamic):go.UIntPtr {
-		return go.Reflect.valueOf(key).pointer();
+	inline function id(key:Dynamic):go.UIntPtr {
+		var p:go.UIntPtr = go.Syntax.code("HxObjectPointer({0})", key);
+		return go.Syntax.code("{0} != 0", p) ? p : slowId(key);
+	}
+
+	function slowId(key:Dynamic):go.UIntPtr {
+		var v = go.Reflect.valueOf(key);
+		if (!v.isValid()) {
+			return go.Syntax.code("uintptr(0)");
+		}
+
+		var kind = v.kind();
+		if (kind == go.Reflect.func || kind == go.Reflect.map || kind == go.Reflect.slice || kind == go.Reflect.ptr) {
+			return v.pointer();
+		}
+
+		var k:Dynamic = v.comparable() ? key : Std.string(key);
+		if (valueIds == null) {
+			valueIds = new go.Map<Dynamic, go.UIntPtr>();
+		}
+
+		if (!@:privateAccess valueIds.exists(k)) {
+			@:privateAccess valueIds.set(k, nextValueId++);
+		}
+
+		return @:privateAccess valueIds.get(k);
 	}
 
 	public function set(key:K, value:T):Void {

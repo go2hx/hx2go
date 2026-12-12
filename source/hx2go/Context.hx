@@ -201,6 +201,9 @@ class Context {
         if (Lambda.exists(def.params, p -> Lambda.exists(p.meta, m -> m.name == ":const"))) 
             return true;
 
+        if (Lambda.exists(def.params, p -> Lambda.exists(p.constraints, c -> c.match(TAbstract({ name: "Constructible", pack: ["haxe"] }, _)))))
+            return true;
+
         return false;
     }
 

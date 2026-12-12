@@ -7,6 +7,7 @@ import hx2go.util.TypeHelper;
 import hx2go.util.ExprHelper;
 import hx2go.normaliser.Semantics;
 import hxb.Ast.HxbBinop;
+import hxb.HxbType;
 
 class TypeNormaliserBinop extends CompilerPass {
 
@@ -43,6 +44,19 @@ class TypeNormaliserBinop extends CompilerPass {
                 context.submitNode(left, true);
                 
             case _:
+        }
+
+        if (op.match(OpEq | OpNotEq)) {
+            var erasedDyn = (t: HxbType) -> t != null && (t.match(TMono(_)) || TypeHelper.goEraseType(t).match(TDynamic(_) | TDynamicAny));
+            var numConst = (e: HxbTypedExpr) -> e.expr.match(TConst(TInt(_) | TFloat(_)));
+            for (pair in [[left, right], [right, left]]) {
+                if (erasedDyn(pair[0].t) && numConst(pair[1])) {
+                    var o = ExprHelper.createCast(pair[1], TDynamicAny);
+                    pair[1].expr = o.expr;
+                    pair[1].t = o.t;
+                    context.submitNode(pair[1], true);
+                }
+            }
         }
 
         if (TypeHelper.compare(expr.t, TBool) && op != OpAssign) {

@@ -42,6 +42,10 @@ class FieldAccessArrayOrString extends CompilerPass {
         }
     }
 
+    public function isNullType(t: HxbType): Bool {
+        return context.normalize(TypeHelper.followToDef(context, t)).match(TAbstract({ name: "Null", pack: [] }, _));
+    }
+
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
             case TCall({ t: funType, expr: TField(e, FInstance(tp, params, cf) | FClosureInstance(tp, params, cf))}, args): {
@@ -98,6 +102,13 @@ class FieldAccessArrayOrString extends CompilerPass {
                     var types = context.getWriter().types;
                     if (declared != null && types.writeHxbType(declared).toString() != types.writeHxbType(params[0]).toString()) {
                         params = [declared];
+                    }
+                }
+
+                if (!needsNullCast && !isString && params.length == 1 && isNullType(params[0])) {
+                    needsNullCast = switch field.type {
+                        case TFun(_, ret): TypeHelper.followToDef(context, ret).match(TAbstract({ name: "Null", pack: [] }, _));
+                        case _: false;
                     }
                 }
 

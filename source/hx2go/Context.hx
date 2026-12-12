@@ -838,6 +838,17 @@ class Context {
                     v.type = normalize(v.type);
                 }
 
+            case TConst(TThis) if (expr.t == null || expr.t.match(TMono(_))): // 'this' can apparently be TMono... kinda stupid...
+                var frame = contextStack[contextStack.length - 1];
+                switch frame?.type {
+                    case MClass(cls):
+                        var pack = frame.moduleKey.split('.');
+                        var moduleName = pack.pop();
+                        expr.t = TInst(new TypePath(pack, moduleName, cls.path.name), []);
+
+                    case _:
+                }
+
             case TParenthesis(e):
                 expr.t = e.t; // update paren type
 

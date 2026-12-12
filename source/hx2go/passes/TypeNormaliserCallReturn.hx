@@ -39,7 +39,7 @@ class TypeNormaliserCallReturn extends CompilerPass {
                 }
 
                 if (TypeHelper.compare(ret, v)) {
-                    if (isNonExternField(ext) && TypeHelper.goEraseType(v).match(TDynamicAny | TDynamic(_))) {
+                    if (isNonExternField(ext) && (TypeHelper.goEraseType(v).match(TDynamicAny | TDynamic(_)) || isClassDowncast(v, wanted))) {
                         var castExpr = TypeHelper.reconcile(wanted, expr, v);
                         if (castExpr != null) {
                             expr.expr = castExpr.expr;
@@ -75,6 +75,13 @@ class TypeNormaliserCallReturn extends CompilerPass {
         if (castExpr != null) {
             expr.expr = castExpr.expr;
             context.submitNode(expr, true, 1);
+        }
+    }
+
+    function isClassDowncast(emitted: HxbType, wanted: HxbType): Bool {
+        return switch [TypeHelper.follow(context, emitted), TypeHelper.follow(context, wanted)] {
+            case [TInst(a, _), TInst(b, _)]: a.name != "Array" && b.name != "Array" && a.dotPath() != b.dotPath();
+            case _: false;
         }
     }
 

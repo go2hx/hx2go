@@ -60,6 +60,16 @@ class Normaliser {
 
         var exprSigned = Semantics.getIntegerSigned(left.t);
         var opSigned = op != OpUShr;
+        var is32 = left.t != null && left.t.match(TInt | TAbstract({ name: "Int" | "UInt", pack: [] }, _));
+
+        var constCount = switch right.expr {
+            case TConst(TInt(v)): v >= 0 && v < 32;
+            case _: false;
+        }
+
+        if (is32 && !constCount) {
+            right.expr = TParenthesis(new HxbTypedExpr(TBinop(OpAnd, ExprCopy.copy(right), new HxbTypedExpr(TConst(TInt(31)), right.t, right.pos)), right.t, right.pos));
+        }
 
         expr.expr = TBinop(op == OpUShr ? OpShr : op, left, right);
 

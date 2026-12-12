@@ -69,11 +69,13 @@ class Type {
 	}
 
 	public static function getClassName(c:Class<Dynamic>):String {
-		return untyped c.name;
+		var cls:go.haxe.HxClass = cast c;
+		return cls?.name;
 	}
 
 	public static function getEnumName(e:Enum<Dynamic>):String {
-		return untyped e.name;
+		var enm:go.haxe.HxEnum = cast e;
+		return enm?.name;
 	}
 
 	public static function resolveClass(name:String):Null<Class<Dynamic>> {

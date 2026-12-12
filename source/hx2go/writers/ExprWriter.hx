@@ -209,6 +209,11 @@ class ExprWriter extends WriterImpl {
     public function writeNew(expr: HxbTypedExpr, tp: TypePath, params: Array<HxbType>, el: Array<HxbTypedExpr>): OutputBuffer {
         var buf = new OutputBuffer();
 
+        if (writer.context.resolve(tp) == null && (expr.t == null || expr.t.match(TTypeParam(_) | TDynamic(_) | TDynamicAny))) {
+            buf.addInline('func() ${writer.types.writeHxbType(expr.t)} { panic("cannot construct a type parameter outside of @:generic") }()');
+            return buf;
+        }
+
         buf.addInline('${writer.context.resolvedInstanceName(tp)}_CreateInstance(');
 
         for (argIdx in 0...el.length) {

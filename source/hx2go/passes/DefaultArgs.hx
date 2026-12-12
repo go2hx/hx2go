@@ -17,6 +17,28 @@ class DefaultArgs extends CompilerPass {
         }
     }
 
+    function insertAfterParamRebinds(block: HxbTypedExpr, guard: HxbTypedExpr): Void {
+        switch block.expr {
+            case TBlock(el):
+                var idx = 0;
+                while (idx < el.length && isParamRebind(el[idx])) {
+                    idx++;
+                }
+
+                el.insert(idx, guard);
+
+            case _:
+                ExprHelper.addExprToBlock(block, guard);
+        }
+    }
+
+    function isParamRebind(expr: HxbTypedExpr): Bool {
+        return switch expr.expr {
+            case TCall({ expr: TIdent("__go__") }, [{ expr: TConst(TString(s)) }, _]): s.indexOf(' := ') != -1; // ugly hack, i don't like it, but this is a deeper issue...
+            case _: false;
+        }
+    }
+
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
             case TFunction(func):
@@ -52,7 +74,7 @@ class DefaultArgs extends CompilerPass {
                     var body = new HxbTypedExpr(TBlock([ assign ]), TVoid, v.pos);
                     var guard = new HxbTypedExpr(TIf(cond, body, null), TVoid, v.pos);
 
-                    ExprHelper.addExprToBlock(func.expr, guard);
+                    insertAfterParamRebinds(func.expr, guard);
                     context.submitNode(guard, true); // register into remaining passes
                 }
             default:

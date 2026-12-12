@@ -22,6 +22,7 @@
 package haxe;
 
 import haxe.Int64Helper;
+import go.Syntax;
 
 private typedef __Int64 = go.Int64;
 
@@ -68,19 +69,23 @@ abstract Int64(__Int64) from __Int64 to __Int64 {
 		return cast _v;
 	}
 
-    public static inline function fromInt(x:Int):Int64
+	public static inline function fromInt(x:Int):Int64
 		return ofInt(x);
 
-    public inline function toFloat():Float
+	public inline function toFloat():Float
 		return Int64Helper.toFloat(abstract);
 
 	@:deprecated('haxe.Int64.is() is deprecated. Use haxe.Int64.isInt64() instead')
 	inline public static function is(val:Dynamic):Bool
 		return isInt64(val);
 
-    // TODO
-	inline public static function isInt64(val:Dynamic):Bool
-		return false; //hl.Type.getDynamic(val).kind == HI64;
+	// TODO
+	inline public static function isInt64(val:Dynamic):Bool {
+		var ok: Bool = false;
+		Syntax.code("_, {0} = {1}.(int64)", ok, val);
+
+		return ok;
+	}
 
 	public static inline function toInt(x:Int64):Int {
 		if (x.val < 0x80000000 || x.val > 0x7FFFFFFF)

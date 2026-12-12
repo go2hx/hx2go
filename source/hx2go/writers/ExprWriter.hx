@@ -56,8 +56,8 @@ class ExprWriter extends WriterImpl {
         return switch expr.expr {
             case TFunction(func): writeFunction(expr, func, topLevel);
             case TBlock(exprs): writeBlock(expr, exprs, topLevel);
-            case TCall({ expr: TField({ expr: TTypeExpr(MTEnum(_)) }, FEnum(tp, ref)) }, params): writeEnumConstructor(tp, ref.name, params);
-            case TField({ expr: TTypeExpr(MTEnum(_)) }, FEnum(tp, ref)): writeEnumConstructorRef(expr, tp, ref.name);
+            case TCall({ expr: TField(_, FEnum(tp, ref)) }, params): writeEnumConstructor(tp, ref.name, params);
+            case TField(_, FEnum(tp, ref)): writeEnumConstructorRef(expr, tp, ref.name);
             case TCall(e, args): writeCall(expr, e, args);
             case TConst(c): writeConst(expr, c);
             case TField(e, fa): writeField(expr, e, fa);
@@ -146,7 +146,16 @@ class ExprWriter extends WriterImpl {
         // guard a null panic
         var returnType = writer.types.writeHxbType(expr.t).toString();
         buf.addInline('func() $returnType { _hx_d := (');
-        buf.addBufferInline(writeExpr(e));
+
+
+        if (e.t != null && e.t.match(TDynamic(_) | TDynamicAny)) {
+            buf.addInline('Hx_Field_go_haxe_hxdynamic_ensureInterface(');
+            buf.addBufferInline(writeExpr(e));
+            buf.addInline(').(Hx_Obj_VTable_go_haxe__hxenumvalue__hxenumvalue)');
+        } else {
+            buf.addBufferInline(writeExpr(e));
+        }
+
         buf.addInline('.Hx_Field_enumParameter($index)); if _hx_d == nil { var _hx_z $returnType; return _hx_z }; ');
         buf.addInline('return _hx_d.($returnType) }()');
 
@@ -624,17 +633,17 @@ class ExprWriter extends WriterImpl {
                     }
                 } else if (isIdentityLocalCast(expr, e)) {
                     buf.addBufferInline(writeExpr(e));
-                } else if (writer.types.writeHxbType(e.t).toString() == "any"
-                    && writer.types.writeHxbType(expr.t).toString() != "any"
-                    && !isRawGoCodeInjection(e)) {
-                    // needs type assertion: any.(T)
-                    buf.addInline(fromAny(expr.t, writeExpr(e).toString()));
                 } else if (e.expr.match(TConst(TNull))) {
                     // @:fromNull = allows implicit use of null
                     // "static targets will convert it to the default value"
                     buf.addInline('HxDefault[');
                     buf.addBufferInline(writer.types.writeHxbType(expr.t));
                     buf.addInline(']()');
+                } else if (writer.types.writeHxbType(e.t).toString() == "any"
+                    && writer.types.writeHxbType(expr.t).toString() != "any"
+                    && !isRawGoCodeInjection(e)) {
+                    // needs type assertion: any.(T)
+                    buf.addInline(fromAny(expr.t, writeExpr(e).toString()));
                 } else {
                     buf.addInline('(');
                     buf.addInline('(');

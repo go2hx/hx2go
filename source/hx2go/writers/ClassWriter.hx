@@ -41,15 +41,11 @@ class ClassWriter extends WriterImpl {
     }
 
     public function writeClass(cls: HxbClass): OutputBuffer {
-
         writer.context.resolve({ pack: ['go', 'haxe'], name: "HxClass", moduleName: "HxClass" });
 
         var buf = new OutputBuffer();
-        if (writer.context.isGenericTemplate(cls)) {
-            return buf;
-        }
 
-        if (cls.flags & HxbClassFlag.CExtern != 0) {
+        if (cls.flags & HxbClassFlag.CExtern != 0 || writer.context.isGenericTemplate(cls)) {
             // write RTTI
             buf.add('');
             buf.add('var ${StringConversions.typePathClassInstanceName(cls.path)}_RTTI = Hx_Obj_go_haxe_hxclass_CreateInstance(');

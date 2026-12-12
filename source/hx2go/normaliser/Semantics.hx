@@ -64,7 +64,7 @@ class Semantics {
             return false;
         }
 
-        for (builtin in ["delete(", "clear(", "panic("]) {
+        for (builtin in ["delete(", "clear(", "panic(", "close("]) {
             if (StringTools.startsWith(t, builtin)) {
                 return false;
             }
@@ -262,7 +262,8 @@ class Semantics {
     }
 
     public static function canBypassNull(context: Context, n: HxbType): Bool {
-        return !Semantics.isBoolType(context, n) && !Semantics.isIntegerType(context, n) && !Semantics.isFloatType(context, n) && !Semantics.isStringType(context, n);
+        var t = context.normalize(TypeHelper.follow(context, n));
+        return !isBoolType(context, t) && !isIntegerType(context, t) && !isFloatType(context, t) && !isStringType(context, t);
     }
 
     public static function isFloatType(context:Context, t: HxbType): Bool {

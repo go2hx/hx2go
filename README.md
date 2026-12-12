@@ -15,9 +15,9 @@
 ## Requirements
 
 - [Haxe nightly](https://haxe.org/download/nightlies/) 
-  - `5.0.0-preview.1+957b2c7` or newer
+  - `5.0.0-preview.1+981c97c` or newer
 - [Go](https://go.dev/dl/) 
-  - `1.27` or newer
+  - `1.27.4` or newer
 
 ## Haxe unit tests
 <img src="https://go2hx.github.io/hx2go/graph.png"/>
@@ -43,7 +43,8 @@ Add the target flags to your `.hxml`:
 # optional: --xml is needed if using haxe.rtti
 --xml output/target.xml
 --custom-target go=output
---cmd go -C output/main run . # builds and runs the outputted Go code
+# builds and runs the outputted Go code
+--cmd go -C output/main run .
 ```
 
 Given a `Main.hx`:

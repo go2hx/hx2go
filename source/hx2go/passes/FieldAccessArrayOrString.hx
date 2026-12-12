@@ -10,6 +10,7 @@ import hx2go.util.TypeHelper;
 import hx2go.normaliser.Semantics;
 import hxb.HxbType;
 import hx2go.normaliser.ExprCopy;
+import hxb.TypeParamScope;
 
 class FieldAccessArrayOrString extends CompilerPass {
 
@@ -20,25 +21,29 @@ class FieldAccessArrayOrString extends CompilerPass {
         }
     }
 
-    static function unifyFieldParams(expected: HxbType, actual: HxbType, out: Map<Int, HxbType>): Void {
+    static function unifyFieldParams(expected: HxbType, actual: HxbType, out: Map<Int, HxbType>, scope: TypeParamScope = TPSField): Void {
         switch [expected, actual] {
-            case [TTypeParam(TPSField, i), _]:
+            case [TTypeParam(s, i), _] if (s == scope):
                 out.set(i, actual);
 
             case [TInst(_, pa), TInst(_, pb)] if (pa.length == pb.length):
                 for (i in 0...pa.length) {
-                    unifyFieldParams(pa[i], pb[i], out);
+                    unifyFieldParams(pa[i], pb[i], out, scope);
                 }
 
             case [TFun(argsA, retA), TFun(argsB, retB)] if (argsA.length == argsB.length):
                 for (i in 0...argsA.length) {
-                    unifyFieldParams(argsA[i].t, argsB[i].t, out);
+                    unifyFieldParams(argsA[i].t, argsB[i].t, out, scope);
                 }
 
-                unifyFieldParams(retA, retB, out);
+                unifyFieldParams(retA, retB, out, scope);
 
             case _:
         }
+    }
+
+    public function isNullType(t: HxbType): Bool {
+        return context.normalize(TypeHelper.followToDef(context, t)).match(TAbstract({ name: "Null", pack: [] }, _));
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
@@ -89,15 +94,35 @@ class FieldAccessArrayOrString extends CompilerPass {
                     "Hx_Array_";
                 }
 
+                if (!isString && params.length == 1) {
+                    var clsSubst = new Map<Int, HxbType>();
+                    unifyFieldParams(field.type, funType, clsSubst, TPSType);
+
+                    var declared = clsSubst.get(0);
+                    var types = context.getWriter().types;
+                    if (declared != null && types.writeHxbType(declared).toString() != types.writeHxbType(params[0]).toString()) {
+                        params = [declared];
+                    }
+                }
+
+                if (!needsNullCast && !isString && params.length == 1 && isNullType(params[0])) {
+                    needsNullCast = switch field.type {
+                        case TFun(_, ret): TypeHelper.followToDef(context, ret).match(TAbstract({ name: "Null", pack: [] }, _));
+                        case _: false;
+                    }
+                }
+
                 var name = '$className${isString ? cf.name : StringConversions.toPascalCase(cf.name)}';
                 var staticArgs = [e].concat(args);
                 var neededParams = params.map(p -> context.getWriter().types.writeHxbType(p));
-                
-                var recvIsAnyArray = switch e.t {
-                    case TInst({ name: "Array" }, [el]): el.match(TDynamicAny | TDynamic(_));
-                    case _: false;
+
+                var recvElemGo = switch e.t {
+                    case TInst({ name: "Array" }, [el]): context.getWriter().types.writeHxbType(el).toString();
+                    case _: null;
                 }
-                if (recvIsAnyArray && params.length > 0 && !params[0].match(TDynamicAny | TDynamic(_))) {
+                var elemGo = !isString && params.length > 0 ? context.getWriter().types.writeHxbType(params[0]).toString() : null;
+
+                if (recvElemGo != null && elemGo != null && recvElemGo != elemGo) {
                     var elemGo = context.getWriter().types.writeHxbType(params[0]).toString();
                     var viewed = ExprHelper.createUntyped('HxMakeArrayView[$elemGo]({0})', [ExprCopy.copy(staticArgs[0])]);
                     viewed.t = TInst({ name: "Array", moduleName: "Array", pack: [] }, [params[0]]);

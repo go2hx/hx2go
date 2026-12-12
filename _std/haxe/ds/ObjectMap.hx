@@ -48,9 +48,8 @@ class ObjectMap<K:{}, T> implements haxe.Constraints.IMap<K, T> {
 	}
 
 	public function get(key:K):Null<T> {
-		if (!@:privateAccess h.exists(id(key)))
-			return null;
-		return @:privateAccess h.get(id(key)).value;
+		final obj = @:privateAccess h.get(id(key));
+		return obj?.value;
 	}
 
 	public function exists(key:K):Bool {

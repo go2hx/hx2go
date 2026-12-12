@@ -22,6 +22,14 @@ private class OuterGeneric<T:Constructible<Void->Void>> extends Base<InnerGeneri
 	}
 }
 
+@:generic
+private class Fixed<@:const N:Int> {
+	public function new() {}
+
+	public function size():Int
+		return N;
+}
+
 private class Foo {
 	public function new() {}
 
@@ -34,4 +42,14 @@ function main() {
 	var a = new OuterGeneric<Foo>();
 	var b:Base<InnerGeneric<Foo>> = a;
 	assert(b.value.innerValue.getValue() == "value");
+
+	assert(!Std.isOfType(a, OuterGeneric));
+	assert(!Std.isOfType(b.value, InnerGeneric));
+	assert(Type.getClassName(OuterGeneric) != null);
+	assert(Type.getClassName(InnerGeneric) != null);
+
+	var f = new Fixed<4>();
+	assert(f.size() == 4);
+	assert(!Std.isOfType(f, Fixed));
+	assert(Type.getClassName(Fixed) != null);
 }

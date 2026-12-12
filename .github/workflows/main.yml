@@ -111,6 +111,8 @@ jobs:
       
       - name: Go stdlib include test
         run: haxe scripts/include_gen.hxml
+      - name: Examples compile test
+        run: haxe scripts/test_examples.hxml -D compile-only
       - name: Run threads Haxe tests
         run: haxe scripts/haxeunit.hxml -D threads
       - name: Run sys Haxe tests

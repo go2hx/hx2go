@@ -115,7 +115,7 @@ jobs:
         run: haxe scripts/haxeunit.hxml -D threads
       - name: Run sys Haxe tests
         run: haxe scripts/haxeunit.hxml -D testsys
-      - name: Run unit + std Haxe tests
+      - name: Run unit + std + issues Haxe tests
         run: haxe scripts/haxeunit.hxml
       - name: Save unit-test history
         if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main'

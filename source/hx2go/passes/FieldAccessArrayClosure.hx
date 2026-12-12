@@ -72,8 +72,13 @@ class FieldAccessArrayClosure extends CompilerPass {
                     t: sig.ret,
                 }), funType, null);
 
-                var cached = ExprHelper.createUntyped('HxFuncAs(Hx_Array_Closure({0}, "${cf.name}"), {1})', [new HxbTypedExpr(TLocal(srcVar), e.t, null), closure]);
-                cached.t = funType;
+                var cached = if (hx2go.normaliser.Semantics.isStringType(context, e.t)) { // strings don't have cached closures
+                    closure;
+                } else {
+                    var c = ExprHelper.createUntyped('HxFuncAs(Hx_Array_Closure({0}, "${cf.name}"), {1})', [new HxbTypedExpr(TLocal(srcVar), e.t, null), closure]);
+                    c.t = funType;
+                    c;
+                }
 
                 var decl = new HxbTypedExpr(TVar(srcVar, e), null, null);
                 var iife = new HxbTypedExpr(TFunction({

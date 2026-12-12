@@ -863,6 +863,14 @@ class HxDynamic {
         return ok;
     }
 
+    public static function safeCast(v: Dynamic, t: Dynamic): Dynamic {
+        if (!isNull(v) && !Std.isOfType(v, t)) {
+            throw "Class cast error";
+        }
+
+        return v;
+    }
+
     // Disambiguate a Dynamic that a `Dynamic -> Class<T>` cast must resolve: it
     // may already hold the RTTI type-object (from a type-ref stored in a
     // container/field/return) or a class INSTANCE. For the former return it as-is;

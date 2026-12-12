@@ -844,8 +844,11 @@ class Context {
             case TCall(e, _) if (e.t != null && e.t.match(TDynamic(_) | TDynamicAny)):
                 expr.t = TDynamicAny;
 
-            case TArray(e, _) if (e.t != null && e.t.match(TInst({ name: "Array", pack: [] }, [TDynamic(_) | TDynamicAny]))):
-                expr.t = TDynamicAny;
+            case TArray(e, _) if (e.t != null && e.t.match(TInst({ name: "Array", pack: [] }, [_]))):
+                expr.t = switch e.t {
+                    case TInst(_, [el]): el.match(TDynamic(_)) ? TDynamicAny : el;
+                    case _: expr.t;
+                }
 
             case TFunction(f):
                 f.t = normalize(f.t);

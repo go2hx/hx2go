@@ -630,20 +630,9 @@ class HxDynamic {
             return null;
         }
 
-        var res0:Dynamic = ensureInterface(results[0]);
-
         // Handle nullable values
-        var isNullable: Bool = false;
-        go.Syntax.code("_ , {0} = ({1}).(HxNullable[ interface {} ])", isNullable, res0);
-        if (isNullable) {
-            if (go.Syntax.code("({0}).(HxNullable[ interface {} ]).Valid", res0)) {
-                res0 = go.Syntax.code("({0}).(HxNullable[ interface {}] ).Value", res0);
-            } else {
-                res0 = Null;
-            }
-        }
-
-        return res0;
+        var res0 = unwrapNullable(results[0]);
+        return res0.isValid() ? res0._interface() : null;
     }
 
     public static function toInt(d:Dynamic):Int {

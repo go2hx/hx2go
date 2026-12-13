@@ -580,6 +580,14 @@ class HxDynamic {
         });
     }
 
+    static function isArrayParam(t: Type): Bool {
+        if (t.kind() == Reflect.slice) {
+            return true;
+        }
+
+        return t.kind() == Reflect._interface && t._implements(Reflect.typeOf(( null : Pointer<HxDynamicArray> )).elem());
+    }
+
     public static function call(fn: Dynamic, args: Array<Dynamic>): Dynamic {
         var fV = ensureConcreteValue(fn);
         if (isNull(fn) || !fV.isValid()) {
@@ -594,7 +602,7 @@ class HxDynamic {
         var numIn = fType.numIn();
         var isVariadic = fType.isVariadic();
         var argVals: Array<Value> = [];
-        var actingVariadic = numIn >= 1 && args.length > numIn; // if more args than params, it is probably a varray acting as haxe.Rest
+        var actingVariadic = numIn >= 1 && args.length > numIn && isArrayParam(fType._in(numIn - 1)); // if more args than params, it is probably a varray acting as haxe.Rest
 
         if (isVariadic) {
             for (i in 0...numIn) {

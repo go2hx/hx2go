@@ -345,7 +345,8 @@ class ExprWriter extends WriterImpl {
         if (ifaceName != null) {
             return 'Hx_Field_go_haxe_hxdynamic_toClass($valueVar, "$ifaceName").($goType)';
         }
-        return '$valueVar.($goType)';
+
+        return 'HxCastAny[$goType]($valueVar)';
     }
 
     function interfaceInstanceName(t: HxbType): Null<String> {

@@ -10,7 +10,6 @@ func HxOptionalArg[T any](v any) HxNullable[T] {
 	return HxConvert[HxNullable[T]](v)
 }
 
-
 func HxDefault[T any]() T {
 	var v T
 	switch any(v).(type) {
@@ -109,6 +108,34 @@ func hxVTableObject(v reflect.Value) any {
 		return nil
 	}
 	return f.Interface()
+}
+
+func HxCastAny[T any](v any) T {
+	if r, ok := v.(T); ok {
+		return r
+	}
+
+	fv := reflect.ValueOf(v)
+	tt := reflect.TypeFor[T]()
+	if fv.IsValid() && fv.Type().ConvertibleTo(tt) && !hxIsIntToString(fv.Type(), tt) {
+		return fv.Convert(tt).Interface().(T)
+	}
+
+	return v.(T)
+}
+
+func hxIsIntToString(from reflect.Type, to reflect.Type) bool {
+	if to.Kind() != reflect.String {
+		return false
+	}
+
+	switch from.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		return true
+	}
+
+	return false
 }
 
 func HxString[T any](val T) string {

@@ -28,6 +28,9 @@ class HttpGo extends haxe.http.HttpBase {
 	}
 
     public function customRequest(post:Bool, api:haxe.io.Output, ?sock:sys.net.Socket, ?method:String) {
+        if (sock != null)
+            throw new NotImplementedException("HTTP request with raw socket not implemented.");
+
 		responseAsString = null;
 		responseBytes = null;
 		responseHeaders = null;
@@ -43,8 +46,6 @@ class HttpGo extends haxe.http.HttpBase {
 			post = true;
         var body:Reader = null;
 
-        if (sock != null)
-            throw new NotImplementedException("HTTP request with raw socket not implemented.");
 
         req = go.net.Http.newRequestWithContext(ctx, method, url, body).sure();
         for (header in headers) {

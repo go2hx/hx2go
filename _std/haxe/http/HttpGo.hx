@@ -8,6 +8,7 @@ import go.Io;
 import go.net.http.Client;
 import go.io.Reader;
 import go.net.http.Request;
+import haxe.exceptions.NotImplementedException;
 
 class HttpGo extends haxe.http.HttpBase {
 	public var responseHeaders:Map<String, String>;
@@ -26,15 +27,26 @@ class HttpGo extends haxe.http.HttpBase {
         cancelFunc();
 	}
 
-	public override function request(post = false) {
+    public function customRequest(post:Bool, api:haxe.io.Output, ?sock:sys.net.Socket, ?method:String) {
 		responseAsString = null;
 		responseBytes = null;
 		responseHeaders = null;
+
+        if (method != null) {
+            // method = method;
+		} else if (post)
+            method = "POST";
+		else
+            method = "GET";
+
 		if (postData != null || postBytes != null)
 			post = true;
         var body:Reader = null;
 
-        req = go.net.Http.newRequestWithContext(ctx, post ? "POST" : "GET", url, body).sure();
+        if (sock != null)
+            throw new NotImplementedException("HTTP request with raw socket not implemented.");
+
+        req = go.net.Http.newRequestWithContext(ctx, method, url, body).sure();
         for (header in headers) {
             req.header.set(header.name, header.value);
         }
@@ -65,6 +77,10 @@ class HttpGo extends haxe.http.HttpBase {
             case Err(e):
                 onError(e.error());
         }
+    }
+
+	public override function request(post = false) {
+        customRequest(post, null, null, null);
 	}
 
     public static function requestUrl(url:String):String {

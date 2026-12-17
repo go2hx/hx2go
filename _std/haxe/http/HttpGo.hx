@@ -35,8 +35,7 @@ class HttpGo extends haxe.http.HttpBase {
 		responseBytes = null;
 		responseHeaders = null;
 
-		if (postData != null || postBytes != null)
-			post = true;
+        post = post || postBytes != null || postData != null;
 
         if (method != null) {
             // method = method;

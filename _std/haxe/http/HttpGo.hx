@@ -82,7 +82,8 @@ class HttpGo extends haxe.http.HttpBase {
     }
 
 	public override function request(post = false) {
-        customRequest(post, null, null, null);
+        var output = new haxe.io.BytesOutput();
+        customRequest(post, output, null, null);
 	}
 
     public static function requestUrl(url:String):String {

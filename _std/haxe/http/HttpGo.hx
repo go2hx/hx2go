@@ -65,6 +65,7 @@ class HttpGo extends haxe.http.HttpBase {
                 onStatus(s);
                 var body = Io.readAll(r.body).sure();
                 responseBytes = body;
+                api.write(responseBytes);
                 responseHeaders = [];
                 var m:go.Map<String,Slice<String>> = cast r.header;
                 for (name => value in m.keyValueIterator()) {

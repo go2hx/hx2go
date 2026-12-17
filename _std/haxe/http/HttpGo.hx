@@ -37,12 +37,12 @@ class HttpGo extends haxe.http.HttpBase {
 
         post = post || postBytes != null || postData != null;
 
-        if (method != null) {
-            // method = method;
-		} else if (post)
-            method = "POST";
-		else
-            method = "GET";
+        method = switch method {
+            case null: 
+                "GET";
+            default: 
+                post ? "POST" : method;
+        }
 
         var body:Reader = null;
 

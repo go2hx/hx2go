@@ -8,6 +8,7 @@ import go.Io;
 import go.net.http.Client;
 import go.io.Reader;
 import go.net.http.Request;
+import haxe.exceptions.NotImplementedException;
 
 class HttpGo extends haxe.http.HttpBase {
 	public var responseHeaders:Map<String, String>;
@@ -26,15 +27,27 @@ class HttpGo extends haxe.http.HttpBase {
         cancelFunc();
 	}
 
-	public override function request(post = false) {
+    public function customRequest(post:Bool, api:haxe.io.Output, ?sock:sys.net.Socket, ?method:String) {
+        if (sock != null)
+            throw new NotImplementedException("HTTP request with raw socket not implemented.");
+
 		responseAsString = null;
 		responseBytes = null;
 		responseHeaders = null;
-		if (postData != null || postBytes != null)
-			post = true;
+
+        post = post || postBytes != null || postData != null;
+
+        method = switch method {
+            case null: 
+                "GET";
+            default: 
+                post ? "POST" : method;
+        }
+
         var body:Reader = null;
 
-        req = go.net.Http.newRequestWithContext(ctx, post ? "POST" : "GET", url, body).sure();
+
+        req = go.net.Http.newRequestWithContext(ctx, method, url, body).sure();
         for (header in headers) {
             req.header.set(header.name, header.value);
         }
@@ -52,6 +65,7 @@ class HttpGo extends haxe.http.HttpBase {
                 onStatus(s);
                 var body = Io.readAll(r.body).sure();
                 responseBytes = body;
+                api.write(responseBytes);
                 responseHeaders = [];
                 var m:go.Map<String,Slice<String>> = cast r.header;
                 for (name => value in m.keyValueIterator()) {
@@ -65,6 +79,11 @@ class HttpGo extends haxe.http.HttpBase {
             case Err(e):
                 onError(e.error());
         }
+    }
+
+	public override function request(post = false) {
+        var output = new haxe.io.BytesOutput();
+        customRequest(post, output, null, null);
 	}
 
     public static function requestUrl(url:String):String {

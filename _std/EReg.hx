@@ -77,7 +77,7 @@ class EReg {
         }
 
         if (n < 0 || n * 2 + 1 >= matchPos.length) {
-            return null;
+            throw "EReg::matched"; // this is what the js target does, kinda vague...
         }
 
         var a = matchPos[n * 2];
@@ -91,7 +91,7 @@ class EReg {
 
     public function matchedLeft(): String {
         if (matchPos == null) {
-            return null;
+            throw "No string matched";
         }
 
         return byteSub(str, 0, matchPos[0]);
@@ -99,7 +99,7 @@ class EReg {
 
     public function matchedRight(): String {
         if (matchPos == null) {
-            return null;
+            throw "No string matched";
         }
 
         return byteFrom(str, matchPos[1]);
@@ -107,7 +107,7 @@ class EReg {
 
     public function matchedPos(): {pos: Int, len: Int} {
         if (matchPos == null) {
-            return null;
+            throw "No string matched";
         }
 
         var begin = matchPos[0];

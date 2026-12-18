@@ -146,6 +146,7 @@ class Context {
             new hx2go.passes.CastNullableTo(this),
             new hx2go.passes.CastNullableFrom(this),
             new hx2go.passes.CastString(this),
+            new hx2go.passes.CastSafe(this),
             new hx2go.passes.CastClass(this),
             new hx2go.passes.CastPointerInterface(this),
             new hx2go.passes.SwitchDefault(this),

@@ -15,6 +15,15 @@ class EReg {
     var str: String;
     var matchPos: Array<GoInt>;
     var global: Bool;
+    var compileError: Null<String>;
+
+    private function regexp(): Pointer<Regexp> {
+        if (re == null) {
+            throw compileError;
+        }
+
+        return re;
+    }
 
     private inline function byteSub(s: String, a: Int, b: Int): String {
         return Syntax.code("{0}[{1}:{2}]", s, a, b);
@@ -52,14 +61,14 @@ class EReg {
         var pattern = flags.length > 0 ? "(?" + flags + ")" + r : r;
         // TODO remove once we get a different regexp engine
         // temp fix to evade haxe.Template failing compilation
-        var compiled = GoRegexp.compile(pattern);
-        if (compiled.isOk()) {
-            re = compiled.sure();
+        switch GoRegexp.compile(pattern) {
+            case Ok(r): re = r;
+            case Err(e): compileError = 'EReg unsupported pattern "$r": ${e.error()}';
         }
     }
 
     public function match(s: String): Bool {
-        var idx: Slice<GoInt> = re.findStringSubmatchIndex(s);
+        var idx: Slice<GoInt> = regexp().findStringSubmatchIndex(s);
         if (idx == null || idx.length == 0) {
             matchPos = null;
             return false;
@@ -122,7 +131,7 @@ class EReg {
     public function matchSub(s: String, pos: Int, len: Int = -1): Bool {
         var byte = charToByte(s, pos);
         var sub = len < 0 ? byteFrom(s, byte) : byteSub(s, byte, charToByte(s, pos + len));
-        var idx: Slice<GoInt> = re.findStringSubmatchIndex(sub);
+        var idx: Slice<GoInt> = regexp().findStringSubmatchIndex(sub);
         if (idx == null || idx.length == 0) {
             matchPos = null;
             return false;
@@ -143,15 +152,15 @@ class EReg {
     }
 
     public function split(s: String): Array<String> {
-        return re.split(s, global ? -1 : 2).toArray();
+        return regexp().split(s, global ? -1 : 2).toArray();
     }
 
     public function replace(s: String, by: String): String {
         if (global) {
-            return re.replaceAllString(s, by);
+            return regexp().replaceAllString(s, by);
         }
 
-        var idx: Slice<GoInt> = re.findStringSubmatchIndex(s);
+        var idx: Slice<GoInt> = regexp().findStringSubmatchIndex(s);
         if (idx == null || idx.length == 0) {
             return s;
         }
@@ -159,14 +168,14 @@ class EReg {
         var before = byteSub(s, 0, idx[0]);
         var after = byteFrom(s, idx[1]);
         var dst: Slice<Byte> = new Slice<Byte>(0);
-        dst = re.expandString(dst, by, s, idx);
+        dst = regexp().expandString(dst, by, s, idx);
 
         return before + Go.string(dst) + after;
     }
 
     public function map(s: String, f: EReg->String): String {
-        var matches: Slice<Slice<GoInt>> = global ? re.findAllStringSubmatchIndex(s, -1) : {
-            var m = re.findStringSubmatchIndex(s);
+        var matches: Slice<Slice<GoInt>> = global ? regexp().findAllStringSubmatchIndex(s, -1) : {
+            var m = regexp().findStringSubmatchIndex(s);
             m == null ? [] : [m];
         }
 

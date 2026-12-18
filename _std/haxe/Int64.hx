@@ -79,9 +79,13 @@ abstract Int64(__Int64) from __Int64 to __Int64 {
 	inline public static function is(val:Dynamic):Bool
 		return isInt64(val);
 
-	// TODO
-	inline public static function isInt64(val:Dynamic):Bool
-		return go.Syntax.code("func() bool { _, ok := {0}.(int64); return ok }()", val);
+	inline public static function isInt64(val:Dynamic):Bool {
+		var ret = false;
+		Syntax.typeSwitch(val,
+			TypeSwitch.typeCase((f:haxe.Int64) -> ret = true),
+		);
+		return ret;
+	}
 
 	public static inline function toInt(x:Int64):Int {
 		if (x.val < 0x80000000 || x.val > 0x7FFFFFFF)

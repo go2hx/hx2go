@@ -201,6 +201,13 @@ class HxDynamic {
 
         var aK = aV.kind();
         var bK = bV.kind();
+        var aI: Dynamic = aV.canInterface() ? aV._interface() : null;
+        var bI: Dynamic = bV.canInterface() ? bV._interface() : null;
+
+        // array cmp
+        if (tryDynamicArray(aI) != null || tryDynamicArray(bI) != null) {
+            return Syntax.code("HxArrayRootEq({0}, {1})", aI, bI);
+        }
 
         // Bool == special case
         // Note: not promoting bool to int

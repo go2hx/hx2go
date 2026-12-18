@@ -36,6 +36,10 @@ class TypeNormaliserCall extends CompilerPass {
             var spread = false;
             var toType = param.t;
 
+            if (isEnumCtor && declared != null && idx < declared.length && TypeHelper.goEraseType(declared[idx].t).match(TDynamicAny | TDynamic(_))) {
+                toType = TDynamicAny;
+            }
+
             switch param.t {
                 case TAbstract({ pack: ['haxe'], name: 'Rest' }, restTypeParams):
                     if (isSpreadOfRest(arg)) {
@@ -166,6 +170,17 @@ class TypeNormaliserCall extends CompilerPass {
     function declaredParams(callee: HxbTypedExprDef): Null<Array<HxbFunArg>> {
         return switch callee {
             case TLocal({ type: TFun(ps, _) }): ps;
+            case TField(_, FEnum(tp, ef)): switch context.resolve(tp) {
+                case MEnum(e):
+                    var ctor = e.constructors.filter(c -> c.name == ef.name)[0];
+                    switch ctor?.type {
+                        case TFun(ps, _): ps;
+                        case _: null;
+                    }
+
+                case _: null;
+            }
+
             case _: null;
         }
     }

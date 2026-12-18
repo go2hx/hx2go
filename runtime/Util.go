@@ -1,6 +1,9 @@
 package main
 
-import "reflect"
+import (
+	"reflect"
+	"unsafe"
+)
 
 func HxOptionalArg[T any](v any) HxNullable[T] {
 	if v == nil {
@@ -140,6 +143,18 @@ func hxIsIntToString(from reflect.Type, to reflect.Type) bool {
 
 func HxString[T any](val T) string {
 	return Hx_Field_std_string(val)
+}
+
+func HxObjectPointer(key any) uintptr {
+	switch key.(type) {
+	case interface{ Hx_Field_enumIndex() int32 }:
+		return 0
+	case interface {
+		Hx_Field__RTTI() *Hx_Obj_go_haxe_hxclass
+	}:
+		return uintptr((*[2]unsafe.Pointer)(unsafe.Pointer(&key))[1])
+	}
+	return 0
 }
 
 type HxNullable[T any] struct {

@@ -7,6 +7,6 @@
   "version": "0.1.0",
   "classPath": "source/",
   "releasenote": "initial release",
-  "contributors": ["PXShadow", "Elliott5", "mikaib", "go2hx"],
+  "contributors": ["go2hx", "PXShadow", "Elliott5", "mikaib"],
   "dependencies": {}
 }

@@ -273,8 +273,8 @@ class ClassWriter extends WriterImpl {
             var fRes: { name: String, type: HxbType } = switch f.kind {
                 case _ if (!shouldGenVar(f)): continue;
                 case KVar(_): { name: StringConversions.nameToFieldName(f.name), type: f.type };
-                case KMethod(MethDynamic) if (ancestorHasDynamic(cls, f.name)): continue;
-                case KMethod(MethDynamic): { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: f.type };
+                case KMethod(MethDynamic) if (!ancestorHasDynamic(cls, f.name)): 
+                    { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: f.type };
                 case _: continue;
             }
 

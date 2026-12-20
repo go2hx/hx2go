@@ -273,7 +273,8 @@ class ClassWriter extends WriterImpl {
             var fRes: { name: String, type: HxbType } = switch f.kind {
                 case _ if (!shouldGenVar(f)): continue;
                 case KVar(_): { name: StringConversions.nameToFieldName(f.name), type: f.type };
-                case KMethod(MethDynamic): { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: f.type };
+                case KMethod(MethDynamic) if (!ancestorHasDynamic(cls, f.name)): 
+                    { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: f.type };
                 case _: continue;
             }
 
@@ -479,6 +480,24 @@ class ClassWriter extends WriterImpl {
         }
 
         return buf;
+    }
+
+    function ancestorHasDynamic(cls: HxbClass, name: String): Bool {
+        var sup = cls.superClass;
+        while (sup != null) {
+            var supCls = switch writer.context.resolve(sup.t) {
+                case MClass(c): c;
+                case _: return false;
+            }
+
+            if (supCls.fields.filter(f -> f.name == name && f.kind.match(KMethod(MethDynamic))).length != 0) {
+                return true;
+            }
+
+            sup = supCls.superClass;
+        }
+
+        return false;
     }
 
     public function writeStaticFieldPtrClosure(cls: HxbClass): OutputBuffer {

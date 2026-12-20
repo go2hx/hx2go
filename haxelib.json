@@ -4,7 +4,7 @@
   "license": "MIT",
   "tags": ["target", "hx2go", "compiler"],
   "description": "Go target for Haxe.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "classPath": "source/",
   "releasenote": "initial release",
   "contributors": ["go2hx", "PXShadow", "Elliott5", "mikaib"],

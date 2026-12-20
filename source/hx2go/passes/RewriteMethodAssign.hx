@@ -44,6 +44,22 @@ class RewriteMethodAssign extends CompilerPass {
                     return;
                 }
 
+                if (current.flags & HxbClassFlag.CInterface != 0) {
+                    var vtable = ExprHelper.createUntyped('({0}).VTable', [hx2go.normaliser.ExprCopy.copy(e)]);
+                    vtable.t = TDynamicAny;
+
+                    var call = ExprHelper.createCallStatic(context, { name: 'HxDynamic', moduleName: 'HxDynamic', pack: ['go', 'haxe'] }, 'setField', [
+                        vtable,
+                        new HxbTypedExpr(TConst(TString(cf.name)), TString, expr.pos),
+                        ae
+                    ]);
+
+                    expr.expr = call.expr;
+                    context.submitNode(expr, true, 1);
+
+                    return;
+                }
+
                 expr.expr = TBinop(
                     OpAssign,
                     new HxbTypedExpr(

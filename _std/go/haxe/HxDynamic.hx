@@ -1080,6 +1080,11 @@ class HxDynamic {
 
         if (kind == Reflect.struct) {
             var field = value.fieldByName(formatField(fieldName));
+
+            if (!field.isValid()) {
+                field = value.fieldByName(formatField(fieldName) + "_Dyn");
+            }
+
             if (!field.isValid()) {
                 throw 'runtime.HxDynamic.setField field "$fieldName" not present on "$value"';
             }

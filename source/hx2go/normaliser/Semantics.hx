@@ -212,18 +212,21 @@ class Semantics {
 
             case _: // f(x, y) -> z = x; w = y; f(z, w);
                 var ca: Ancestor = { up: ancestor, node: parent, scope: scope };
-                // normalize before the args, in case of inlined function, or recv
-                switch parent.expr {
-                    case TCall(callee, _) if (callee != null && callee.expr != null):
-                        preprocessor.processExpr(callee, scope, ca);
-                    case _:
-                }
-
                 var lastImpure = -1;
                 for (i in 0...children.length) {
                     if (children[i].expr != null && impure[i]) {
                         lastImpure = i;
                     }
+                }
+
+                switch parent.expr {
+                    case TCall(callee, _) if (callee != null && callee.expr != null):
+                        preprocessor.processExpr(callee, scope, ca);
+                        if (lastImpure != -1 && isReassignableCallee(callee, preprocessor.context)) {
+                            callee.expr = scope.temp(parent, ExprCopy.copy(callee), preprocessor, scope, ca).expr;
+                        }
+
+                    case _:
                 }
 
                 for (i in 0...children.length) {
@@ -236,6 +239,23 @@ class Semantics {
                     else if (i < lastImpure && !isConstant(child)) child.expr = scope.temp(parent, ExprCopy.copy(child), preprocessor, scope, ca).expr;
                     else preprocessor.processExpr(child, scope, ca);
                 }
+        }
+    }
+
+    static function isReassignableCallee(callee: HxbTypedExpr, context: Context): Bool {
+        return switch callee.expr {
+            case TField(_, FStatic(tp, cf)) if (cf.name != null):
+                switch context.resolve(tp) {
+                    case MClass(c):
+                        var f = c.statics.filter(f -> f.name == cf.name)[0];
+                        f != null && f.kind.match(KMethod(MethDynamic) | KVar(_, _));
+
+                    case _: false;
+                }
+
+            case TField(_, FInstance(_, _, cf)) if (cf.name != null): StringTools.endsWith(cf.name, "_Dyn");
+            case TParenthesis(e) | TMeta(_, e): isReassignableCallee(e, context);
+            case _: false;
         }
     }
 

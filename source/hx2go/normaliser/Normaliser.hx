@@ -19,7 +19,7 @@ class Normaliser {
         new Normaliser(context).processExpr(expr, scope, null);
     }
 
-    private var context: Context;
+    @:allow(hx2go.normaliser.Semantics) private var context: Context;
     private var labelId: Int = 0;
     private var loopLabels: haxe.ds.ObjectMap<HxbTypedExpr, String> = new haxe.ds.ObjectMap();
 

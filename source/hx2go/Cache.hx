@@ -310,7 +310,7 @@ class Cache {
 
     inline function hashBytes(b:Bytes):Bytes {
         #if go
-        var sum:go.GoArray<go.Byte, 16> = go.crypto.Md5_.sum(b.getData());
+        var sum:go.GoArray<go.Byte, 16> = go.crypto.Md5.sum(b.getData());
         return haxe.io.Bytes.ofData(sum.toSlice());
         #else
         return Md5.make(b);

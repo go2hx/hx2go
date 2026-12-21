@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Package", instanceName: "types.Package", imports: ["go/types"] })
 extern class Package {
 
+    function new();
+
     /**
         A package is complete if its scope contains (at least) all
         exported objects; otherwise it is incomplete.

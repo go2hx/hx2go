@@ -7,6 +7,8 @@ package go.crypto.x509;
 @:go.Type({ name: "OID", instanceName: "x509.OID", imports: ["crypto/x509"] })
 extern class OID {
 
+    function new();
+
     /**
         AppendBinary implements [encoding.BinaryAppender]
     **/

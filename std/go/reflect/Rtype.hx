@@ -4,6 +4,8 @@ package go.reflect;
 @:go.Type({ name: "rtype", instanceName: "reflect.rtype", imports: ["reflect"] })
 extern class Rtype {
 
+    function new();
+
     @:native("Align") function align(): (go.GoInt);
     @:native("AssignableTo") function assignableTo(u: go.reflect.Type): (Bool);
     @:native("Bits") function bits(): (go.GoInt);

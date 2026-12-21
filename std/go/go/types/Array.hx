@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Array", instanceName: "types.Array", imports: ["go/types"] })
 extern class Array {
 
+    function new();
+
     /**
         Elem returns element type of array a.
     **/

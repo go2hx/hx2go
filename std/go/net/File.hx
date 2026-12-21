@@ -4,4 +4,6 @@ package go.net;
 @:go.Type({ name: "file", instanceName: "net.file", imports: ["net"] })
 extern class File {
 
+    function new();
+
 }

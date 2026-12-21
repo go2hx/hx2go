@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "monoGraph", instanceName: "types.monoGraph", imports: ["go/types"] })
 extern class MonoGraph {
 
+    function new();
+
 }

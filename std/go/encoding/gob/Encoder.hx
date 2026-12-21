@@ -9,6 +9,8 @@ package go.encoding.gob;
 @:go.Type({ name: "Encoder", instanceName: "gob.Encoder", imports: ["encoding/gob"] })
 extern class Encoder {
 
+    function new();
+
     /**
         Encode transmits the data item represented by the empty interface value,
         guaranteeing that all necessary type information has been transmitted first.

@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "TypeParamList", instanceName: "types.TypeParamList", imports: ["go/types"] })
 extern class TypeParamList {
 
+    function new();
+
     /**
         At returns the i'th type parameter in the list.
     **/

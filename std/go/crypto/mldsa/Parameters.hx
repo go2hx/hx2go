@@ -13,6 +13,8 @@ package go.crypto.mldsa;
 @:go.Type({ name: "Parameters", instanceName: "mldsa.Parameters", imports: ["crypto/mldsa"] })
 extern class Parameters {
 
+    function new();
+
     /**
         PublicKeySize returns the size of public keys for this parameter set, in bytes.
     **/

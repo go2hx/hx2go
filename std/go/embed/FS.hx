@@ -16,6 +16,8 @@ package go.embed;
 @:go.Type({ name: "FS", instanceName: "embed.FS", imports: ["embed"] })
 extern class FS {
 
+    function new();
+
     /**
         Open opens the named file for reading and returns it as an [fs.File].
         

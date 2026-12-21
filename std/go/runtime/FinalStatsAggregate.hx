@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "finalStatsAggregate", instanceName: "runtime.finalStatsAggregate", imports: ["runtime"] })
 extern class FinalStatsAggregate {
 
+    function new();
+
 }

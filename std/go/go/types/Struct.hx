@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Struct", instanceName: "types.Struct", imports: ["go/types"] })
 extern class Struct {
 
+    function new();
+
     /**
         Field returns the i'th field for 0 <= i < NumFields().
     **/

@@ -4,4 +4,6 @@ package go.encoding.gob;
 @:go.Type({ name: "emptyStruct", instanceName: "gob.emptyStruct", imports: ["encoding/gob"] })
 extern class EmptyStruct {
 
+    function new();
+
 }

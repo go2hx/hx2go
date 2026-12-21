@@ -11,6 +11,8 @@ package go.log.slog;
 @:go.Type({ name: "LevelVar", instanceName: "slog.LevelVar", imports: ["log/slog"] })
 extern class LevelVar {
 
+    function new();
+
     /**
         AppendText implements [encoding.TextAppender]
         by calling [Level.AppendText].

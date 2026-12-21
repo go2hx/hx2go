@@ -4,6 +4,8 @@ package go.encoding.gob;
 @:go.Type({ name: "decBuffer", instanceName: "gob.decBuffer", imports: ["encoding/gob"] })
 extern class DecBuffer {
 
+    function new();
+
     @:native("Bytes") function bytes(): (go.Slice<go.Byte>);
     @:native("Drop") function drop(n: go.GoInt): Void;
     @:native("Len") function len(): (go.GoInt);

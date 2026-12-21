@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Map", instanceName: "types.Map", imports: ["go/types"] })
 extern class Map {
 
+    function new();
+
     /**
         Elem returns the element type of map m.
     **/

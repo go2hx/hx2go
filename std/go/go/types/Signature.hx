@@ -8,6 +8,8 @@ package go.go.types;
 @:go.Type({ name: "Signature", instanceName: "types.Signature", imports: ["go/types"] })
 extern class Signature {
 
+    function new();
+
     /**
         Params returns the parameters of signature s, or nil.
         See [NewSignatureType] for details of variadic functions.

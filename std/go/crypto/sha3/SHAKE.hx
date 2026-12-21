@@ -8,6 +8,8 @@ package go.crypto.sha3;
 @:go.Type({ name: "SHAKE", instanceName: "sha3.SHAKE", imports: ["crypto/sha3"] })
 extern class SHAKE {
 
+    function new();
+
     /**
         AppendBinary implements [encoding.BinaryAppender].
     **/

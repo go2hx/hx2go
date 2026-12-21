@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "bailout", instanceName: "types.bailout", imports: ["go/types"] })
 extern class Bailout {
 
+    function new();
+
 }

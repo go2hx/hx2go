@@ -4,6 +4,8 @@ package go.encoding.binary;
 @:go.Type({ name: "nativeEndian", instanceName: "binary.nativeEndian", imports: ["encoding/binary"] })
 extern class NativeEndian {
 
+    function new();
+
     @:native("AppendUint16") function appendUint16(b: go.Slice<go.Byte>, v: go.UInt16): (go.Slice<go.Byte>);
     @:native("AppendUint32") function appendUint32(b: go.Slice<go.Byte>, v: go.UInt32): (go.Slice<go.Byte>);
     @:native("AppendUint64") function appendUint64(b: go.Slice<go.Byte>, v: go.UInt64): (go.Slice<go.Byte>);

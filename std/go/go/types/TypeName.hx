@@ -11,6 +11,8 @@ package go.go.types;
 @:go.Type({ name: "TypeName", instanceName: "types.TypeName", imports: ["go/types"] })
 extern class TypeName {
 
+    function new();
+
     /**
         Exported reports whether the object is exported (starts with a capital letter).
         It doesn't take into account whether the object is in a local (function) scope

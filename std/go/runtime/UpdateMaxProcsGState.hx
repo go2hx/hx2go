@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "updateMaxProcsGState", instanceName: "runtime.updateMaxProcsGState", imports: ["runtime"] })
 extern class UpdateMaxProcsGState {
 
+    function new();
+
 }

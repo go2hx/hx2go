@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Chan", instanceName: "types.Chan", imports: ["go/types"] })
 extern class Chan {
 
+    function new();
+
     /**
         Dir returns the direction of channel c.
     **/

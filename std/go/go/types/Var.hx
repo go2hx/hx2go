@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Var", instanceName: "types.Var", imports: ["go/types"] })
 extern class Var {
 
+    function new();
+
     /**
         Anonymous reports whether the variable is an embedded field.
         Same as Embedded; only present for backward-compatibility.

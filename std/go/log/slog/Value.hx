@@ -9,6 +9,8 @@ package go.log.slog;
 @:go.Type({ name: "Value", instanceName: "slog.Value", imports: ["log/slog"] })
 extern class Value {
 
+    function new();
+
     /**
         Any returns v's value as an any.
     **/

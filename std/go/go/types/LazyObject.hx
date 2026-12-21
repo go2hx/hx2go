@@ -4,6 +4,8 @@ package go.go.types;
 @:go.Type({ name: "lazyObject", instanceName: "types.lazyObject", imports: ["go/types"] })
 extern class LazyObject {
 
+    function new();
+
     @:native("Exported") function exported(): (Bool);
     @:native("Id") function id(): (String);
     @:native("Name") function name(): (String);

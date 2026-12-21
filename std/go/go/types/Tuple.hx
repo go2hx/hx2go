@@ -9,6 +9,8 @@ package go.go.types;
 @:go.Type({ name: "Tuple", instanceName: "types.Tuple", imports: ["go/types"] })
 extern class Tuple {
 
+    function new();
+
     /**
         At returns the i'th variable of tuple t.
     **/

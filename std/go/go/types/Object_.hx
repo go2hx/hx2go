@@ -4,6 +4,8 @@ package go.go.types;
 @:go.Type({ name: "object", instanceName: "types.object", imports: ["go/types"] })
 extern class Object_ {
 
+    function new();
+
     @:native("Exported") function exported(): (Bool);
     @:native("Id") function id(): (String);
     @:native("Name") function name(): (String);

@@ -8,6 +8,8 @@ package go.crypto.tls;
 @:go.Type({ name: "ClientSessionState", instanceName: "tls.ClientSessionState", imports: ["crypto/tls"] })
 extern class ClientSessionState {
 
+    function new();
+
     /**
         ResumptionState returns the session ticket sent by the server (also known as
         the session's identity) and the state necessary to resume this session.

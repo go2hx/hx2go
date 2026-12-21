@@ -4,4 +4,6 @@ package go.compress.flate;
 @:go.Type({ name: "huffmanBitWriter", instanceName: "flate.huffmanBitWriter", imports: ["compress/flate"] })
 extern class HuffmanBitWriter {
 
+    function new();
+
 }

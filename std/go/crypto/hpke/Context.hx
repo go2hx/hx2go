@@ -4,4 +4,6 @@ package go.crypto.hpke;
 @:go.Type({ name: "context", instanceName: "hpke.context", imports: ["crypto/hpke"] })
 extern class Context {
 
+    function new();
+
 }

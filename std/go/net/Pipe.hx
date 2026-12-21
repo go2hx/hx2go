@@ -4,6 +4,8 @@ package go.net;
 @:go.Type({ name: "pipe", instanceName: "net.pipe", imports: ["net"] })
 extern class Pipe {
 
+    function new();
+
     @:native("Close") function close(): (go.Error);
     @:native("LocalAddr") function localAddr(): (go.net.Addr);
     @:native("Read") function read(b: go.Slice<go.Byte>): (go.Result<go.GoInt>);

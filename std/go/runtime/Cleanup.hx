@@ -7,6 +7,8 @@ package go.runtime;
 @:go.Type({ name: "Cleanup", instanceName: "runtime.Cleanup", imports: ["runtime"] })
 extern class Cleanup {
 
+    function new();
+
     /**
         Stop cancels the cleanup call. Stop will have no effect if the cleanup call
         has already been queued for execution (because ptr became unreachable).

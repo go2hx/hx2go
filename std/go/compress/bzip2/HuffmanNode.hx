@@ -4,4 +4,6 @@ package go.compress.bzip2;
 @:go.Type({ name: "huffmanNode", instanceName: "bzip2.huffmanNode", imports: ["compress/bzip2"] })
 extern class HuffmanNode {
 
+    function new();
+
 }

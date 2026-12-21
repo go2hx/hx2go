@@ -18,6 +18,8 @@ package go.go.types;
 @:go.Type({ name: "Named", instanceName: "types.Named", imports: ["go/types"] })
 extern class Named {
 
+    function new();
+
     /**
         AddMethod adds method m unless it is already in the method list.
         The method must be in the same package as t, and t must not have

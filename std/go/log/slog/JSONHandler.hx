@@ -8,6 +8,8 @@ package go.log.slog;
 @:go.Type({ name: "JSONHandler", instanceName: "slog.JSONHandler", imports: ["log/slog"] })
 extern class JSONHandler {
 
+    function new();
+
     /**
         Enabled reports whether the handler handles records at the given level.
         The handler ignores records whose level is lower.

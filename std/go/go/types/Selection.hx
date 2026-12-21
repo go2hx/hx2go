@@ -21,6 +21,8 @@ package go.go.types;
 @:go.Type({ name: "Selection", instanceName: "types.Selection", imports: ["go/types"] })
 extern class Selection {
 
+    function new();
+
     /**
         Index describes the path from x to f in x.f.
         The last index entry is the field or method index of the type declaring f;

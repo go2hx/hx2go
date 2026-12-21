@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Interface", instanceName: "types.Interface", imports: ["go/types"] })
 extern class Interface {
 
+    function new();
+
     /**
         Complete computes the interface's type set. It must be called by users of
         [NewInterfaceType] and [NewInterface] after the interface's embedded types are

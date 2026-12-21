@@ -13,6 +13,8 @@ package go.encoding.gob;
 @:go.Type({ name: "Decoder", instanceName: "gob.Decoder", imports: ["encoding/gob"] })
 extern class Decoder {
 
+    function new();
+
     /**
         Decode reads the next value from the input stream and stores
         it in the data represented by the empty interface value.

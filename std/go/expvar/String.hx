@@ -7,6 +7,8 @@ package go.expvar;
 @:go.Type({ name: "String", instanceName: "expvar.String", imports: ["expvar"] })
 extern class String {
 
+    function new();
+
     @:native("Set") function set(value: std.String): Void;
     /**
         String implements the [Var] interface. To get the unquoted string

@@ -4,6 +4,8 @@ package go.go.types;
 @:go.Type({ name: "_TypeSet", instanceName: "types._TypeSet", imports: ["go/types"] })
 extern class T_TypeSet {
 
+    function new();
+
     @:native("IsAll") function isAll(): (Bool);
     @:native("IsComparable") function isComparable(seen: go.Map<go.go.types.Type, Bool>): (Bool);
     @:native("IsEmpty") function isEmpty(): (Bool);

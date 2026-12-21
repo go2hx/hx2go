@@ -4,4 +4,6 @@ package go.go.ast;
 @:go.Type({ name: "directiveScanner", instanceName: "ast.directiveScanner", imports: ["go/ast"] })
 extern class DirectiveScanner {
 
+    function new();
+
 }

@@ -4,4 +4,6 @@ package go.encoding.gob;
 @:go.Type({ name: "userTypeInfo", instanceName: "gob.userTypeInfo", imports: ["encoding/gob"] })
 extern class UserTypeInfo {
 
+    function new();
+
 }

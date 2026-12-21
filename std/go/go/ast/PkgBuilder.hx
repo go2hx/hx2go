@@ -4,4 +4,6 @@ package go.go.ast;
 @:go.Type({ name: "pkgBuilder", instanceName: "ast.pkgBuilder", imports: ["go/ast"] })
 extern class PkgBuilder {
 
+    function new();
+
 }

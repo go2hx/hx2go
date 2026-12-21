@@ -11,6 +11,8 @@ package go.net.http.httputil;
 @:go.Type({ name: "ClientConn", instanceName: "httputil.ClientConn", imports: ["net/http/httputil"] })
 extern class ClientConn {
 
+    function new();
+
     /**
         Close calls [ClientConn.Hijack] and then also closes the underlying connection.
     **/

@@ -11,6 +11,8 @@ package go.go.token;
 @:go.Type({ name: "File", instanceName: "token.File", imports: ["go/token"] })
 extern class File {
 
+    function new();
+
     /**
         AddLine adds the line offset for a new line.
         The line offset must be larger than the offset for the previous line

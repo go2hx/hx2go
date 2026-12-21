@@ -10,6 +10,8 @@ package go.crypto.mldsa;
 @:go.Type({ name: "PrivateKey", instanceName: "mldsa.PrivateKey", imports: ["crypto/mldsa"] })
 extern class PrivateKey {
 
+    function new();
+
     /**
         Bytes returns the private key seed.
     **/

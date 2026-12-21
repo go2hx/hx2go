@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Pointer", instanceName: "types.Pointer", imports: ["go/types"] })
 extern class Pointer {
 
+    function new();
+
     /**
         Elem returns the element type for the given pointer p.
     **/

@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Basic", instanceName: "types.Basic", imports: ["go/types"] })
 extern class Basic {
 
+    function new();
+
     /**
         Info returns information about properties of basic type b.
     **/

@@ -29,6 +29,8 @@ package go.hash.maphash;
 @:go.Type({ name: "Hash", instanceName: "maphash.Hash", imports: ["hash/maphash"] })
 extern class Hash {
 
+    function new();
+
     /**
         BlockSize returns h's block size.
     **/

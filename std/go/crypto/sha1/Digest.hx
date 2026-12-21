@@ -4,6 +4,8 @@ package go.crypto.sha1;
 @:go.Type({ name: "digest", instanceName: "sha1.digest", imports: ["crypto/sha1"] })
 extern class Digest {
 
+    function new();
+
     @:native("AppendBinary") function appendBinary(b: go.Slice<go.Byte>): (go.Result<go.Slice<go.Byte>>);
     @:native("BlockSize") function blockSize(): (go.GoInt);
     @:native("Clone") function clone(): (go.Result<go.hash.Cloner>);

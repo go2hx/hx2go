@@ -12,6 +12,8 @@ package go.log.slog;
 @:go.Type({ name: "Logger", instanceName: "slog.Logger", imports: ["log/slog"] })
 extern class Logger {
 
+    function new();
+
     /**
         Debug logs at [LevelDebug].
         It uses [context.Background] internally; to specify the context, use

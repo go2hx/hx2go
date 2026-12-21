@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "ctxtEntry", instanceName: "types.ctxtEntry", imports: ["go/types"] })
 extern class CtxtEntry {
 
+    function new();
+
 }

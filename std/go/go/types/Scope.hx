@@ -10,6 +10,8 @@ package go.go.types;
 @:go.Type({ name: "Scope", instanceName: "types.Scope", imports: ["go/types"] })
 extern class Scope {
 
+    function new();
+
     /**
         Child returns the i'th child scope for 0 <= i < NumChildren().
     **/

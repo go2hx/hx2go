@@ -7,6 +7,8 @@ package go.plugin;
 @:go.Type({ name: "Plugin", instanceName: "plugin.Plugin", imports: ["plugin"] })
 extern class Plugin {
 
+    function new();
+
     /**
         Lookup searches for a symbol named symName in plugin p.
         A symbol is any exported variable or function.

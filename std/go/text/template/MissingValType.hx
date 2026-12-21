@@ -4,4 +4,6 @@ package go.text.template;
 @:go.Type({ name: "missingValType", instanceName: "template.missingValType", imports: ["text/template"] })
 extern class MissingValType {
 
+    function new();
+
 }

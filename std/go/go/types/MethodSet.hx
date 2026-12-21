@@ -9,6 +9,8 @@ package go.go.types;
 @:go.Type({ name: "MethodSet", instanceName: "types.MethodSet", imports: ["go/types"] })
 extern class MethodSet {
 
+    function new();
+
     /**
         At returns the i'th method in s for 0 <= i < s.Len().
     **/

@@ -19,6 +19,8 @@ package go.go.types;
 @:go.Type({ name: "Alias", instanceName: "types.Alias", imports: ["go/types"] })
 extern class Alias {
 
+    function new();
+
     /**
         Obj returns the type name for the declaration defining the alias type a.
         For instantiated types, this is same as the type name of the origin type.

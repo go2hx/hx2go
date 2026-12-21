@@ -49,6 +49,8 @@ package go.math.big;
 @:go.Type({ name: "Float", instanceName: "big.Float", imports: ["math/big"] })
 extern class Float {
 
+    function new();
+
     /**
         Abs sets z to the (possibly rounded) value |x| (the absolute value of x)
         and returns z.

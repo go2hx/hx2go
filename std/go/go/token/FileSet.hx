@@ -28,6 +28,8 @@ package go.go.token;
 @:go.Type({ name: "FileSet", instanceName: "token.FileSet", imports: ["go/token"] })
 extern class FileSet {
 
+    function new();
+
     /**
         AddExistingFiles adds the specified files to the
         FileSet if they are not already present.

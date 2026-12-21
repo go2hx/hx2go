@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Const", instanceName: "types.Const", imports: ["go/types"] })
 extern class Const {
 
+    function new();
+
     /**
         Exported reports whether the object is exported (starts with a capital letter).
         It doesn't take into account whether the object is in a local (function) scope

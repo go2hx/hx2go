@@ -11,6 +11,8 @@ package go.runtime;
 @:go.Type({ name: "PanicNilError", instanceName: "runtime.PanicNilError", imports: ["runtime"] })
 extern class PanicNilError {
 
+    function new();
+
     @:native("Error") function error(): (String);
     @:native("RuntimeError") function runtimeError(): Void;
 

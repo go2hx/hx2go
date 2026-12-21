@@ -20,6 +20,8 @@ extern class StructTypeUncommon {
     @:native("Str") var str: Dynamic;
     @:native("PtrToThis") var ptrToThis: Dynamic;
 
+    function new();
+
     @:native("Align") function align(): (go.GoInt);
     @:native("ArrayType") function arrayType(): (go.Pointer<Dynamic>);
     @:native("ChanDir") function chanDir(): (Dynamic);

@@ -4,6 +4,8 @@ package go.net.http;
 @:go.Type({ name: "http1ClientConn", instanceName: "http.http1ClientConn", imports: ["net/http"] })
 extern class Http1ClientConn {
 
+    function new();
+
     @:native("Available") function available(): (go.GoInt);
     @:native("Close") function close(): (go.Error);
     @:native("Err") function err(): (go.Error);

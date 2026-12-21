@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "typeWriter", instanceName: "types.typeWriter", imports: ["go/types"] })
 extern class TypeWriter {
 
+    function new();
+
 }

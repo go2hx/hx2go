@@ -11,6 +11,8 @@ package go.debug.dwarf;
 @:go.Type({ name: "LineReader", instanceName: "dwarf.LineReader", imports: ["debug/dwarf"] })
 extern class LineReader {
 
+    function new();
+
     /**
         Files returns the file name table of this compilation unit as of
         the current position in the line table. The file name table may be

@@ -4,4 +4,6 @@ package go.net.http;
 @:go.Type({ name: "tLogKey", instanceName: "http.tLogKey", imports: ["net/http"] })
 extern class TLogKey {
 
+    function new();
+
 }

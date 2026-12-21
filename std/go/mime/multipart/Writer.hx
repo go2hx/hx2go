@@ -7,6 +7,8 @@ package go.mime.multipart;
 @:go.Type({ name: "Writer", instanceName: "multipart.Writer", imports: ["mime/multipart"] })
 extern class Writer {
 
+    function new();
+
     /**
         Boundary returns the [Writer]'s boundary.
     **/

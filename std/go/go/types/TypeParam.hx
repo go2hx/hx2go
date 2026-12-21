@@ -10,6 +10,8 @@ package go.go.types;
 @:go.Type({ name: "TypeParam", instanceName: "types.TypeParam", imports: ["go/types"] })
 extern class TypeParam {
 
+    function new();
+
     /**
         Constraint returns the type constraint specified for t.
     **/

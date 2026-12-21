@@ -8,6 +8,8 @@ package go.math.rand.v2;
 @:go.Type({ name: "PCG", instanceName: "rand.PCG", imports: ["math/rand/v2"] })
 extern class PCG {
 
+    function new();
+
     /**
         AppendBinary implements the [encoding.BinaryAppender] interface.
     **/

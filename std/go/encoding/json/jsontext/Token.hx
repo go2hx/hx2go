@@ -30,6 +30,8 @@ package go.encoding.json.jsontext;
 @:go.Type({ name: "Token", instanceName: "jsontext.Token", imports: ["encoding/json/jsontext"] })
 extern class Token {
 
+    function new();
+
     /**
         Bool returns the value for a JSON boolean.
         It panics if the token kind is not a JSON boolean.

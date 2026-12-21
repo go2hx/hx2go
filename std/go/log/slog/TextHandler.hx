@@ -8,6 +8,8 @@ package go.log.slog;
 @:go.Type({ name: "TextHandler", instanceName: "slog.TextHandler", imports: ["log/slog"] })
 extern class TextHandler {
 
+    function new();
+
     /**
         Enabled reports whether the handler handles records at the given level.
         The handler ignores records whose level is lower.

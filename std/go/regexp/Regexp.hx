@@ -9,6 +9,8 @@ package go.regexp;
 @:go.Type({ name: "Regexp", instanceName: "regexp.Regexp", imports: ["regexp"] })
 extern class Regexp {
 
+    function new();
+
     /**
         AppendText implements [encoding.TextAppender]. The output
         matches that of calling the [Regexp.String] method.

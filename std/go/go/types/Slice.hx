@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Slice", instanceName: "types.Slice", imports: ["go/types"] })
 extern class Slice {
 
+    function new();
+
     /**
         Elem returns the element type of slice s.
     **/

@@ -11,6 +11,8 @@ package go.sync.atomic;
 @:go.Type({ name: "Value", instanceName: "atomic.Value", imports: ["sync/atomic"] })
 extern class Value {
 
+    function new();
+
     /**
         CompareAndSwap executes the compare-and-swap operation for the [Value].
         

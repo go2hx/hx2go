@@ -8,6 +8,8 @@ package go.bytes;
 @:go.Type({ name: "Buffer", instanceName: "bytes.Buffer", imports: ["bytes"] })
 extern class Buffer {
 
+    function new();
+
     /**
         Available returns how many bytes are unused in the buffer.
     **/

@@ -27,6 +27,8 @@ package go.reflect;
 @:go.Type({ name: "Value", instanceName: "reflect.Value", imports: ["reflect"] })
 extern class Value {
 
+    function new();
+
     /**
         Addr returns a pointer value representing the address of v.
         It panics if [Value.CanAddr] returns false.

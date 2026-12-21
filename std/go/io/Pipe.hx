@@ -4,4 +4,6 @@ package go.io;
 @:go.Type({ name: "pipe", instanceName: "io.pipe", imports: ["io"] })
 extern class Pipe {
 
+    function new();
+
 }

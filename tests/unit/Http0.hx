@@ -6,22 +6,12 @@ import go.Syntax;
 import go.net.Http;
 
 function main() {
-    var server = new Server();
-    var listener = go.Net.listen("tcp", port).sure();
-    Syntax.go(() -> {
-        Http.handleFunc("/", (resp, req) -> {
-            resp.header().add("h", "h0");
-            resp.header().add("h", "h1");
-            resp.write("ok");
-        });
-
-        var err = server.serve(listener);
-        // TODO: after the next std regen PR use Http.errServerClosed directly from the extern
-        if (err.error() != "http: Server closed") {
-            throw err;
-        }
-    });
-    Syntax.defer(() -> server.close().sure());
+    var close = unit.HttpServer.create((resp, req) -> {
+        resp.header().add("h", "h0");
+        resp.header().add("h", "h1");
+        resp.write("ok");
+    }, 3000);
+    Syntax.defer(close);
 
     testClient(new haxe.Http(url), haxe.Http.requestUrl);
     testClient(new sys.Http(url), haxe.Http.requestUrl);
@@ -46,8 +36,9 @@ function testClient(client:haxe.http.HttpBase, requestUrl:String->String) {
     assert(responseHeaders.get("Content-Type") == "text/plain; charset=utf-8");
 }
 
-var port = ":3000";
-var url =  'http://localhost$port';
+var port = 3000;
+var url =  'http://localhost:$port';
+
 #else
 function main() {}
 #end

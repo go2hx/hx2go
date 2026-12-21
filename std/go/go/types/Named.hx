@@ -72,7 +72,7 @@ extern class Named {
         t must not have type arguments.
     **/
     @:native("SetUnderlying") function setUnderlying(u: go.go.types.Type): Void;
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         TypeArgs returns the type arguments used to instantiate the named type t.
     **/

@@ -15,7 +15,7 @@ extern class Map {
         Key returns the key type of map m.
     **/
     @:native("Key") function key(): (go.go.types.Type);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
 
 }

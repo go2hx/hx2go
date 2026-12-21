@@ -17,7 +17,7 @@ extern class Tuple {
         Len returns the number variables of tuple t.
     **/
     @:native("Len") function len(): (go.GoInt);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
     /**
         Variables returns a go1.23 iterator over the variables of a tuple type.

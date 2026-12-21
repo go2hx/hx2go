@@ -17,11 +17,11 @@ extern class Logger {
         It uses [context.Background] internally; to specify the context, use
         [Logger.DebugContext].
     **/
-    @:native("Debug") function debug(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Debug") function debug(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         DebugContext logs at [LevelDebug] with the given context.
     **/
-    @:native("DebugContext") function debugContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("DebugContext") function debugContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         Enabled reports whether l emits log records at the given context and level.
     **/
@@ -31,11 +31,11 @@ extern class Logger {
         It uses [context.Background] internally; to specify the context, use
         [Logger.ErrorContext].
     **/
-    @:native("Error") function error(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Error") function error(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         ErrorContext logs at [LevelError] with the given context.
     **/
-    @:native("ErrorContext") function errorContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("ErrorContext") function errorContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         Handler returns l's Handler.
     **/
@@ -45,11 +45,11 @@ extern class Logger {
         It uses [context.Background] internally; to specify the context, use
         [Logger.InfoContext].
     **/
-    @:native("Info") function info(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Info") function info(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         InfoContext logs at [LevelInfo] with the given context.
     **/
-    @:native("InfoContext") function infoContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("InfoContext") function infoContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         Log emits a log record with the current time and the given level and message.
         The Record's Attrs consist of the Logger's attributes followed by
@@ -62,21 +62,21 @@ extern class Logger {
             into an Attr.
           - Otherwise, the argument is treated as a value with key "!BADKEY".
     **/
-    @:native("Log") function log(ctx: go.context.Context, level: go.log.slog.Level, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Log") function log(ctx: go.context.Context, level: go.log.slog.Level, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         LogAttrs is a more efficient version of [Logger.Log] that accepts only Attrs.
     **/
-    @:native("LogAttrs") function logAttrs(ctx: go.context.Context, level: go.log.slog.Level, msg: std.String, attrs: haxe.Rest<go.log.slog.Attr>): Void;
+    @:native("LogAttrs") function logAttrs(ctx: go.context.Context, level: go.log.slog.Level, msg: String, attrs: haxe.Rest<go.log.slog.Attr>): Void;
     /**
         Warn logs at [LevelWarn].
         It uses [context.Background] internally; to specify the context, use
         [Logger.WarnContext].
     **/
-    @:native("Warn") function warn(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Warn") function warn(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         WarnContext logs at [LevelWarn] with the given context.
     **/
-    @:native("WarnContext") function warnContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("WarnContext") function warnContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         With returns a Logger that includes the given attributes
         in each output operation. Arguments are converted to
@@ -91,6 +91,6 @@ extern class Logger {
         
         If name is empty, WithGroup returns the receiver.
     **/
-    @:native("WithGroup") function withGroup(name: std.String): (go.Pointer<go.log.slog.Logger>);
+    @:native("WithGroup") function withGroup(name: String): (go.Pointer<go.log.slog.Logger>);
 
 }

@@ -66,7 +66,7 @@ extern class Value {
         the methods Int64, Float64, and so on, which panic if v is of the
         wrong kind, String never panics.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Time returns v's value as a [time.Time]. It panics
         if v is not a time.Time.

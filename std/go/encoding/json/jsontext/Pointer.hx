@@ -16,11 +16,11 @@ package go.encoding.json.jsontext;
     they both point to the same value.
 **/
 @:go.Type({ name: "Pointer", instanceName: "jsontext.Pointer", imports: ["encoding/json/jsontext"] })
-extern typedef Pointer = haxe.extern.EitherType<std.String, {
+extern typedef Pointer = haxe.extern.EitherType<String, {
     /**
         AppendToken appends a token to the end of p and returns the full pointer.
     **/
-    @:native("AppendToken") function appendToken(tok: std.String): (go.encoding.json.jsontext.Pointer);
+    @:native("AppendToken") function appendToken(tok: String): (go.encoding.json.jsontext.Pointer);
     /**
         Contains reports whether the JSON value that p points to
         is equal to or contains the JSON value that pc points to.
@@ -35,7 +35,7 @@ extern typedef Pointer = haxe.extern.EitherType<std.String, {
         LastToken returns the last token in the pointer.
         The last token of an empty Pointer is the empty string.
     **/
-    @:native("LastToken") function lastToken(): (std.String);
+    @:native("LastToken") function lastToken(): (String);
     /**
         Parent strips off the last token and returns the remaining pointer.
         The parent of an empty Pointer is the empty string.
@@ -45,6 +45,6 @@ extern typedef Pointer = haxe.extern.EitherType<std.String, {
         Tokens returns an iterator over the reference tokens in the JSON pointer,
         from first to last.
     **/
-    @:native("Tokens") function tokens(): (go.iter.Seq<std.String>);
+    @:native("Tokens") function tokens(): (go.iter.Seq<String>);
 
 }>

@@ -18,8 +18,8 @@ extern class Basic {
     /**
         Name returns the name of basic type b.
     **/
-    @:native("Name") function name(): (std.String);
-    @:native("String") function string(): (std.String);
+    @:native("Name") function name(): (String);
+    @:native("String") function string(): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
 
 }

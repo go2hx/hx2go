@@ -626,7 +626,7 @@ extern class Http {
         request to explicitly signal that a request has zero bytes.
         An alternative, however, is to simply set [Request.Body] to nil.
     **/
-    @:native("NoBody") static var noBody: go.net.http.NoBody_;
+    @:native("NoBody") static var noBody: go.net.http.NoBody;
     @:native("ServerContextKey") static var serverContextKey: go.Pointer<go.net.http.ContextKey>;
 
     /**

@@ -94,7 +94,7 @@ extern class Interface {
         NumMethods returns the total number of methods of interface t.
     **/
     @:native("NumMethods") function numMethods(): (go.GoInt);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
 
 }

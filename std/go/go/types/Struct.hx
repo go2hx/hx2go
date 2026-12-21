@@ -21,11 +21,11 @@ extern class Struct {
         NumFields returns the number of fields in the struct (including blank and embedded fields).
     **/
     @:native("NumFields") function numFields(): (go.GoInt);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Tag returns the i'th field tag for 0 <= i < NumFields().
     **/
-    @:native("Tag") function tag(i: go.GoInt): (std.String);
+    @:native("Tag") function tag(i: go.GoInt): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
 
 }

@@ -57,7 +57,7 @@ extern class Selection {
         Recv returns the type of x in x.f.
     **/
     @:native("Recv") function recv(): (go.go.types.Type);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Type returns the type of x.f, which may be different from the type of f.
         See Selection for more information.

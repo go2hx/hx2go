@@ -52,7 +52,7 @@ extern class FileSet {
         For convenience, [File.Pos] may be used to create file-specific position
         values from a file offset.
     **/
-    @:native("AddFile") function addFile(filename: std.String, base: go.GoInt, size: go.GoInt): (go.Pointer<go.go.token.File>);
+    @:native("AddFile") function addFile(filename: String, base: go.GoInt, size: go.GoInt): (go.Pointer<go.go.token.File>);
     /**
         Base returns the minimum base offset that must be provided to
         [FileSet.AddFile] when adding the next file.

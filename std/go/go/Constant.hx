@@ -119,7 +119,7 @@ extern class Constant {
         [token.CHAR], or [token.STRING]. The final argument must be zero.
         If the literal string syntax is invalid, the result is an [Unknown].
     **/
-    @:native("MakeFromLiteral") static function makeFromLiteral(lit: std.String, tok: go.go.token.Token, zero: go.GoUInt): (go.go.constant.Value);
+    @:native("MakeFromLiteral") static function makeFromLiteral(lit: String, tok: go.go.token.Token, zero: go.GoUInt): (go.go.constant.Value);
     /**
         MakeImag returns the [Complex] value x*i;
         x must be [Int], [Float], or [Unknown].
@@ -133,7 +133,7 @@ extern class Constant {
     /**
         MakeString returns the [String] value for s.
     **/
-    @:native("MakeString") static function makeString(s: std.String): (go.go.constant.Value);
+    @:native("MakeString") static function makeString(s: String): (go.go.constant.Value);
     /**
         MakeUint64 returns the [Int] value for x.
     **/
@@ -176,7 +176,7 @@ extern class Constant {
         StringVal returns the Go string value of x, which must be a [String] or an [Unknown].
         If x is [Unknown], the result is "".
     **/
-    @:native("StringVal") static function stringVal(x: go.go.constant.Value): (std.String);
+    @:native("StringVal") static function stringVal(x: go.go.constant.Value): (String);
     /**
         ToComplex converts x to a [Complex] value if x is representable as a [Complex].
         Otherwise it returns an [Unknown].

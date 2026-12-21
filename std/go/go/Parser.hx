@@ -22,7 +22,6 @@ package go.go;
     with the parser but instead to use the Load function in package
     [golang.org/x/tools/go/packages].
 **/
-@:structInit
 @:go.Type({ name: "parser", instanceName: "parser.parser", imports: ["go/parser"] })
 extern class Parser {
 

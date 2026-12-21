@@ -42,7 +42,7 @@ extern class PrivateKey {
         
         [pre-hashed μ message representative]: https://www.rfc-editor.org/rfc/rfc9881.html#externalmu
     **/
-    @:native("Sign") function sign(_: go.io.Reader, message: go.Slice<go.Byte>, opts: go.crypto.SignerOpts): (go.Result<go.Slice<go.Byte>>);
+    @:native("Sign") function sign(p0: go.io.Reader, message: go.Slice<go.Byte>, opts: go.crypto.SignerOpts): (go.Result<go.Slice<go.Byte>>);
     /**
         SignDeterministic works like [PrivateKey.Sign], but the signature is
         deterministic.

@@ -103,7 +103,7 @@ extern class Token {
         String returns the unescaped string value for a JSON string.
         For other JSON kinds, this returns the raw JSON representation.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Uint returns the unsigned integer value for a JSON number.
         

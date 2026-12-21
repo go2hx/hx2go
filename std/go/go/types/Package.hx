@@ -18,7 +18,7 @@ extern class Package {
         Individual source files may specify a different minimum Go version,
         as reported in the [go/ast.File.GoVersion] field.
     **/
-    @:native("GoVersion") function goVersion(): (std.String);
+    @:native("GoVersion") function goVersion(): (String);
     /**
         Imports returns the list of packages directly imported by
         pkg; the list is in source order.
@@ -38,11 +38,11 @@ extern class Package {
     /**
         Name returns the package name.
     **/
-    @:native("Name") function name(): (std.String);
+    @:native("Name") function name(): (String);
     /**
         Path returns the package path.
     **/
-    @:native("Path") function path(): (std.String);
+    @:native("Path") function path(): (String);
     /**
         Scope returns the (complete or incomplete) package scope
         holding the objects declared at package level (TypeNames,
@@ -58,7 +58,7 @@ extern class Package {
     /**
         SetName sets the package name.
     **/
-    @:native("SetName") function setName(name: std.String): Void;
-    @:native("String") function string(): (std.String);
+    @:native("SetName") function setName(name: String): Void;
+    @:native("String") function string(): (String);
 
 }

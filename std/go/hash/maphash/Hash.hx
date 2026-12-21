@@ -88,6 +88,6 @@ extern class Hash {
         WriteString adds the bytes of s to the sequence of bytes hashed by h.
         It always writes all of s and never fails; the count and error result are for implementing [io.StringWriter].
     **/
-    @:native("WriteString") function writeString(s: std.String): (go.Result<go.GoInt>);
+    @:native("WriteString") function writeString(s: String): (go.Result<go.GoInt>);
 
 }

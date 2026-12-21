@@ -16,11 +16,11 @@ extern class Const {
     /**
         Id is a wrapper for Id(obj.Pkg(), obj.Name()).
     **/
-    @:native("Id") function id(): (std.String);
+    @:native("Id") function id(): (String);
     /**
         Name returns the object's (package-local, unqualified) name.
     **/
-    @:native("Name") function name(): (std.String);
+    @:native("Name") function name(): (String);
     /**
         Parent returns the scope in which the object is declared.
         The result is nil for methods and struct fields.
@@ -35,7 +35,7 @@ extern class Const {
         Pos returns the declaration position of the object's identifier.
     **/
     @:native("Pos") function pos(): (go.go.token.Pos);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Type returns the object's type.
     **/

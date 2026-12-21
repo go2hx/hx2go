@@ -11,7 +11,7 @@ extern class Pointer {
         Elem returns the element type for the given pointer p.
     **/
     @:native("Elem") function elem(): (go.go.types.Type);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
 
 }

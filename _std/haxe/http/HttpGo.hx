@@ -1,5 +1,7 @@
 package haxe.http;
 
+import go.net.Conn;
+import go.net.http.Transport;
 import go.Slice;
 import go.context.CancelFunc;
 import go.Context;
@@ -28,8 +30,6 @@ class HttpGo extends haxe.http.HttpBase {
 	}
 
     public function customRequest(post:Bool, api:haxe.io.Output, ?sock:sys.net.Socket, ?method:String) {
-        if (sock != null)
-            throw new NotImplementedException("HTTP request with raw socket not implemented.");
 
 		responseAsString = null;
 		responseBytes = null;
@@ -58,7 +58,18 @@ class HttpGo extends haxe.http.HttpBase {
         req.URL.rawQuery = q.encode();
         var body:Reader = null;
 
-        var client = new Client();
+
+        var transport = new Transport();
+    
+        if (sock != null) {
+            // TODO replace go.Syntax.code here when go.Result as the return type is supported
+            var conn:Conn = @:privateAccess sock.conn;
+            transport.dialContext = go.Syntax.code("func(ctx context.Context, network, addr string) (net.Conn, error) { return {0}, nil }", conn);
+        }
+
+        var client = new Client(transport);
+
+
         switch client._do(req) {
             case Ok(r):
                 var s = r.statusCode;

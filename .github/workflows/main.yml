@@ -4,11 +4,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      mac_studio:
-        description: Run on the mac self-hosted runner
-        type: boolean
-        default: false
 
 concurrency:
   group: ${{ github.ref }}
@@ -18,41 +13,36 @@ permissions:
   contents: write
   pages: write
   id-token: write
-  actions: write
+  actions: read
 
 jobs:
   # Only branches of hx2go's repo work for the watchdog
   # This allows using a self hosted runner instead of Github's Mac runner when it's stuck in queue too long.
   macos-watchdog:
-    if: ${{ !inputs.mac_studio && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      fallback: ${{ steps.watch.outputs.fallback }}
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       QUEUE_LIMIT_SECONDS: 60
-      REF: ${{ github.head_ref || github.ref_name }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - run: |
+      - id: watch
+        run: |
           for ((waited = 0; waited < QUEUE_LIMIT_SECONDS; waited += 10)); do
             status=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
-              --jq '.jobs[] | select(.name | contains("macos-latest")) | .status')
+              --jq '.jobs[] | select(.name == "test (stable, latest, macos-latest)") | .status' || true)
             case "$status" in queued|pending|waiting|"") sleep 10 ;; *) exit 0 ;; esac
           done
           echo "::warning::macos-latest still queued after ${QUEUE_LIMIT_SECONDS}s, falling back to Mac-Studio"
-          # A push and its PR both get a watchdog; only dispatch once per commit, or the second dispatch cancels the first.
-          active=$(gh run list --workflow main.yml --event workflow_dispatch --commit "$HEAD_SHA" --json status \
-            --jq '[.[] | select(.status != "completed")] | length')
-          if [ "$active" = 0 ]; then
-            gh workflow run main.yml --ref "$REF" -f mac_studio=true
-          fi
-          gh run cancel "$GITHUB_RUN_ID" || true
+          echo "fallback=true" >> "$GITHUB_OUTPUT"
 
   test:
-    runs-on: ${{ matrix.os == 'macos-latest' && inputs.mac_studio && fromJSON('["self-hosted", "macOS", "ARM64"]') || matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 24
-    env:
+    env: &test-env
       # Workaround for Go runtime GC bug (golang/go#80188) causing intermittent
       # "s.allocCount != s.nelems" crashes. Remove once Go 1.26.6+ is stable.
       GODEBUG: asyncpreemptoff=1
@@ -61,7 +51,7 @@ jobs:
         go-version: ['stable']
         haxe-version: [latest]
         os: [ubuntu-latest, macos-latest, windows-latest, ubuntu-24.04-arm]
-    steps:
+    steps: &test-steps
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -161,6 +151,19 @@ jobs:
           git config user.email github-actions@github.com
           git commit -m "update unittests history" unittests.json
           git push
+
+  test-mac-studio:
+    needs: macos-watchdog
+    if: needs.macos-watchdog.outputs.fallback == 'true'
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 24
+    env: *test-env
+    strategy:
+      matrix:
+        go-version: ['stable']
+        haxe-version: [latest]
+        os: [mac-studio]
+    steps: *test-steps
 
   # Separate job for ubuntu-only graphing and deployment
   graph-and-deploy:

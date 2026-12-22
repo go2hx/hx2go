@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      mac_studio:
+        description: Run on the mac self-hosted runner
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.ref }}
@@ -13,10 +18,33 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 
 jobs:
+  # Only branches of hx2go's repo work for the watchdog
+  # This allows using a self hosted runner instead of Github's Mac runner when it's stuck in queue too long.
+  macos-watchdog:
+    if: ${{ !inputs.mac_studio && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      QUEUE_LIMIT_SECONDS: 60
+      REF: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - run: |
+          for ((waited = 0; waited < QUEUE_LIMIT_SECONDS; waited += 10)); do
+            status=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+              --jq '.jobs[] | select(.name | contains("macos-latest")) | .status')
+            case "$status" in queued|pending|waiting|"") sleep 10 ;; *) exit 0 ;; esac
+          done
+          echo "::warning::macos-latest still queued after ${QUEUE_LIMIT_SECONDS}s, falling back to Mac-Studio"
+          gh workflow run main.yml --ref "$REF" -f mac_studio=true
+          gh run cancel "$GITHUB_RUN_ID" || true
+
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-latest' && inputs.mac_studio && fromJSON('["self-hosted", "Mac-Studio"]') || matrix.os }}
     timeout-minutes: 24
     env:
       # Workaround for Go runtime GC bug (golang/go#80188) causing intermittent

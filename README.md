@@ -39,6 +39,7 @@ For detailed information check out the [**wiki**](https://github.com/go2hx/hx2go
 Add the target flags to your `.hxml`:
 
 ```hxml
+-m Main
 -L hx2go
 # optional: --xml is needed if using haxe.rtti
 --xml output/target.xml

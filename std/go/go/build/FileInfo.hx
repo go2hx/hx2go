@@ -4,4 +4,6 @@ package go.go.build;
 @:go.Type({ name: "fileInfo", instanceName: "build.fileInfo", imports: ["go/build"] })
 extern class FileInfo {
 
+    function new();
+
 }

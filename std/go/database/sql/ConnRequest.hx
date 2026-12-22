@@ -4,4 +4,6 @@ package go.database.sql;
 @:go.Type({ name: "connRequest", instanceName: "sql.connRequest", imports: ["database/sql"] })
 extern class ConnRequest {
 
+    function new();
+
 }

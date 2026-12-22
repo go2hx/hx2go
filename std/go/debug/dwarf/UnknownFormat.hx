@@ -4,4 +4,6 @@ package go.debug.dwarf;
 @:go.Type({ name: "unknownFormat", instanceName: "dwarf.unknownFormat", imports: ["debug/dwarf"] })
 extern class UnknownFormat {
 
+    function new();
+
 }

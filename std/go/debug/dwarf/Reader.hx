@@ -11,6 +11,8 @@ package go.debug.dwarf;
 @:go.Type({ name: "Reader", instanceName: "dwarf.Reader", imports: ["debug/dwarf"] })
 extern class Reader {
 
+    function new();
+
     /**
         AddressSize returns the size in bytes of addresses in the current compilation
         unit.

@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "valueType", instanceName: "types.valueType", imports: ["go/types"] })
 extern class ValueType {
 
+    function new();
+
 }

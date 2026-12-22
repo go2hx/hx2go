@@ -4,4 +4,6 @@ package go.compress.flate;
 @:go.Type({ name: "fastEncL3", instanceName: "flate.fastEncL3", imports: ["compress/flate"] })
 extern class FastEncL3 {
 
+    function new();
+
 }

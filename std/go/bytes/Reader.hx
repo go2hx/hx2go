@@ -11,6 +11,8 @@ package go.bytes;
 @:go.Type({ name: "Reader", instanceName: "bytes.Reader", imports: ["bytes"] })
 extern class Reader {
 
+    function new();
+
     /**
         Len returns the number of bytes of the unread portion of the
         slice.

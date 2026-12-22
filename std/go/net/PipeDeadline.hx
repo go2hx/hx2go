@@ -4,4 +4,6 @@ package go.net;
 @:go.Type({ name: "pipeDeadline", instanceName: "net.pipeDeadline", imports: ["net"] })
 extern class PipeDeadline {
 
+    function new();
+
 }

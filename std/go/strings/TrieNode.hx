@@ -4,4 +4,6 @@ package go.strings;
 @:go.Type({ name: "trieNode", instanceName: "strings.trieNode", imports: ["strings"] })
 extern class TrieNode {
 
+    function new();
+
 }

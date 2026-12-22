@@ -4,4 +4,6 @@ package go.runtime.pprof;
 @:go.Type({ name: "memMap", instanceName: "pprof.memMap", imports: ["runtime/pprof"] })
 extern class MemMap {
 
+    function new();
+
 }

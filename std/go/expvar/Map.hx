@@ -7,6 +7,8 @@ package go.expvar;
 @:go.Type({ name: "Map", instanceName: "expvar.Map", imports: ["expvar"] })
 extern class Map {
 
+    function new();
+
     /**
         Add adds delta to the *[Int] value stored under the given map key.
     **/

@@ -8,6 +8,8 @@ package go.net;
 @:go.Type({ name: "IPConn", instanceName: "net.IPConn", imports: ["net"] })
 extern class IPConn {
 
+    function new();
+
     /**
         Close closes the connection.
     **/

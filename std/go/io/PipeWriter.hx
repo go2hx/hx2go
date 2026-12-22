@@ -7,6 +7,8 @@ package go.io;
 @:go.Type({ name: "PipeWriter", instanceName: "io.PipeWriter", imports: ["io"] })
 extern class PipeWriter {
 
+    function new();
+
     /**
         Close closes the writer; subsequent reads from the
         read half of the pipe will return no bytes and EOF.

@@ -8,6 +8,8 @@ package go.golang_org.x.tools.go.ast.inspector;
 @:go.Type({ name: "Inspector", instanceName: "inspector.Inspector", imports: ["golang.org/x/tools/go/ast/inspector"] })
 extern class Inspector {
 
+    function new();
+
     /**
         At returns the cursor at the specified index in the traversal,
         which must have been obtained from [Cursor.Index] on a Cursor

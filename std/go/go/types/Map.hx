@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Map", instanceName: "types.Map", imports: ["go/types"] })
 extern class Map {
 
+    function new();
+
     /**
         Elem returns the element type of map m.
     **/
@@ -15,7 +17,7 @@ extern class Map {
         Key returns the key type of map m.
     **/
     @:native("Key") function key(): (go.go.types.Type);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
 
 }

@@ -16,4 +16,6 @@ extern class CpuStatsAggregate {
     @:native("UserTime") var userTime: go.Int64;
     @:native("TotalTime") var totalTime: go.Int64;
 
+    function new();
+
 }

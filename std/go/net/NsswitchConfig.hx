@@ -4,4 +4,6 @@ package go.net;
 @:go.Type({ name: "nsswitchConfig", instanceName: "net.nsswitchConfig", imports: ["net"] })
 extern class NsswitchConfig {
 
+    function new();
+
 }

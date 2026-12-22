@@ -4,4 +4,6 @@ package go.compress.flate;
 @:go.Type({ name: "dictDecoder", instanceName: "flate.dictDecoder", imports: ["compress/flate"] })
 extern class DictDecoder {
 
+    function new();
+
 }

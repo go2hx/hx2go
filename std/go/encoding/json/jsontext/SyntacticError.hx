@@ -16,7 +16,7 @@ extern class SyntacticError {
 
     function new(byteOffset: go.Int64=0, jSONPointer: go.encoding.json.jsontext.Pointer=cast "", err: go.Error=null);
 
-    @:native("Error") function error(): (std.String);
+    @:native("Error") function error(): (String);
     @:native("Unwrap") function unwrap(): (go.Error);
 
 }

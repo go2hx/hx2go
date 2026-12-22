@@ -7,6 +7,8 @@ package go.testing;
 @:go.Type({ name: "M", instanceName: "testing.M", imports: ["testing"] })
 extern class M {
 
+    function new();
+
     /**
         Run runs the tests. It returns an exit code to pass to os.Exit.
         The exit code is zero when all tests pass, and non-zero for any kind

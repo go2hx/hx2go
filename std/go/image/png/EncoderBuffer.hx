@@ -7,4 +7,6 @@ package go.image.png;
 @:go.Type({ name: "EncoderBuffer", instanceName: "png.EncoderBuffer", imports: ["image/png"] })
 extern class EncoderBuffer {
 
+    function new();
+
 }

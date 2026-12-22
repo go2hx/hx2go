@@ -4,6 +4,8 @@ package go.net.http;
 @:go.Type({ name: "response", instanceName: "http.response", imports: ["net/http"] })
 extern class Response_ {
 
+    function new();
+
     @:native("CloseNotify") function closeNotify(): (go.Chan<Bool>);
     @:native("EnableFullDuplex") function enableFullDuplex(): (go.Error);
     @:native("Flush") function flush(): Void;

@@ -8,6 +8,8 @@ package go.runtime;
 @:go.Type({ name: "Frames", instanceName: "runtime.Frames", imports: ["runtime"] })
 extern class Frames {
 
+    function new();
+
     /**
         Next returns a [Frame] representing the next call frame in the slice
         of PC values. If it has already returned all call frames, Next

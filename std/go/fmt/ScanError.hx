@@ -4,4 +4,6 @@ package go.fmt;
 @:go.Type({ name: "scanError", instanceName: "fmt.scanError", imports: ["fmt"] })
 extern class ScanError {
 
+    function new();
+
 }

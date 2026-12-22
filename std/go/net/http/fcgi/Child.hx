@@ -4,4 +4,6 @@ package go.net.http.fcgi;
 @:go.Type({ name: "child", instanceName: "fcgi.child", imports: ["net/http/fcgi"] })
 extern class Child {
 
+    function new();
+
 }

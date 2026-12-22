@@ -8,6 +8,8 @@ package go.crypto.tls;
 @:go.Type({ name: "Conn", instanceName: "tls.Conn", imports: ["crypto/tls"] })
 extern class Conn {
 
+    function new();
+
     /**
         Close closes the connection.
     **/

@@ -4,7 +4,9 @@ package go.encoding.json.jsontext;
 @:go.Type({ name: "ioError", instanceName: "jsontext.ioError", imports: ["encoding/json/jsontext"] })
 extern class IoError {
 
-    @:native("Error") function error(): (std.String);
+    function new();
+
+    @:native("Error") function error(): (String);
     @:native("Unwrap") function unwrap(): (go.Error);
 
 }

@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "pallocData", instanceName: "runtime.pallocData", imports: ["runtime"] })
 extern class PallocData {
 
+    function new();
+
 }

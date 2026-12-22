@@ -7,6 +7,8 @@ package go.encoding.xml;
 @:go.Type({ name: "Encoder", instanceName: "xml.Encoder", imports: ["encoding/xml"] })
 extern class Encoder {
 
+    function new();
+
     /**
         Close the Encoder, indicating that no more data will be written. It flushes
         any buffered XML to the underlying writer and returns an error if the

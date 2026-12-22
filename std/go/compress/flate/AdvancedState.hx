@@ -4,4 +4,6 @@ package go.compress.flate;
 @:go.Type({ name: "advancedState", instanceName: "flate.advancedState", imports: ["compress/flate"] })
 extern class AdvancedState {
 
+    function new();
+
 }

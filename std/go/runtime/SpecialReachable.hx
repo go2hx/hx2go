@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "specialReachable", instanceName: "runtime.specialReachable", imports: ["runtime"] })
 extern class SpecialReachable {
 
+    function new();
+
 }

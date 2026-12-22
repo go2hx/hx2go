@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "cycleFinder", instanceName: "types.cycleFinder", imports: ["go/types"] })
 extern class CycleFinder {
 
+    function new();
+
 }

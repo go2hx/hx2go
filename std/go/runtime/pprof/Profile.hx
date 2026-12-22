@@ -81,6 +81,8 @@ package go.runtime.pprof;
 @:go.Type({ name: "Profile", instanceName: "pprof.Profile", imports: ["runtime/pprof"] })
 extern class Profile {
 
+    function new();
+
     /**
         Add adds the current execution stack to the profile, associated with value.
         Add stores value in an internal map, so value must be suitable for use as

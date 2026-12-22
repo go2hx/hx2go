@@ -23,6 +23,8 @@ extern class FileWriter {
     @:native("Extra") var extra: go.Slice<go.Byte>;
     @:native("ExternalAttrs") var externalAttrs: go.UInt32;
 
+    function new();
+
     @:native("FileInfo") function fileInfo(): (go.io.fs.FileInfo);
     @:native("ModTime") function modTime(): (go.time.Time);
     @:native("Mode") function mode(): (go.io.fs.FileMode);

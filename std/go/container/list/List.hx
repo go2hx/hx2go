@@ -8,6 +8,8 @@ package go.container.list;
 @:go.Type({ name: "List", instanceName: "list.List", imports: ["container/list"] })
 extern class List {
 
+    function new();
+
     /**
         Back returns the last element of list l or nil if the list is empty.
     **/

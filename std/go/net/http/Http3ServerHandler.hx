@@ -4,6 +4,8 @@ package go.net.http;
 @:go.Type({ name: "http3ServerHandler", instanceName: "http.http3ServerHandler", imports: ["net/http"] })
 extern class Http3ServerHandler {
 
+    function new();
+
     @:native("Addr") function addr(): (String);
     @:native("BaseContext") function baseContext(): (go.context.Context);
     @:native("ListenErrHook") function listenErrHook(err: go.Error): Void;

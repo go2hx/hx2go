@@ -7,4 +7,6 @@ package go.runtime.pprof;
 @:go.Type({ name: "LabelSet", instanceName: "pprof.LabelSet", imports: ["runtime/pprof"] })
 extern class LabelSet {
 
+    function new();
+
 }

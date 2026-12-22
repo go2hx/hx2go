@@ -4,6 +4,8 @@ package go.testing.fstest;
 @:go.Type({ name: "mapFileInfo", instanceName: "fstest.mapFileInfo", imports: ["testing/fstest"] })
 extern class MapFileInfo {
 
+    function new();
+
     @:native("Info") function info(): (go.Result<go.io.fs.FileInfo>);
     @:native("IsDir") function isDir(): (Bool);
     @:native("ModTime") function modTime(): (go.time.Time);

@@ -4,4 +4,6 @@ package go.net.http;
 @:go.Type({ name: "muxEntry", instanceName: "http.muxEntry", imports: ["net/http"] })
 extern class MuxEntry {
 
+    function new();
+
 }

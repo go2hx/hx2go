@@ -4,4 +4,6 @@ package go.crypto.tls;
 @:go.Type({ name: "echClientContext", instanceName: "tls.echClientContext", imports: ["crypto/tls"] })
 extern class EchClientContext {
 
+    function new();
+
 }

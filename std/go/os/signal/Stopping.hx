@@ -4,4 +4,6 @@ package go.os.signal;
 @:go.Type({ name: "stopping", instanceName: "signal.stopping", imports: ["os/signal"] })
 extern class Stopping {
 
+    function new();
+
 }

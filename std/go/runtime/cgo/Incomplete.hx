@@ -7,4 +7,6 @@ package go.runtime.cgo;
 @:go.Type({ name: "Incomplete", instanceName: "cgo.Incomplete", imports: ["runtime/cgo"] })
 extern class Incomplete {
 
+    function new();
+
 }

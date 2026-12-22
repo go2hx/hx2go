@@ -8,4 +8,6 @@ package go.database.sql.driver;
 @:go.Type({ name: "ScanContext", instanceName: "driver.ScanContext", imports: ["database/sql/driver"] })
 extern class ScanContext {
 
+    function new();
+
 }

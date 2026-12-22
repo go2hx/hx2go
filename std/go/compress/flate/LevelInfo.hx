@@ -4,4 +4,6 @@ package go.compress.flate;
 @:go.Type({ name: "levelInfo", instanceName: "flate.levelInfo", imports: ["compress/flate"] })
 extern class LevelInfo {
 
+    function new();
+
 }

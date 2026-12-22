@@ -40,6 +40,8 @@ package go.sync;
 @:go.Type({ name: "WaitGroup", instanceName: "sync.WaitGroup", imports: ["sync"] })
 extern class WaitGroup {
 
+    function new();
+
     /**
         Add adds delta, which may be negative, to the [WaitGroup] task counter.
         If the counter becomes zero, all goroutines blocked on [WaitGroup.Wait] are released.

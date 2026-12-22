@@ -5,22 +5,22 @@ package go.encoding.json.jsontext;
 extern class DecoderState {
 
     @:native("Struct") var struct: Dynamic;
-    @:native("StringCache") var stringCache: go.Pointer<go.GoArray<std.String, 256>>;
+    @:native("StringCache") var stringCache: go.Pointer<go.GoArray<String, 256>>;
     @:native("Tokens") var tokens: go.encoding.json.jsontext.StateMachine;
     @:native("Names") var names: go.encoding.json.jsontext.ObjectNameStack;
     @:native("Namespaces") var namespaces: go.encoding.json.jsontext.ObjectNamespaceStack;
     @:native("Flags") var flags: Dynamic;
     @:native("CoderValues") var coderValues: Dynamic;
     @:native("ArshalValues") var arshalValues: Dynamic;
-    @:native("Indent") var indent: std.String;
-    @:native("IndentPrefix") var indentPrefix: std.String;
+    @:native("Indent") var indent: String;
+    @:native("IndentPrefix") var indentPrefix: String;
     @:native("ByteLimit") var byteLimit: go.Int64;
     @:native("DepthLimit") var depthLimit: go.GoInt;
     @:native("Marshalers") var marshalers: Dynamic;
     @:native("Unmarshalers") var unmarshalers: Dynamic;
-    @:native("Format") var format: std.String;
+    @:native("Format") var format: String;
 
-    function new(struct: Dynamic, stringCache: go.Pointer<go.GoArray<std.String, 256>>=null);
+    function new(struct: Dynamic, stringCache: go.Pointer<go.GoArray<String, 256>>=null);
 
     @:native("AppendStackPointer") function appendStackPointer(b: go.Slice<go.Byte>, where: go.GoInt): (go.Slice<go.Byte>);
     @:native("AtEOF") function atEOF(): (Bool);

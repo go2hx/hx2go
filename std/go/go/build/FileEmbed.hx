@@ -4,4 +4,6 @@ package go.go.build;
 @:go.Type({ name: "fileEmbed", instanceName: "build.fileEmbed", imports: ["go/build"] })
 extern class FileEmbed {
 
+    function new();
+
 }

@@ -8,6 +8,8 @@ package go.debug.gosym;
 @:go.Type({ name: "DecodingError", instanceName: "gosym.DecodingError", imports: ["debug/gosym"] })
 extern class DecodingError {
 
+    function new();
+
     @:native("Error") function error(): (String);
 
 }

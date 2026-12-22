@@ -15,6 +15,8 @@ package go.sync;
 @:go.Type({ name: "Once", instanceName: "sync.Once", imports: ["sync"] })
 extern class Once {
 
+    function new();
+
     /**
         Do calls the function f if and only if Do is being called for the
         first time for this instance of [Once]. In other words, given

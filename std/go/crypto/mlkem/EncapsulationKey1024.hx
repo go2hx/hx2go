@@ -8,6 +8,8 @@ package go.crypto.mlkem;
 @:go.Type({ name: "EncapsulationKey1024", instanceName: "mlkem.EncapsulationKey1024", imports: ["crypto/mlkem"] })
 extern class EncapsulationKey1024 {
 
+    function new();
+
     /**
         Bytes returns the encapsulation key as a byte slice.
     **/

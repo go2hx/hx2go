@@ -4,4 +4,6 @@ package go.log.slog;
 @:go.Type({ name: "handleState", instanceName: "slog.handleState", imports: ["log/slog"] })
 extern class HandleState {
 
+    function new();
+
 }

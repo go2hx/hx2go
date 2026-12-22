@@ -32,6 +32,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       QUEUE_LIMIT_SECONDS: 60
       REF: ${{ github.head_ref || github.ref_name }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - run: |
           for ((waited = 0; waited < QUEUE_LIMIT_SECONDS; waited += 10)); do
@@ -40,11 +41,16 @@ jobs:
             case "$status" in queued|pending|waiting|"") sleep 10 ;; *) exit 0 ;; esac
           done
           echo "::warning::macos-latest still queued after ${QUEUE_LIMIT_SECONDS}s, falling back to Mac-Studio"
-          gh workflow run main.yml --ref "$REF" -f mac_studio=true
+          # A push and its PR both get a watchdog; only dispatch once per commit, or the second dispatch cancels the first.
+          active=$(gh run list --workflow main.yml --event workflow_dispatch --commit "$HEAD_SHA" --json status \
+            --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$active" = 0 ]; then
+            gh workflow run main.yml --ref "$REF" -f mac_studio=true
+          fi
           gh run cancel "$GITHUB_RUN_ID" || true
 
   test:
-    runs-on: ${{ matrix.os == 'macos-latest' && inputs.mac_studio && fromJSON('["self-hosted", "Mac-Studio"]') || matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-latest' && inputs.mac_studio && fromJSON('["self-hosted", "macOS", "ARM64"]') || matrix.os }}
     timeout-minutes: 24
     env:
       # Workaround for Go runtime GC bug (golang/go#80188) causing intermittent

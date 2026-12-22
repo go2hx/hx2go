@@ -1,7 +1,8 @@
 name: build
 
-on: 
+on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -111,7 +112,7 @@ jobs:
         run: haxe -cp examples/asciigraph -m Main -L hx2go -D go-lib=github.com/guptarohit/asciigraph --custom-target "go=${{ github.workspace }}/output/absolute"
 
       - name: Run delve breakpoint test
-        if: needs.macos-watchdog.outputs.fallback != 'true'
+        if: runner.environment == 'github-hosted'
         shell: bash
         working-directory: output/absolute/main
         run: printf 'break Main.hx:5\ncontinue\nexit\n' | go run github.com/go-delve/delve/cmd/dlv@latest debug --allow-non-terminal-interactive | grep "Breakpoint 1.*Main.hx:5"

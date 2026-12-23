@@ -51,7 +51,7 @@ jobs:
           echo "runners=$runners" >> "$GITHUB_OUTPUT"
 
   # Only branches of hx2go's repo work for the watchdog
-  # This allows using a self hosted runner instead of Github's Mac runner when it's stuck in queue too long.
+  # This allows using a self hosted runner instead of Github's Mac runner when it's stuck in queue too long.\
   macos-watchdog:
     needs: pick-runners
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -74,6 +74,7 @@ jobs:
           echo "::warning::macos-latest still queued after ${QUEUE_LIMIT_SECONDS}s, falling back to Mac-Studio"
           echo "fallback=true" >> "$GITHUB_OUTPUT"
 
+  # MacOS prefers GH's own runners, others prefer our own
   test:
     needs: pick-runners
     runs-on: ${{ fromJSON(needs.pick-runners.outputs.runners || '{}')[matrix.os] || matrix.os }}

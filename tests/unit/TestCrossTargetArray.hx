@@ -19,6 +19,7 @@ private class Checker {
 	public var seen:Array<Point> = null;
 	public function new() {}
 
+	@:keep
 	public function check(value:Array<Point>):Void {
 		seen = value;
 	}

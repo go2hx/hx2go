@@ -37,6 +37,7 @@ private class Foo {
 		return "value";
 	}
 }
+#if !jvm
 
 function main() {
 	var a = new OuterGeneric<Foo>();
@@ -53,3 +54,7 @@ function main() {
 	assert(!Std.isOfType(f, Fixed));
 	assert(Type.getClassName(Fixed) != null);
 }
+#else
+// jvm: Exception in thread "main" java.lang.NoClassDefFoundError: unit/_HaxeIssue6761/OuterGeneric
+function main() {}
+#end

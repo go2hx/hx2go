@@ -64,7 +64,7 @@ class Init {
 				var oldCwd = Sys.getCwd();
 				Sys.setCwd(externDir);
 				var code = Sys.command("haxe", ["Compile.hxml"]);
-				Sys.setCwd(oldCwd);
+				Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
 				if (code != 0)
 					Sys.exit(code);
 			}
@@ -295,7 +295,7 @@ class Init {
 						var code = Sys.command('haxe Bootstrap.hxml -D go-no-rebuild');
 						if (code != 0)
 							fail('bootstrap failed, $bin might be stale');
-						Sys.setCwd(root);
+						Sys.setCwd(Path.removeTrailingSlashes(root));
 					}
 					var args = [archiveOutput, sourceOutput, mainClassName, singleFile ? "1" : "0", sourcelineComments ? "1" : "0", res, times ? "1" : "0", codegenVersion, disableIncrementalCache ? "1" : "0", sourcemaps ? "1" : "0", goPackage, noEntry ? "1" : "0"];
 					var code = Sys.command(bin, args);
@@ -307,7 +307,7 @@ class Init {
 					var oldCwd = Sys.getCwd();
 					Sys.setCwd(path);
 					var code = Sys.command("haxe", args);
-					Sys.setCwd(oldCwd);
+					Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
 					if (code != 0)
 						fail("compiler(eval) failed");
 				}

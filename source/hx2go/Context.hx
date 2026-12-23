@@ -281,6 +281,9 @@ class Context {
         var profileType: TypePath = { name: "HxProfile", moduleName: "HxProfile", pack: ["go", "haxe"] };
         resolve(profileType);
 
+        var classType: TypePath = { name: "HxClass", moduleName: "HxClass", pack: ["go", "haxe"] };
+        resolve(classType);
+
         var loopType: TypePath = { name: "EventLoop", moduleName: "EventLoop", pack: ["haxe"] };
         var hasLoop = resolve(loopType) != null;
 
@@ -1150,6 +1153,8 @@ class Context {
             var src = Path.join([ runtimePath, entry ]);
             var dst = Path.join([ outputDirectory, entry ]);
             var content = File.getContent(src);
+            content = StringTools.replace(content, "\r\n", "\n");
+            
             if (StringTools.startsWith(content, "package main\n")) {
                 content = 'package $topLevelPackage\n' + content.substr("package main\n".length);
             }

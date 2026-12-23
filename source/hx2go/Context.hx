@@ -455,7 +455,7 @@ class Context {
             }
         }
 
-        Sys.setCwd(previousCwd);
+        Sys.setCwd(Path.removeTrailingSlashes(previousCwd));
     }
 
     public function omitVTable(cls: HxbClass): Bool {

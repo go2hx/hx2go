@@ -30,7 +30,7 @@
     <orderEntry type="jdk" jdkName="Haxe 5.0.0" jdkType="Haxe toolkit" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module-library">
-      <library name="haxelib: hx2go 1.0.0">
+      <library name="haxelib: hx2go 0.2.0">
         <CLASSES>
           <root url="file://$MODULE_DIR$/source/" />
         </CLASSES>

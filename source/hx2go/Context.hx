@@ -143,6 +143,7 @@ class Context {
             new hx2go.passes.SuperCtor(this),
             new hx2go.passes.CallCastClosure(this),
             new hx2go.passes.CastClosure(this),
+            new hx2go.passes.CastSafe(this),
             new hx2go.passes.CastNullableTo(this),
             new hx2go.passes.CastNullableFrom(this),
             new hx2go.passes.CastString(this),

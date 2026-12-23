@@ -1153,6 +1153,8 @@ class Context {
             var src = Path.join([ runtimePath, entry ]);
             var dst = Path.join([ outputDirectory, entry ]);
             var content = File.getContent(src);
+            content = StringTools.replace(content, "\r\n", "\n");
+            
             if (StringTools.startsWith(content, "package main\n")) {
                 content = 'package $topLevelPackage\n' + content.substr("package main\n".length);
             }

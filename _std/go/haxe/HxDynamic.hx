@@ -863,8 +863,21 @@ class HxDynamic {
         return ok;
     }
 
-    public static function safeCast(v: Dynamic, t: Dynamic): Dynamic {
-        if (!isNull(v) && !Std.isOfType(v, t)) {
+    public static function safeCast(v: Dynamic, target: String): Dynamic {
+        if (isNull(v)) {
+            return v;
+        }
+
+        var value = unwrapNullable(ensureValue(v));
+        var ok = switch target {
+            case 'Int': value.canInt() || value.canUint() || Std.isOfType(v, Int);
+            case 'Float': value.canInt() || value.canUint() || value.canFloat();
+            case 'Bool': value.kind() == Reflect.bool;
+            case 'String': value.kind() == Reflect.string;
+            case _: false;
+        }
+
+        if (!ok) {
             throw "Class cast error";
         }
 

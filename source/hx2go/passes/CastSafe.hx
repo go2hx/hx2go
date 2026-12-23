@@ -10,7 +10,7 @@ class CastSafe  extends CompilerPass {
 
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
-            case TCast(e, m) if (m != null && e.t != null && expr.t != null): basicName(expr.t) != null;
+            case TCast(e, m) if (m != null && e.t != null && expr.t != null): basicName(TypeHelper.follow(context, expr.t)) != null;
             case _: false;
         }
     }
@@ -32,26 +32,32 @@ class CastSafe  extends CompilerPass {
         }
     }
 
+    static function isObjectSource(t: HxbType): Bool {
+        return switch t {
+            case TInst(_, _) | TEnum(_, _) | TAnon(_) | TFun(_, _): true;
+            case _: false;
+        }
+    }
+
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
             case TCast(e, m) if (m != null): {
-                var target = basicName(expr.t);
+                var target = basicName(TypeHelper.follow(context, expr.t));
                 if (target == null) {
                     return;
                 }
 
-                var sourceType = TypeHelper.follow(context, e.t, false);
+                var sourceType = TypeHelper.follow(context, e.t);
                 var source = basicName(sourceType);
 
-                if (source == target || (source == "Int" && target == "Float") || (source == null && !isDynamicSource(sourceType))) {
+                if (source == target || (source == "Int" && target == "Float") || (source == null && !isDynamicSource(sourceType) && !isObjectSource(sourceType))) {
                     expr.expr = TCast(e, null);
                     context.submitNode(expr, true, 1);
                     return;
                 }
 
-                var tp: TypePath = { pack: [], moduleName: target == "String" ? "String" : "StdTypes", name: target };
-                var typeExpr = new HxbTypedExpr(TTypeExpr(target == "String" ? MTClass(tp) : MTAbstract(tp)), TDynamicAny, expr.pos);
-                var check = ExprHelper.createCallStatic(context, { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] }, "safeCast", [ e, typeExpr ]);
+                var targetExpr = new HxbTypedExpr(TConst(TString(target)), TString, expr.pos);
+                var check = ExprHelper.createCallStatic(context, { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] }, "safeCast", [ e, targetExpr ]);
                 check.t = TDynamicAny;
 
                 var queued = e.t.match(TDynamic(_) | TDynamicAny);

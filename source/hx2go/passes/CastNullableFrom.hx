@@ -23,7 +23,7 @@ class CastNullableFrom extends CompilerPass {
         }
 
         return switch expr.expr {
-            case TCast(e, _) if (Semantics.isNullableExpr(context, e)): true;
+            case TCast(e, null) if (Semantics.isNullableExpr(context, e)): true;
             case _: false;
         }
     }

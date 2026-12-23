@@ -361,6 +361,10 @@ type HxArrayView[T any] struct {
 	source HxArrayDyn
 }
 
+func (this HxArrayView[T]) hxArraySource() HxArrayDyn {
+	return this.source
+}
+
 func HxMakeArrayView[T any](src HxArrayDyn) HxArray[T] {
 	return HxArrayView[T]{src}
 }

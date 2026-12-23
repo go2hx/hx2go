@@ -45,7 +45,7 @@ Add the target flags to your `.hxml`:
 --xml output/target.xml
 --custom-target go=output
 # builds and runs the outputted Go code
---cmd go -C output/main run .
+-D go-run
 ```
 
 Given a `Main.hx`:
@@ -61,11 +61,14 @@ Compiling with the flags above generates a Go module under `output/main` and run
 
 ### Building an executable
 
-Change ``go run`` to ``go build``:
-```sh
---cmd go build ./output/main
+Change ``-D go-run`` to ``-D go-build``. This creates an executable at ``./output/main/main`` (on Windows OS with the extension ``.exe``).
+Set the output path with ``-D go-build=path``, and cross-compile with ``-D go-os`` and ``-D go-arch``:
+
+```hxml
+-D go-os=windows
+-D go-arch=amd64
+-D go-build=bin/game.exe
 ```
-It will create an executable located at ``./output/main/main`` (on Windows OS with the extension ``.exe``).
 
 ### Using Go's stdlib
 

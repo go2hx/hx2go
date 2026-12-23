@@ -9,6 +9,6 @@ extern typedef Kind = haxe.extern.EitherType<go.GoUInt, {
     /**
         String returns the name of k.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
 
 }>

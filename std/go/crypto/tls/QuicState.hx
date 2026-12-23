@@ -4,4 +4,6 @@ package go.crypto.tls;
 @:go.Type({ name: "quicState", instanceName: "tls.quicState", imports: ["crypto/tls"] })
 extern class QuicState {
 
+    function new();
+
 }

@@ -4,6 +4,8 @@ package go.fmt;
 @:go.Type({ name: "ss", instanceName: "fmt.ss", imports: ["fmt"] })
 extern class Ss {
 
+    function new();
+
     @:native("Read") function read(buf: go.Slice<go.Byte>): (go.Result<go.GoInt>);
     @:go.Tuple("r", "size", "err") @:native("ReadRune") function readRune(): (go.Tuple<{ r: go.Rune, size: go.GoInt, err: go.Error }>);
     @:native("SkipSpace") function skipSpace(): Void;

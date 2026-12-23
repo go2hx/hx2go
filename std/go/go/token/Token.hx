@@ -33,6 +33,6 @@ extern typedef Token = haxe.extern.EitherType<go.GoInt, {
         "+"). For all other tokens the string corresponds to the token
         constant name (e.g. for the token [IDENT], the string is "IDENT").
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
 
 }>

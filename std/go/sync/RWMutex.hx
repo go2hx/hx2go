@@ -29,6 +29,8 @@ package go.sync;
 @:go.Type({ name: "RWMutex", instanceName: "sync.RWMutex", imports: ["sync"] })
 extern class RWMutex {
 
+    function new();
+
     /**
         Lock locks rw for writing.
         If the lock is already locked for reading or writing,

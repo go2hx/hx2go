@@ -4,6 +4,8 @@ package go.debug.gosym;
 @:go.Type({ name: "funcData", instanceName: "gosym.funcData", imports: ["debug/gosym"] })
 extern class FuncData {
 
+    function new();
+
     @:native("IsZero") function isZero(): (Bool);
 
 }

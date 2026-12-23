@@ -35,6 +35,8 @@ package go.encoding.json.jsontext;
 @:go.Type({ name: "Encoder", instanceName: "jsontext.Encoder", imports: ["encoding/json/jsontext"] })
 extern class Encoder {
 
+    function new();
+
     /**
         AvailableBuffer returns a zero-length buffer with a possible non-zero capacity.
         This buffer is intended to be used to populate a [Value]

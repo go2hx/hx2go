@@ -13,13 +13,13 @@ extern class EncoderState {
     @:native("Flags") var flags: Dynamic;
     @:native("CoderValues") var coderValues: Dynamic;
     @:native("ArshalValues") var arshalValues: Dynamic;
-    @:native("Indent") var indent: std.String;
-    @:native("IndentPrefix") var indentPrefix: std.String;
+    @:native("Indent") var indent: String;
+    @:native("IndentPrefix") var indentPrefix: String;
     @:native("ByteLimit") var byteLimit: go.Int64;
     @:native("DepthLimit") var depthLimit: go.GoInt;
     @:native("Marshalers") var marshalers: Dynamic;
     @:native("Unmarshalers") var unmarshalers: Dynamic;
-    @:native("Format") var format: std.String;
+    @:native("Format") var format: String;
 
     function new(struct: Dynamic, seenPointers: go.Map<Dynamic, Dynamic>=null);
 
@@ -32,8 +32,8 @@ extern class EncoderState {
     @:native("JSONOptions") function jSONOptions(p0: Dynamic): Void;
     @:native("Join") function join(srcs: haxe.Rest<Dynamic>): Void;
     @:native("NeedFlush") function needFlush(): (Bool);
-    @:native("UnwriteEmptyObjectMember") function unwriteEmptyObjectMember(prevName: go.Pointer<std.String>): (Bool);
-    @:native("UnwriteOnlyObjectMemberName") function unwriteOnlyObjectMemberName(): (std.String);
+    @:native("UnwriteEmptyObjectMember") function unwriteEmptyObjectMember(prevName: go.Pointer<String>): (Bool);
+    @:native("UnwriteOnlyObjectMemberName") function unwriteOnlyObjectMemberName(): (String);
     @:native("WriteToken") function writeToken(t: go.encoding.json.jsontext.Token): (go.Error);
     @:native("WriteValue") function writeValue(v: go.encoding.json.jsontext.Value): (go.Error);
 

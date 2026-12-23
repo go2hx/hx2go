@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "ifacePair", instanceName: "types.ifacePair", imports: ["go/types"] })
 extern class IfacePair {
 
+    function new();
+
 }

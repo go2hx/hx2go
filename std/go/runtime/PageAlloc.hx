@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "pageAlloc", instanceName: "runtime.pageAlloc", imports: ["runtime"] })
 extern class PageAlloc {
 
+    function new();
+
 }

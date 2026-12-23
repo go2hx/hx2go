@@ -82,7 +82,7 @@ class Context {
     private var initOrder: Map<String, Int> = [];
     private var noEntry:Bool = false;
 
-    public function new(archive: HxbArchive, outputDirectory: String, sourcelineComments:Bool, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool, sourcemaps:Bool = true, ?goPackage:String, noEntry:Bool = false) {
+    public function new(archive: HxbArchive, outputDirectory: String, sourcelineComments:Bool, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool, sourcemaps:Bool = true, ?goPackage:String, noEntry:Bool = false, profileEnabled:Bool = false) {
         this.sourcelineComments = sourcelineComments;
         this.sourcemaps = sourcemaps;
         this.times = times;
@@ -143,6 +143,7 @@ class Context {
             new hx2go.passes.SuperCtor(this),
             new hx2go.passes.CallCastClosure(this),
             new hx2go.passes.CastClosure(this),
+            new hx2go.passes.CastSafe(this),
             new hx2go.passes.CastNullableTo(this),
             new hx2go.passes.CastNullableFrom(this),
             new hx2go.passes.CastString(this),
@@ -252,7 +253,7 @@ class Context {
         types.set(typePath, t);
     }
     public var res:haxe.ds.Map<String, Bytes> = [];
-    public function build(mainClass: String, singleFile:Bool, res:haxe.ds.Map<String, Bytes>): Void {
+    public function build(mainClass: String, singleFile:Bool, profileEnabled:Bool, res:haxe.ds.Map<String, Bytes>): Void {
         typesByModule = new Map();
         typeQueue = [];
         this.res = res;
@@ -266,7 +267,7 @@ class Context {
         }
 
 
-        this.cache = new Cache(!singleFile && codegenVersion != "" && !disableIncrementalCache, outputDirectory, res, sourcemaps, sourcelineComments);
+        this.cache = new Cache(!singleFile && codegenVersion != "" && !disableIncrementalCache, outputDirectory, res, sourcemaps, sourcelineComments, profileEnabled);
 
         var mod = resolveModule(StringConversions.pathToLossyTypePath(mainClass));
         var cls = mod.classes();
@@ -279,6 +280,9 @@ class Context {
 
         var profileType: TypePath = { name: "HxProfile", moduleName: "HxProfile", pack: ["go", "haxe"] };
         resolve(profileType);
+
+        var classType: TypePath = { name: "HxClass", moduleName: "HxClass", pack: ["go", "haxe"] };
+        resolve(classType);
 
         var loopType: TypePath = { name: "EventLoop", moduleName: "EventLoop", pack: ["haxe"] };
         var hasLoop = resolve(loopType) != null;
@@ -354,10 +358,12 @@ class Context {
             buf.add('func main() {');
             buf.add('Hx_Boot()', 1);
             // profileStart must run after Hx_Boot, whose class inits reset HxProfile's static state
-            buf.add('$profileStart()', 1);
+            if (profileEnabled)
+                buf.add('$profileStart()', 1);
             buf.add('${StringConversions.typePathStaticFieldName("main", StringConversions.pathToLossyTypePath(mainClass))}()', 1);
             buf.add('Hx_Loop()', 1);
-            buf.add('$profileStop()', 1);
+            if (profileEnabled)
+                buf.add('$profileStop()', 1);
             buf.add('}');
         } else {
             buf.add('func init() {');
@@ -453,7 +459,7 @@ class Context {
             }
         }
 
-        Sys.setCwd(previousCwd);
+        Sys.setCwd(Path.removeTrailingSlashes(previousCwd));
     }
 
     public function omitVTable(cls: HxbClass): Bool {
@@ -1147,6 +1153,8 @@ class Context {
             var src = Path.join([ runtimePath, entry ]);
             var dst = Path.join([ outputDirectory, entry ]);
             var content = File.getContent(src);
+            content = StringTools.replace(content, "\r\n", "\n");
+            
             if (StringTools.startsWith(content, "package main\n")) {
                 content = 'package $topLevelPackage\n' + content.substr("package main\n".length);
             }

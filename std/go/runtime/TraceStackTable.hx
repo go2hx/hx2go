@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "traceStackTable", instanceName: "runtime.traceStackTable", imports: ["runtime"] })
 extern class TraceStackTable {
 
+    function new();
+
 }

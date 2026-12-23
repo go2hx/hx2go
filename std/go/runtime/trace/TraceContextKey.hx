@@ -4,4 +4,6 @@ package go.runtime.trace;
 @:go.Type({ name: "traceContextKey", instanceName: "trace.traceContextKey", imports: ["runtime/trace"] })
 extern class TraceContextKey {
 
+    function new();
+
 }

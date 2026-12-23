@@ -4,4 +4,6 @@ package go.log.slog;
 @:go.Type({ name: "jsonEncoder", instanceName: "slog.jsonEncoder", imports: ["log/slog"] })
 extern class JsonEncoder {
 
+    function new();
+
 }

@@ -9,6 +9,8 @@ package go.strings;
 @:go.Type({ name: "Builder", instanceName: "strings.Builder", imports: ["strings"] })
 extern class Builder {
 
+    function new();
+
     /**
         Cap returns the capacity of the builder's underlying byte slice. It is the
         total space allocated for the string being built and includes any bytes

@@ -7,6 +7,8 @@ package go.runtime.metrics;
 @:go.Type({ name: "Value", instanceName: "metrics.Value", imports: ["runtime/metrics"] })
 extern class Value {
 
+    function new();
+
     /**
         Float64 returns the internal float64 value for the metric.
         

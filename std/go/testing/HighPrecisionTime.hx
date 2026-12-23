@@ -4,4 +4,6 @@ package go.testing;
 @:go.Type({ name: "highPrecisionTime", instanceName: "testing.highPrecisionTime", imports: ["testing"] })
 extern class HighPrecisionTime {
 
+    function new();
+
 }

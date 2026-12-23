@@ -4,6 +4,8 @@ package go.runtime;
 @:go.Type({ name: "traceLocker", instanceName: "runtime.traceLocker", imports: ["runtime"] })
 extern class TraceLocker {
 
+    function new();
+
     @:native("GCActive") function gCActive(): Void;
     @:native("GCDone") function gCDone(): Void;
     @:native("GCMarkAssistDone") function gCMarkAssistDone(): Void;

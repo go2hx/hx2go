@@ -4,4 +4,6 @@ package go.unique;
 @:go.Type({ name: "node", instanceName: "unique.node", imports: ["unique"] })
 extern class Node<T> {
 
+    function new();
+
 }

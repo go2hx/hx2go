@@ -21,6 +21,8 @@ package go.go.types;
 @:go.Type({ name: "Selection", instanceName: "types.Selection", imports: ["go/types"] })
 extern class Selection {
 
+    function new();
+
     /**
         Index describes the path from x to f in x.f.
         The last index entry is the field or method index of the type declaring f;
@@ -57,7 +59,7 @@ extern class Selection {
         Recv returns the type of x in x.f.
     **/
     @:native("Recv") function recv(): (go.go.types.Type);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Type returns the type of x.f, which may be different from the type of f.
         See Selection for more information.

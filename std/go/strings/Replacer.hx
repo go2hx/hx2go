@@ -8,6 +8,8 @@ package go.strings;
 @:go.Type({ name: "Replacer", instanceName: "strings.Replacer", imports: ["strings"] })
 extern class Replacer {
 
+    function new();
+
     /**
         Replace returns a copy of s with all replacements performed.
     **/

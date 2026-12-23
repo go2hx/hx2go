@@ -33,6 +33,8 @@ package go.sync;
 @:go.Type({ name: "Map", instanceName: "sync.Map", imports: ["sync"] })
 extern class Map {
 
+    function new();
+
     /**
         Clear deletes all the entries, resulting in an empty Map.
     **/

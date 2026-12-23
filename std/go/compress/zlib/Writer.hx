@@ -8,6 +8,8 @@ package go.compress.zlib;
 @:go.Type({ name: "Writer", instanceName: "zlib.Writer", imports: ["compress/zlib"] })
 extern class Writer {
 
+    function new();
+
     /**
         Close closes the Writer, flushing any unwritten data to the underlying
         [io.Writer], but does not close the underlying io.Writer.

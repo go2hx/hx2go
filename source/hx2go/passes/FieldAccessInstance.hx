@@ -64,7 +64,20 @@ class FieldAccessInstance extends CompilerPass {
                     return;
                 }
 
+                var isInterface = cls.flags & HxbClassFlag.CInterface != 0;
+
                 switch field.kind {
+                    case KMethod(MethDynamic) if (isInterface && !context.omitVTable(cls)): {
+                        e.expr = TField(hx2go.normaliser.ExprCopy.copy(e), FInstance(tp, params, {
+                            name: 'VTable',
+                            owner: cf.owner,
+                            kind: cf.kind,
+                            depth: cf.depth
+                        }));
+
+                        context.submitNode(e, true);
+                    }
+
                     case KMethod(MethDynamic): {
                         expr.expr = TField(e, FInstance(tp, params, {
                             name: StringConversions.nameToFieldName(cf.name) + "_Dyn",

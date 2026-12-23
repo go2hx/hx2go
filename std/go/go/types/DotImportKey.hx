@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "dotImportKey", instanceName: "types.dotImportKey", imports: ["go/types"] })
 extern class DotImportKey {
 
+    function new();
+
 }

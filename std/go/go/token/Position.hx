@@ -9,12 +9,12 @@ package go.go.token;
 @:go.Type({ name: "Position", instanceName: "token.Position", imports: ["go/token"] })
 extern class Position {
 
-    @:native("Filename") var filename: std.String;
+    @:native("Filename") var filename: String;
     @:native("Offset") var offset: go.GoInt;
     @:native("Line") var line: go.GoInt;
     @:native("Column") var column: go.GoInt;
 
-    function new(filename: std.String="", offset: go.GoInt=0, line: go.GoInt=0, column: go.GoInt=0);
+    function new(filename: String="", offset: go.GoInt=0, line: go.GoInt=0, column: go.GoInt=0);
 
     /**
         IsValid reports whether the position is valid.
@@ -30,6 +30,6 @@ extern class Position {
         	file                invalid position with file name
         	-                   invalid position without file name
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
 
 }

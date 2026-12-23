@@ -6,4 +6,6 @@ extern class FuncInfo {
 
     @:native("NotInHeap") var notInHeap: Dynamic;
 
+    function new();
+
 }

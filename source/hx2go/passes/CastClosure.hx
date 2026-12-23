@@ -114,14 +114,17 @@ class CastClosure extends CompilerPass {
                 }), to, null);
 
                 var decl = new HxbTypedExpr(TVar(srcVar, e), null, null);
+                var nilGuard = ExprHelper.createUntyped('if {0} == nil { return nil }', [ new HxbTypedExpr(TLocal(srcVar), e.t, null) ]);
                 var iife = new HxbTypedExpr(TFunction({
                     args: [],
                     expr: new HxbTypedExpr(TBlock([
                         decl,
+                        nilGuard,
                         new HxbTypedExpr(TReturn(closure), null, null)
                     ]), null, null),
                     t: expr.t,
                 }), TFun([], expr.t), null);
+
                 expr.expr = TCall(iife, []);
                 context.submitNode(decl, true);
             }

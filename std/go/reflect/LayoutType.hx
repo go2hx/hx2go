@@ -4,4 +4,6 @@ package go.reflect;
 @:go.Type({ name: "layoutType", instanceName: "reflect.layoutType", imports: ["reflect"] })
 extern class LayoutType {
 
+    function new();
+
 }

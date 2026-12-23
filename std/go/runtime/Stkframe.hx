@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "stkframe", instanceName: "runtime.stkframe", imports: ["runtime"] })
 extern class Stkframe {
 
+    function new();
+
 }

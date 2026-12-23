@@ -17,6 +17,8 @@ package go.net.http;
 @:go.Type({ name: "Protocols", instanceName: "http.Protocols", imports: ["net/http"] })
 extern class Protocols {
 
+    function new();
+
     /**
         HTTP1 reports whether p includes HTTP/1.
     **/

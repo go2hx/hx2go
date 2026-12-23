@@ -9,6 +9,8 @@ package go.net.http;
 @:go.Type({ name: "ResponseController", instanceName: "http.ResponseController", imports: ["net/http"] })
 extern class ResponseController {
 
+    function new();
+
     /**
         EnableFullDuplex indicates that the request handler will interleave reads from [Request.Body]
         with writes to the [ResponseWriter].

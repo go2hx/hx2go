@@ -4,4 +4,6 @@ package go.image.gif;
 @:go.Type({ name: "interlaceScan", instanceName: "gif.interlaceScan", imports: ["image/gif"] })
 extern class InterlaceScan {
 
+    function new();
+
 }

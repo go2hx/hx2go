@@ -9,6 +9,8 @@ package go.os;
 @:go.Type({ name: "File", instanceName: "os.File", imports: ["os"] })
 extern class File {
 
+    function new();
+
     /**
         Chdir changes the current working directory to the file,
         which must be a directory.

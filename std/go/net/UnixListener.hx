@@ -9,6 +9,8 @@ package go.net;
 @:go.Type({ name: "UnixListener", instanceName: "net.UnixListener", imports: ["net"] })
 extern class UnixListener {
 
+    function new();
+
     /**
         Accept implements the Accept method in the [Listener] interface.
         Returned connections will be of type [*UnixConn].

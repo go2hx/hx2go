@@ -4,4 +4,6 @@ package go.crypto.tls;
 @:go.Type({ name: "lruSessionCacheEntry", instanceName: "tls.lruSessionCacheEntry", imports: ["crypto/tls"] })
 extern class LruSessionCacheEntry {
 
+    function new();
+
 }

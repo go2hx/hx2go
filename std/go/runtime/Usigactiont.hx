@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "usigactiont", instanceName: "runtime.usigactiont", imports: ["runtime"] })
 extern class Usigactiont {
 
+    function new();
+
 }

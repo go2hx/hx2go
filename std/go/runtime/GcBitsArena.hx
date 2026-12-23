@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "gcBitsArena", instanceName: "runtime.gcBitsArena", imports: ["runtime"] })
 extern class GcBitsArena {
 
+    function new();
+
 }

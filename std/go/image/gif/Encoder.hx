@@ -4,4 +4,6 @@ package go.image.gif;
 @:go.Type({ name: "encoder", instanceName: "gif.encoder", imports: ["image/gif"] })
 extern class Encoder {
 
+    function new();
+
 }

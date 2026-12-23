@@ -9,6 +9,8 @@ package go.archive.tar;
 @:go.Type({ name: "Reader", instanceName: "tar.Reader", imports: ["archive/tar"] })
 extern class Reader {
 
+    function new();
+
     /**
         Next advances to the next entry in the tar archive.
         The Header.Size determines how many bytes can be read for the next file.

@@ -17,7 +17,7 @@ extern class Checker {
     @:native("Selections") var selections: go.Map<go.Pointer<go.go.ast.SelectorExpr>, go.Pointer<go.go.types.Selection>>;
     @:native("Scopes") var scopes: go.Map<go.go.ast.Node, go.Pointer<go.go.types.Scope>>;
     @:native("InitOrder") var initOrder: go.Slice<go.Pointer<go.go.types.Initializer>>;
-    @:native("FileVersions") var fileVersions: go.Map<go.Pointer<go.go.ast.File>, std.String>;
+    @:native("FileVersions") var fileVersions: go.Map<go.Pointer<go.go.ast.File>, String>;
 
     function new(info: go.Pointer<go.go.types.Info>=null);
 

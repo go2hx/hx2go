@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "embeddedType", instanceName: "types.embeddedType", imports: ["go/types"] })
 extern class EmbeddedType {
 
+    function new();
+
 }

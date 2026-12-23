@@ -4,4 +4,6 @@ package go.debug.elf;
 @:go.Type({ name: "intName", instanceName: "elf.intName", imports: ["debug/elf"] })
 extern class IntName {
 
+    function new();
+
 }

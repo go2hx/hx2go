@@ -4,4 +4,6 @@ package go.encoding.gob;
 @:go.Type({ name: "decEngine", instanceName: "gob.decEngine", imports: ["encoding/gob"] })
 extern class DecEngine {
 
+    function new();
+
 }

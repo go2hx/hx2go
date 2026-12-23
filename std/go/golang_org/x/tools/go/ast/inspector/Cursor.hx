@@ -27,6 +27,8 @@ package go.golang_org.x.tools.go.ast.inspector;
 @:go.Type({ name: "Cursor", instanceName: "inspector.Cursor", imports: ["golang.org/x/tools/go/ast/inspector"] })
 extern class Cursor {
 
+    function new();
+
     /**
         Child returns the cursor for n, which must be a direct child of c's Node.
         

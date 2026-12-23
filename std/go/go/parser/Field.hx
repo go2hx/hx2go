@@ -4,4 +4,6 @@ package go.go.parser;
 @:go.Type({ name: "field", instanceName: "parser.field", imports: ["go/parser"] })
 extern class Field {
 
+    function new();
+
 }

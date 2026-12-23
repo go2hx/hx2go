@@ -7,6 +7,8 @@ package go.os;
 @:go.Type({ name: "ProcessState", instanceName: "os.ProcessState", imports: ["os"] })
 extern class ProcessState {
 
+    function new();
+
     /**
         ExitCode returns the exit code of the exited process, or -1
         if the process hasn't exited or was terminated by a signal.

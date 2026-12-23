@@ -21,11 +21,12 @@ function init() {
         var devGoFile = getGoMainContent();
         Sys.command("haxelib install hx2go");
         Sys.command("haxelib dev hx2go");
-        var code = Sys.command("haxe testbed.hxml -D diff=recursive");
+
+        var code = Sys.command("haxe Testbed.hxml -D diff=recursive");
+        Sys.command("haxelib dev hx2go ."); // set back hx2go to dev
+
         if (code != 0)
             throw "command failed";
-        // set back hx2go to dev
-        Sys.command("haxelib dev hx2go .");
 
         var stableGoFile = getGoMainContent();
         File.saveContent(devGoMainPath, "//go:build ignore\n\n" + devGoFile);

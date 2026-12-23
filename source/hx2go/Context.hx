@@ -281,6 +281,9 @@ class Context {
         var profileType: TypePath = { name: "HxProfile", moduleName: "HxProfile", pack: ["go", "haxe"] };
         resolve(profileType);
 
+        var classType: TypePath = { name: "HxClass", moduleName: "HxClass", pack: ["go", "haxe"] };
+        resolve(classType);
+
         var loopType: TypePath = { name: "EventLoop", moduleName: "EventLoop", pack: ["haxe"] };
         var hasLoop = resolve(loopType) != null;
 

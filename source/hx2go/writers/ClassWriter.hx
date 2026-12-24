@@ -876,10 +876,10 @@ class ClassWriter extends WriterImpl {
 
             var isTuple = false;
             var tupleTypes = [];
-            var tupleNames = [];
 
             switch fTypes.returnType {
                 case TType({ name: "Tuple", pack: ["go"] }, [TAnon(anon)]): {
+                    var tupleNames = [];
                     isTuple = true;
 
                     var tupleMeta = field.meta.filter(m -> m.name == ":go.Tuple")[0];
@@ -904,6 +904,14 @@ class ClassWriter extends WriterImpl {
 
                     bbuf.add('_v := this.VTable.${StringConversions.nameToFieldName(field.name)}(${fTypes.args.map(a -> a.name).join(", ")})');
                     bbuf.addInline('return ${tupleNames.map(t -> '_v.${StringConversions.toPascalCase(t)}').join(', ')}');
+                }
+
+                case TAbstract({ name: "Result", pack: ["go"] }, types): {
+                    bbuf.add('_v := this.VTable.${StringConversions.nameToFieldName(field.name)}(${fTypes.args.map(a -> a.name).join(", ")})');
+                    bbuf.addInline('return _v.Result, _v.Error');
+
+                    isTuple = true;
+                    tupleTypes = tupleTypes.concat(types);
                 }
 
                 case TVoid: {

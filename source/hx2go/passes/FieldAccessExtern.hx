@@ -25,7 +25,7 @@ enum ExternKind {
 
 class FieldAccessExtern extends CompilerPass {
 
-    public static function getExternInfo(context: Context, expr: HxbTypedExpr): { kind: ExternKind, ?options: HxbExpr, ?left: HxbTypedExpr, ?right: String, ?field: HxbClassField } {
+    public static function getExternInfo(context: IContext, expr: HxbTypedExpr): { kind: ExternKind, ?options: HxbExpr, ?left: HxbTypedExpr, ?right: String, ?field: HxbClassField } {
         return switch expr.expr {
             case TField(left, FAnon(cf)):
                 var mt = context.resolve(switch left.t {

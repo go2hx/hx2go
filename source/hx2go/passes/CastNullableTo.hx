@@ -14,8 +14,6 @@ import haxe.runtime.Copy;
 
 class CastNullableTo extends CompilerPass {
 
-    public static var nullableId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         if (expr.t == null) {
             return false;
@@ -54,7 +52,7 @@ class CastNullableTo extends CompilerPass {
                 case TAbstract({ name: "Null", pack: [] }, _): {
                     var tmp = new HxbVar(
                         -1,
-                        'hx_nullable_t${nullableId++}',
+                        'hx_nullable_t${context.nextTempId()}',
                         VUser(TVOLocalVariable),
                         0,
                         [],
@@ -80,7 +78,7 @@ class CastNullableTo extends CompilerPass {
                 case TDynamic(_) | TDynamicAny: {
                     var tmp = new HxbVar(
                         -1,
-                        'hx_nullable_t${nullableId++}',
+                        'hx_nullable_t${context.nextTempId()}',
                         VUser(TVOLocalVariable),
                         0,
                         [],
@@ -121,8 +119,8 @@ class CastNullableTo extends CompilerPass {
                             context.submitNode(arr, true);
                             context.submitNode(idx, true);
 
-                            var arrTmp = new HxbVar(-1, 'hx_nullable_a${nullableId++}', VUser(TVOLocalVariable), 0, [], e.pos, arr.t);
-                            var idxTmp = new HxbVar(-1, 'hx_nullable_i${nullableId++}', VUser(TVOLocalVariable), 0, [], e.pos, idx.t);
+                            var arrTmp = new HxbVar(-1, 'hx_nullable_a${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, arr.t);
+                            var idxTmp = new HxbVar(-1, 'hx_nullable_i${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, idx.t);
 
                             var arrIdent = new HxbTypedExpr(TLocal(arrTmp), arrTmp.type, e.pos);
                             var idxIdent = new HxbTypedExpr(TLocal(idxTmp), idxTmp.type, e.pos);

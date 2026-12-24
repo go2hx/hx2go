@@ -16,8 +16,6 @@ import hx2go.normaliser.ExprCopy;
 
 class CastClass extends CompilerPass {
 
-    private static var castId: Int = 0;
-
     function classType(type:HxbType):HxbType {
         return context.normalize(TypeHelper.follow(context, type, false));
     }
@@ -66,7 +64,7 @@ class CastClass extends CompilerPass {
 
                 var pre: HxbTypedExpr = null;
                 if (tm != null) {
-                    var tmp = new HxbVar(-1, 'hx_cast_ex_${castId++}', VUser(TVOLocalVariable), 0, [], e.pos, e.t);
+                    var tmp = new HxbVar(-1, 'hx_cast_ex_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, e.t);
                     pre = new HxbTypedExpr(TVar(tmp, e), e.t, e.pos);
                     e = new HxbTypedExpr(TLocal(tmp), e.t, e.pos);
                 }
@@ -82,7 +80,7 @@ class CastClass extends CompilerPass {
                             pack: ["go", "haxe"]
                         }, "castClass", [e, new HxbTypedExpr(TConst(TString(name)), TString, null)]);
 
-                        var tmp = new HxbVar(-1, 'hx_dyncast_${castId++}', VUser(TVOLocalVariable), 0, [], e.pos, callExpr.t);
+                        var tmp = new HxbVar(-1, 'hx_dyncast_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, callExpr.t);
                         var tmp_local = new HxbTypedExpr(TLocal(tmp), callExpr.t, e.pos);
                         var castedVal = ExprHelper.createUntyped('{0}.(*$name)', [tmp_local]);
                         castedVal.t = expr.t;
@@ -97,8 +95,8 @@ class CastClass extends CompilerPass {
                         ]), expr.t, expr.pos).expr;
                     } else {
                         var castHelper = StringConversions.typePathStaticFieldName("castClass", { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] });
-                        var src = '_hx_dsrc_${castId++}';
-                        var fast = '_hx_dfast_${castId++}';
+                        var src = '_hx_dsrc_${context.nextTempId()}';
+                        var fast = '_hx_dfast_${context.nextTempId()}';
                         var asIface = 'interface{ Hx_As_$name() *$name }';
 
                         expr.expr = ExprHelper.createUntyped(
@@ -120,7 +118,7 @@ class CastClass extends CompilerPass {
                     if (cls.flags & HxbClassFlag.CInterface != 0) {
                         var vtableName = StringConversions.typePathClassVTableName(cls.path);
                         var castHelper = StringConversions.typePathStaticFieldName("castClass", { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] });
-                        var src = '_hx_icast_${castId++}';
+                        var src = '_hx_icast_${context.nextTempId()}';
                         expr.expr = ExprHelper.createUntyped(
                             '(func() *$name { $src := {0}; if $src == nil { return nil }; $castHelper($src, "$name"); return &$name{ VTable: $src.VTable.($vtableName) } })()',
                             [e]).expr;
@@ -129,7 +127,7 @@ class CastClass extends CompilerPass {
                             '(func() *$name { _hx_up := {0}; if _hx_up != nil { return &_hx_up.$name }; return nil })()',
                             [e]).expr;
                     } else {
-                        var src = '_hx_cast_${castId++}';
+                        var src = '_hx_cast_${context.nextTempId()}';
                         expr.expr = ExprHelper.createUntyped(
                             '(func() *$name { $src := {0}; if $src == nil { return nil }; return $src.VTable.(interface{ Hx_As_$name() *$name }).Hx_As_$name() })()',
                             [e]

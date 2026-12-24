@@ -14,6 +14,7 @@ import hxb.Ast.HxbObjectField;
 import hx2go.util.ObjectFieldHelper;
 import hxb.flags.HxbClassFieldFlag;
 import hxb.Typed.HxbVar;
+import hx2go.util.TypeHelper;
 
 class RewriteTupleAssign extends CompilerPass {
 
@@ -21,7 +22,7 @@ class RewriteTupleAssign extends CompilerPass {
 
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
-            case TCall(e, _) if (e.t != null && e.t.match(
+            case TCall(e, _) if (e.t != null && TypeHelper.follow(context, e.t).match(
                 TFun(_, TType({ name: 'Tuple', pack: ['go'] }, _))
             )): true;
             case _: false;
@@ -61,7 +62,21 @@ class RewriteTupleAssign extends CompilerPass {
                     case _: null;
                 }
             }
+            case TField({ t: TType(tp, _) }, FAnon(ref)): {
+                return switch context.resolve(tp) {
+                    case MTypedef({ type: TAnon(anon) }): {
+                        var info = anon.fields.filter(x -> x.name == ref.name)[0];
+                        var meta = info?.meta.filter(m -> m.name == ":go.Tuple")[0];
 
+                        meta?.params.map(p -> switch p.expr {
+                            case EConst(CString(x, _)): x;
+                            case _: null;
+                        });
+                    }
+
+                    case _: null;
+                }
+            }
             case _: null;
         }
     }

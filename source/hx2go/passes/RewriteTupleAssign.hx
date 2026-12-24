@@ -17,8 +17,6 @@ import hxb.Typed.HxbVar;
 
 class RewriteTupleAssign extends CompilerPass {
 
-    private static var tupleId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TCall(e, _) if (e.t != null && e.t.match(
@@ -75,7 +73,7 @@ class RewriteTupleAssign extends CompilerPass {
                 }
 
                 var local = hx2go.normaliser.ExprCopy.copy(expr);
-                var id = 'hx_tuple_${tupleId++}';
+                var id = 'hx_tuple_${context.nextTempId()}';
                 var tmp = new HxbVar(
                     -1,
                     id,

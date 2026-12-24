@@ -11,8 +11,6 @@ import hxb.Ast.HxbBinop;
 
 class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecrement
 
-    private static var unopId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TUnop(OpIncrement | OpDecrement, _, _): true;
@@ -45,7 +43,7 @@ class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecr
 
         var tmp = new HxbVar(
             -1,
-            'hx_dyn_unop_${unopId++}',
+            'hx_dyn_unop_${context.nextTempId()}',
             VUser(TVOLocalVariable),
             0,
             [],

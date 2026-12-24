@@ -9,8 +9,6 @@ import hxb.Ast.HxbBinop;
 
 class RewriteDynamicBinop extends CompilerPass {
 
-    static var recvId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TBinop(OpAssign, _, _): false;
@@ -94,7 +92,7 @@ class RewriteDynamicBinop extends CompilerPass {
                 if (op.match(OpAssignOp(_))) {
                     switch left.expr {
                         case TField(obj, fa) if (hx2go.normaliser.Semantics.hasSideEffects(obj)):
-                            var tmp = new hxb.Typed.HxbVar(-1, 'hx_dyn_recv_${recvId++}', VUser(TVOLocalVariable), 0, [], obj.pos, obj.t);
+                            var tmp = new hxb.Typed.HxbVar(-1, 'hx_dyn_recv_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], obj.pos, obj.t);
                             pre = new HxbTypedExpr(TVar(tmp, obj), TVoid, obj.pos);
                             left.expr = TField(new HxbTypedExpr(TLocal(tmp), obj.t, obj.pos), fa);
 

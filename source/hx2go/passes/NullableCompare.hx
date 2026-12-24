@@ -12,14 +12,12 @@ import hxb.Typed.HxbVarKind;
 
 class NullableCompare extends CompilerPass {
 
-    private static var cmpId: Int = 0;
-
     function hoist(e: HxbTypedExpr, pre: Array<HxbTypedExpr>): Void {
         if (!Semantics.hasSideEffects(e)) {
             return;
         }
 
-        var tmp = new HxbVar(-1, 'hx_cmp_${cmpId++}', VUser(TVOLocalVariable), 0, [], e.pos, e.t);
+        var tmp = new HxbVar(-1, 'hx_cmp_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, e.t);
         pre.push(new HxbTypedExpr(TVar(tmp, hx2go.normaliser.ExprCopy.copy(e)), TVoid, e.pos));
         e.expr = TLocal(tmp);
     }

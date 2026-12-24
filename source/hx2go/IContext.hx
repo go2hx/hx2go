@@ -20,6 +20,7 @@ interface IContext {
     public function omitVTable(cls: HxbClass): Bool;
 
     public function submitNode(child: HxbTypedExpr, recursive: Bool = false, passOffset: Int = 0): Void;
+    public function nextTempId(): Int;
 
     public function goType(t: HxbType): String;
     public function goModuleType(tp: TypePath, params: Array<HxbType>): String;

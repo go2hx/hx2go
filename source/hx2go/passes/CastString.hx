@@ -43,7 +43,7 @@ class CastString extends CompilerPass {
         if (t == null) {
             return false;
         }
-        return context.getWriter().types.writeHxbType(t).toString() == "string";
+        return context.goType(t) == "string";
     }
 
 }

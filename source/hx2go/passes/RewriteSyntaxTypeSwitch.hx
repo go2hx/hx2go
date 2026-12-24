@@ -77,7 +77,7 @@ class RewriteSyntaxTypeSwitch extends CompilerPass {
     function caseType(fn: HxbTypedExpr): String {
         return switch fn.expr {
             case TFunction(tf) if (tf.args.length == 1 && tf.args[0].v.type != null):
-                context.getWriter().types.writeHxbType(tf.args[0].v.type).toString();
+                context.goType(tf.args[0].v.type);
             case _: "any";
         }
     }

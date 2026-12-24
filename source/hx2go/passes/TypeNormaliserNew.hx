@@ -70,7 +70,7 @@ class TypeNormaliserNew extends CompilerPass {
                                 keptArgs.push(arg);
                             }
 
-                            expr.expr = ExprHelper.createUntyped('${context.getWriter().types.writeModuleType(tp, typeParams)}{ ${argStr.join(", ")} }', keptArgs).expr;
+                            expr.expr = ExprHelper.createUntyped('${context.goModuleType(tp, typeParams)}{ ${argStr.join(", ")} }', keptArgs).expr;
                             return;
                         }
 

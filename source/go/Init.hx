@@ -268,6 +268,11 @@ class Init {
 			return;
 		}
 
+		final mainClass = Compiler.getConfiguration().mainClass;
+		if (mainClass == null) {
+			fail("missing -main");
+		}
+
 		var hxbConf: WriterConfig = {
 			archivePath: archiveOutput,
 			targetConfig: {
@@ -296,7 +301,6 @@ class Init {
 			var goPackage = goPackage();
 			var noEntry = Context.defined("go-no-entry");
 
-			final mainClass = Compiler.getConfiguration().mainClass;
 			final mainClassName = mainClass.pack.length > 0 ? '${mainClass.pack.join(".")}.${mainClass.name}' : '${mainClass.name}';
 
 			var singleFile = Context.defined("go-single-file");

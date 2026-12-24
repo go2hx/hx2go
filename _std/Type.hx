@@ -222,11 +222,11 @@ class Type {
 	}
 
 	public static function enumParameters(e:EnumValue):Array<Dynamic> {
-		return go.Syntax.code('any({0}).(hxEnumValue).Hx_Field_enumParams()', e);
+		return go.Syntax.code('any({0}).(HxEnumValueDyn).Hx_Field_enumParams()', e);
 	}
 
 	public static function enumIndex(e:EnumValue):Int {
-		return go.Syntax.code('any({0}).(hxEnumValue).Hx_Field_enumIndex()', e);
+		return go.Syntax.code('any({0}).(HxEnumValueDyn).Hx_Field_enumIndex()', e);
 	}
 
 	public static function allEnums<T>(e:Enum<T>):Array<T> {

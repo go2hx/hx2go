@@ -2,16 +2,16 @@ package main
 
 import "reflect"
 
-type hxEnumValue interface {
+type HxEnumValueDyn interface {
 	Hx_Field_enumIndex() int32
 	Hx_Field_enumParams() HxArray[any]
 }
 
 func HxEnumEqFast(a any, b any) int32 {
-	if _, ok := a.(hxEnumValue); !ok {
+	if _, ok := a.(HxEnumValueDyn); !ok {
 		return -1
 	}
-	if _, ok := b.(hxEnumValue); !ok {
+	if _, ok := b.(HxEnumValueDyn); !ok {
 		return -1
 	}
 

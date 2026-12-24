@@ -116,6 +116,9 @@ jobs:
       - name: Run cache test
         run: haxe tests/cachetest/build.hxml
 
+      - name: Run interop test
+        run: cd tests/interop && haxe build.hxml
+
       - name: Run isolated test
         run: cd tests/isolated && haxe build.hxml
 

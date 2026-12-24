@@ -11,6 +11,7 @@ import sys.FileSystem;
 import sys.io.File;
 import hxb.Typed.HxbTypedExpr;
 import hx2go.util.OutputBuffer;
+import hx2go.util.ReservedNames;
 import hxb.HxbModuleType;
 import hxb.tools.TypedExprTools;
 import hxb.TypePath;
@@ -34,27 +35,8 @@ import hx2go.passes.RewriteDynamicBinop;
 // import go.Map;
 // #end
 
-class Context {
+class Context implements IContext {
 
-    private static final _reservedWords: Array<String> = [
-        "_",
-        "break", "default", "func", "interface", "select",
-        "case", "defer", "go", "map", "struct",
-        "chan", "else", "goto", "package", "switch",
-        "const", "fallthrough", "if", "range", "type",
-        "continue", "for", "import", "return", "var",
-        "any", "bool", "byte", "comparable",
-        "complex64", "complex128", "error", "float32", "float64",
-        "int", "int8", "int16", "int32", "int64",
-        "rune", "string",
-        "uint", "uint8", "uint16", "uint32", "uint64", "uintptr",
-        "true", "false", "iota", "nil",
-        "append", "cap", "close", "complex", "copy",
-        "delete", "imag", "len", "make", "new",
-        "panic", "print", "println", "real", "recover",
-    ];
-
-    private static final _reserved: Map<String, Bool> = new Map();
     private var types: Map<String, HxbModuleType>;
     private var moduleCache: Map<String, HxbModule> = new Map();
     private var archive: HxbArchive;
@@ -99,10 +81,6 @@ class Context {
         this.archive = archive;
         this.codegenVersion = codegenVersion;
         this.disableIncrementalCache = disableIncrementalCache;
-
-        for (word in _reservedWords) {
-            _reserved.set(word, true);
-        }
     }
 
     private function createPasses(): Array<ICompilerPass> {
@@ -187,12 +165,12 @@ class Context {
         ];
     }
 
-    public function getWriter(): Writer {
-        return writer;
+    public function goType(t: HxbType): String {
+        return writer.types.writeHxbType(t).toString();
     }
 
-    public static function sanitiseString(v: String): String {
-        return _reserved.exists(v) ? '_hx_reserved_$v' : v;
+    public function goModuleType(tp: TypePath, params: Array<HxbType>): String {
+        return writer.types.writeModuleType(tp, params);
     }
 
     public function isGenericTemplate(def: hxb.HxbModuleType.HxbClass): Bool {
@@ -330,7 +308,7 @@ class Context {
             }
 
             for (imp in imports) {
-                _reserved[imp] = true;
+                ReservedNames.reserve(imp);
                 if (singleFile) {
                     if (!importList.contains(imp))
                         importList.push(imp);
@@ -789,7 +767,7 @@ class Context {
 
             case TFun(args, ret):
                 TFun(args.map(a -> new HxbFunArg(
-                sanitiseString(a.name),
+                ReservedNames.sanitise(a.name),
                 a.opt,
                 normalize(a.t)
                 )), normalize(ret));
@@ -842,7 +820,7 @@ class Context {
             }
 
             case TVar(v, _) | TLocal(v):
-                v.name = sanitiseString(v.name);
+                v.name = ReservedNames.sanitise(v.name);
                 if (v.type != null) {
                     v.type = normalize(v.type);
                 }

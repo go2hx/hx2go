@@ -11,7 +11,7 @@ import hx2go.util.ExprHelper;
 
 class Normaliser {
 
-    public static function run(expr: HxbTypedExpr, scope: Scope, context: Context): Void {
+    public static function run(expr: HxbTypedExpr, scope: Scope, context: IContext): Void {
         Semantics.clearMutateCache();
         for (pkg in context.importedPackageNames()) {
             scope.variableIterations.set(pkg, 0);
@@ -19,11 +19,11 @@ class Normaliser {
         new Normaliser(context).processExpr(expr, scope, null);
     }
 
-    @:allow(hx2go.normaliser.Semantics) private var context: Context;
+    @:allow(hx2go.normaliser.Semantics) private var context: IContext;
     private var labelId: Int = 0;
     private var loopLabels: haxe.ds.ObjectMap<HxbTypedExpr, String> = new haxe.ds.ObjectMap();
 
-    public function new(context: Context) {
+    public function new(context: IContext) {
         this.context = context;
     }
 
@@ -302,7 +302,7 @@ class Normaliser {
                             }
 
                             if (!isVoid) {
-                                varStringBuf.add('var hx_try_return ${context.getWriter().types.writeHxbType(tfunc.t)}\n_ = hx_try_return\n');
+                                varStringBuf.add('var hx_try_return ${context.goType(tfunc.t)}\n_ = hx_try_return\n');
                             }
 
                             varStringBuf.add('var hx_try_state int\n;_ = hx_try_state\n');

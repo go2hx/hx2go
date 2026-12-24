@@ -708,7 +708,7 @@ class ExprWriter extends WriterImpl {
 
         for (i in 0...catches.length) {
             var c = catches[i];
-            var catchName = Context.sanitiseString(c.v.name);
+            var catchName = hx2go.util.ReservedNames.sanitise(c.v.name);
             var goType = c.v.type == null ? "any" : writer.types.writeHxbType(c.v.type).toString();
             var prefix = i == 0 ? '' : '} else ';
             var assertion = goType == "any" ? ', true' : '.($goType)';

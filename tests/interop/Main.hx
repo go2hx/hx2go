@@ -18,14 +18,7 @@ function testFuncWithResultReturnType() {
     s.isMatching(1, 0).sure();
 }
 
-class Main {
-    @:go.Export
-    @:go.Tuple('day', 'month', 'year')
-    function cool(): Result<Int> {
-       return Ok(5);
-    }
-}
-
-function isMatching(x:GoInt, y:GoInt): Result<GoInt, Error> {
+@:go.Export
+function isMatching(x:GoInt, y:GoInt): Result<GoInt> {
     return Ok(x);
 }

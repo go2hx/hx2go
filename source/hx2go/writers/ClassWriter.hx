@@ -18,6 +18,14 @@ import hxb.Typed.HxbFieldAccess;
 import hx2go.normaliser.Scope;
 import hx2go.util.ExprHelper;
 
+typedef FuncArgsInfo = {
+    buf:OutputBuffer,
+    returnType:HxbType,
+    args:Array<HxbFunArg>,
+    wrapperStart:OutputBuffer,
+    wrapperEnd:OutputBuffer
+};
+
 class ClassWriter extends WriterImpl {
 
     public function classMeta(cls: HxbClass): String {
@@ -582,13 +590,7 @@ class ClassWriter extends WriterImpl {
 
     public static final defaultArgSuffix = "__isOptional";
 
-	public function writeFunctionArgs(type:HxbType, field:HxbClassField):{
-		buf:OutputBuffer,
-		returnType:HxbType,
-		args:Array<HxbFunArg>,
-		wrapperStart:OutputBuffer,
-		wrapperEnd:OutputBuffer
-	} {
+	public function writeFunctionArgs(type:HxbType, field:HxbClassField): FuncArgsInfo {
 		var wrapperStart = new OutputBuffer();
 		var wrapperEnd = new OutputBuffer();
 		var haveDefaultArgs = false;
@@ -712,6 +714,11 @@ class ClassWriter extends WriterImpl {
         var buf = new OutputBuffer();
         var fTypes = writeFunctionArgs(field.type,field);
         var name = StringConversions.typePathStaticFieldName(field.name, cls.path);
+
+        if (field.meta.filter(m -> m.name == ":go.Export").length != 0) {
+            writeExport(buf, field, fTypes, cls, false);
+            buf.add('');
+        }
 
         var wasmImport = metaStrings(field, ":go.WasmImport");
         if (wasmImport != null) {
@@ -872,76 +879,88 @@ class ClassWriter extends WriterImpl {
         }
 
         if (field.meta.filter(m -> m.name == ":go.Export").length != 0) {
-            var bbuf = new OutputBuffer();
-
-            var isTuple = false;
-            var tupleTypes = [];
-
-            switch fTypes.returnType {
-                case TType({ name: "Tuple", pack: ["go"] }, [TAnon(anon)]): {
-                    var tupleNames = [];
-                    isTuple = true;
-
-                    var tupleMeta = field.meta.filter(m -> m.name == ":go.Tuple")[0];
-                    if (tupleMeta == null) {
-                        throw "Tuple type missing @:go.Tuple metadata, required when used with @:go.Export";
-                    }
-
-                    for (e in tupleMeta.params) {
-                        var name = switch e.expr {
-                            case EConst(CString(s, _)): s;
-                            case _: throw "Tuple type metadata must be a string";
-                        }
-
-                        var m = anon.fields.filter(f -> f.name == name)[0];
-                        if (m == null) {
-                            throw "Tuple type metadata must match a field in the tuple";
-                        }
-
-                        tupleTypes.push(m.type);
-                        tupleNames.push(name);
-                    }
-
-                    bbuf.add('_v := this.VTable.${StringConversions.nameToFieldName(field.name)}(${fTypes.args.map(a -> a.name).join(", ")})');
-                    bbuf.addInline('return ${tupleNames.map(t -> '_v.${StringConversions.toPascalCase(t)}').join(', ')}');
-                }
-
-                case TAbstract({ name: "Result", pack: ["go"] }, types): {
-                    bbuf.add('_v := this.VTable.${StringConversions.nameToFieldName(field.name)}(${fTypes.args.map(a -> a.name).join(", ")})');
-                    bbuf.addInline('return _v.Result, _v.Error');
-
-                    isTuple = true;
-                    tupleTypes = tupleTypes.concat(types);
-                }
-
-                case TVoid: {
-                    bbuf.addInline('this.VTable.${StringConversions.nameToFieldName(field.name)}(${fTypes.args.map(a -> a.name).join(", ")})');
-                }
-
-                case _: {
-                    bbuf.addInline('return this.VTable.${StringConversions.nameToFieldName(field.name)}(${fTypes.args.map(a -> a.name).join(", ")})');
-                }
-            }
-
-            buf.add("");
-            buf.add("");
-            buf.addInline('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) ${StringConversions.toPascalCase(field.name)}(');
-            buf.addBufferInline(fTypes.buf);
-            buf.addInline(') ');
-
-            if (fTypes.returnType != TVoid) {
-                if (!isTuple) buf.addBufferInline(writer.types.writeHxbType(fTypes.returnType));
-                else buf.addInline('(${tupleTypes.map(t -> writer.types.writeHxbType(t)).join(', ')})');
-
-                buf.addInline(' ');
-            }
-
-            buf.add('{');
-            buf.addBuffer(bbuf, 1, true);
-            buf.addInline('}');
+            writeExport(buf, field, fTypes, cls, true);
         }
 
         return buf;
+    }
+
+    function writeExport(buf: OutputBuffer, field: HxbClassField, fTypes: FuncArgsInfo, cls: HxbClass, isInstanceField: Bool) {
+        var bbuf = new OutputBuffer();
+
+        var isTuple = false;
+        var tupleTypes = [];
+        var caller = if (isInstanceField) 'this.VTable.${StringConversions.nameToFieldName(field.name)}' else '${StringConversions.typePathStaticFieldName(field.name, cls.path)}';
+
+        switch fTypes.returnType {
+            case TType({ name: "Tuple", pack: ["go"] }, [TAnon(anon)]): {
+                var tupleNames = [];
+                isTuple = true;
+
+                var tupleMeta = field.meta.filter(m -> m.name == ":go.Tuple")[0];
+                if (tupleMeta == null) {
+                    throw "Tuple type missing @:go.Tuple metadata, required when used with @:go.Export";
+                }
+
+                for (e in tupleMeta.params) {
+                    var name = switch e.expr {
+                        case EConst(CString(s, _)): s;
+                        case _: throw "Tuple type metadata must be a string";
+                    }
+
+                    var m = anon.fields.filter(f -> f.name == name)[0];
+                    if (m == null) {
+                        throw "Tuple type metadata must match a field in the tuple";
+                    }
+
+                    tupleTypes.push(m.type);
+                    tupleNames.push(name);
+                }
+
+                bbuf.add('_v := ${caller}(${fTypes.args.map(a -> a.name).join(", ")})');
+                bbuf.addInline('return ${tupleNames.map(t -> '_v.${StringConversions.toPascalCase(t)}').join(', ')}');
+            }
+
+            case TAbstract({ name: "Result", pack: ["go"] }, types): {
+                bbuf.add('_v := ${caller}(${fTypes.args.map(a -> a.name).join(", ")})');
+                bbuf.addInline('return _v.Result, _v.Error');
+
+                isTuple = true;
+                tupleTypes = tupleTypes.concat(types);
+            }
+
+            case TVoid: {
+                bbuf.addInline('${caller}(${fTypes.args.map(a -> a.name).join(", ")})');
+            }
+
+            case _: {
+                bbuf.addInline('return ${caller}(${fTypes.args.map(a -> a.name).join(", ")})');
+            }
+        }
+
+        buf.add("");
+        buf.add("");
+
+        if (isInstanceField) {
+            buf.addInline('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) ${StringConversions.toPascalCase(field.name)}(');
+            buf.addBufferInline(fTypes.buf);
+            buf.addInline(') ');
+        } else {
+            buf.addInline('func ${StringConversions.toPascalCase(field.name)}(');
+            buf.addBufferInline(fTypes.buf);
+            buf.addInline(') ');
+        }
+
+        if (fTypes.returnType != TVoid) {
+            if (!isTuple) buf.addBufferInline(writer.types.writeHxbType(fTypes.returnType));
+            else buf.addInline('(${tupleTypes.map(t -> writer.types.writeHxbType(t)).join(', ')})');
+
+            buf.addInline(' ');
+        }
+
+        buf.add('{');
+        buf.addBuffer(bbuf, 1, true);
+        buf.addInline('}');
     }
 
     function nativeName(field: HxbClassField): Null<String> {

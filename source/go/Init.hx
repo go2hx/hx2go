@@ -323,6 +323,10 @@ class Init {
 			File.saveContent(orderPath, initOrder.join('\n'));
 			resourceMap['__hx2go_init_order__'] = orderPath;
 
+			var classPathsPath = Path.join([ resOutput, 'class_paths.bin' ]);
+			File.saveContent(classPathsPath, classPaths([Path.join([ path, '_std' ]), Path.join([ path, 'std' ]), librariesOutput]).join('\n'));
+			resourceMap['__hx2go_class_paths__'] = classPathsPath;
+
 			var res = haxe.Serializer.run(resourceMap);
 
 			if (!Context.defined("no-compilation")) {
@@ -364,6 +368,32 @@ class Init {
 				}
 			}
 		});
+	}
+
+	/**
+		prefixes:
+			`+` for user code,
+			`-` for std and haxelibs
+	**/
+	static function classPaths(std:Array<String>):Array<String> {
+		var config = Compiler.getConfiguration();
+		var paths = new Map<String, String>();
+		function add(path:String, mark:String) {
+			if (FileSystem.exists(path)) paths.set(Path.addTrailingSlash(Path.normalize(FileSystem.fullPath(path))).toLowerCase(), mark);
+		}
+
+		for (path in config.stdPath.concat(std)) add(path, "-");
+		for (i => arg in config.args) { 
+			if (arg == "-libcp-of") add(config.args[i + 2], "-");
+		}
+
+		for (i => arg in config.args) if (arg == "-cp" || arg == "-p" || arg == "--class-path") {
+			add(config.args[i + 1], "+");
+		}
+
+		var sorted = [for (path in paths.keys()) path];
+		sorted.sort((a, b) -> b.length - a.length);
+		return sorted.map(path -> paths[path] + path);
 	}
 
 	static function goBuild(sourceOutput:String):Void {

@@ -1031,8 +1031,14 @@ class ExprWriter extends WriterImpl {
             case _: "";
         }
 
+        // switch to NUL character
+        // replaced code doesn't collide with {index} replacement
         for (idx in 0...args.length) {
-            tmpstr = tmpstr.replace('{$idx}', writeExpr(args[idx]).toString());
+            tmpstr = tmpstr.replace('{$idx}', '\x00$idx\x00');
+        }
+
+        for (idx in 0...args.length) {
+            tmpstr = tmpstr.replace('\x00$idx\x00', writeExpr(args[idx]).toString());
         }
 
         return new OutputBuffer(tmpstr);

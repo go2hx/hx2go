@@ -59,7 +59,7 @@ func HxConvert[T any](from any) T {
 	}
 
 	if targetNullable {
-		if s, ok := from.(string); ok && isStringNull(s) {
+		if s, ok := from.(string); ok && HxIsStringNull(s) {
 			return HxDefault[T]()
 		}
 		box := reflect.New(tt).Elem()

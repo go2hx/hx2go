@@ -10,7 +10,7 @@ import (
 // used to build a dynamic array
 var hxArrayConstructors sync.Map
 
-func hxRegisterArrayConstructor[T any]() {
+func HxRegisterArrayConstructor[T any]() {
 	target := reflect.TypeOf((*HxArray[T])(nil)).Elem()
 	if _, ok := hxArrayConstructors.Load(target); !ok {
 		hxArrayConstructors.Store(target, func(src HxArrayDyn) any { return HxArrayView[T]{src} })

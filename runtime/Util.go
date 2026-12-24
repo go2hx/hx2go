@@ -4,6 +4,12 @@ import (
 	"reflect"
 )
 
+// prevent unused import error
+const HxStd = 0
+
+// filled in by the generated rttimap.go
+var HxRttiMap map[string]string
+
 func HxOptionalArg[T any](v any) HxNullable[T] {
 	if v == nil {
 		return HxDefault[HxNullable[T]]()

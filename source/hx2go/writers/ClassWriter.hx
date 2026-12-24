@@ -266,7 +266,7 @@ class ClassWriter extends WriterImpl {
                     }
                 }
             }
-            buf.add('VTable ${StringConversions.typePathClassVTableName(cls.path)} `json:"-" xml:"-" yaml:"-" gorm:"-:all"`$tag', 1);
+            buf.add('VTable ${StringConversions.typePathClassVTableName(cls.path)} `json:"-" xml:"-" yaml:"-" gorm:"-:all"$tag`', 1);
         }
 
         for (f in cls.fields) {

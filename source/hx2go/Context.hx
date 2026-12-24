@@ -63,6 +63,7 @@ class Context implements IContext {
     private var recursiveAbstracts: Map<String, Bool> = [];
     private var initOrder: Map<String, Int> = [];
     private var noEntry:Bool = false;
+    private var tempIds:Map<String, Int> = [];
 
     public function new(archive: HxbArchive, outputDirectory: String, sourcelineComments:Bool, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool, sourcemaps:Bool = true, ?goPackage:String, noEntry:Bool = false, profileEnabled:Bool = false) {
         this.sourcelineComments = sourcelineComments;
@@ -259,8 +260,11 @@ class Context implements IContext {
         var profileType: TypePath = { name: "HxProfile", moduleName: "HxProfile", pack: ["go", "haxe"] };
         resolve(profileType);
 
-        var classType: TypePath = { name: "HxClass", moduleName: "HxClass", pack: ["go", "haxe"] };
-        resolve(classType);
+
+        for (name in ["HxClass", "HxDynamic", "HxEnum", "HxEnumValue", "HxString"]) {
+            resolve({ name: name, moduleName: name, pack: ["go", "haxe"] });
+        }
+        resolve({ name: "Exception", moduleName: "Exception", pack: ["haxe"] });
 
         var loopType: TypePath = { name: "EventLoop", moduleName: "EventLoop", pack: ["haxe"] };
         var hasLoop = resolve(loopType) != null;
@@ -1057,6 +1061,13 @@ class Context implements IContext {
             case TFunction(_): e; // has its own return type
             case _: TypedExprTools.map(e, fillBareReturns);
         }
+    }
+    
+    public function nextTempId(): Int {
+        var key = contextStack[contextStack.length - 1].moduleKey;
+        var id = tempIds[key] ?? 0;
+        tempIds[key] = id + 1;
+        return id;
     }
 
     private function transformBodies(type: HxbModuleType, moduleKey: String, roots: Array<HxbClassField>): Void {

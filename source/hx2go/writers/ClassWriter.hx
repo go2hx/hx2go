@@ -608,7 +608,7 @@ class ClassWriter extends WriterImpl {
 
 		switch type {
 			case TFun(args, returnType):
-				var blankParam = Context.sanitiseString("_");
+				var blankParam = hx2go.util.ReservedNames.sanitise("_");
 				for (idx in 0...args.length) {
 					var arg = args[idx];
 					var v = (tfArgs != null && tfArgs[idx] != null) ? tfArgs[idx].v : null;

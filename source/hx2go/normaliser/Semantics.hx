@@ -242,7 +242,7 @@ class Semantics {
         }
     }
 
-    static function isReassignableCallee(callee: HxbTypedExpr, context: Context): Bool {
+    static function isReassignableCallee(callee: HxbTypedExpr, context: IContext): Bool {
         return switch callee.expr {
             case TField(_, FStatic(tp, cf)) if (cf.name != null):
                 switch context.resolve(tp) {
@@ -281,26 +281,26 @@ class Semantics {
         }
     }
 
-    public static function canBypassNull(context: Context, n: HxbType): Bool {
+    public static function canBypassNull(context: IContext, n: HxbType): Bool {
         var t = context.normalize(TypeHelper.follow(context, n));
         return !isBoolType(context, t) && !isIntegerType(context, t) && !isFloatType(context, t) && !isStringType(context, t);
     }
 
-    public static function isFloatType(context:Context, t: HxbType): Bool {
+    public static function isFloatType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "Float" }, _) | TAbstract({ pack: ["go"], name: "Float32" | "Float64" }, _) | TFloat: true;
             case _: false;
         }
     }
 
-    public static function isBoolType(context:Context, t: HxbType): Bool {
+    public static function isBoolType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "Bool" }, _) | TBool: true;
             case _: false;
         }
     }
     
-    public static function isInt64Type(context:Context, t: HxbType): Bool {
+    public static function isInt64Type(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: ["go"], name: "Int64" | "UInt64" }, _): true;
             case TAbstract({ pack: ["haxe"], name:  "Int64" | "UInt64" }, _): true;
@@ -308,7 +308,7 @@ class Semantics {
         }
     }
 
-    public static function isIntegerType(context:Context, t: HxbType): Bool {
+    public static function isIntegerType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "Int" | "UInt" }, _) | TAbstract({ pack: ["go"], name: "GoInt" | "GoUInt" | "Int8" | "UInt8" | "Int16" | "UInt16" | "Int32" | "UInt32" | "Int64" | "UInt64" | "Rune" |  "Byte" }, _) | TInt: true;
             case TAbstract({ pack: ["haxe"], name: "Int32" | "Int64" | "UInt32" | "UInt64" }, _): true;
@@ -316,28 +316,28 @@ class Semantics {
         }
     }
     
-    public static function isStringType(context:Context, t: HxbType): Bool {
+    public static function isStringType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "String" }, _) | TString: true;
             case _: false;
         }
     }
 
-    public static function isNullableType(context:Context, t: HxbType): Bool {
+    public static function isNullableType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t, false) {
             case TAbstract({ pack: [], name: "Null" }, _): true;
             case _: false;
         }
     }
 
-    public static function getNullableType(context:Context, t: HxbType): HxbType {
+    public static function getNullableType(context:IContext, t: HxbType): HxbType {
         return switch TypeHelper.follow(context, t, false) {
             case TAbstract({ pack: [], name: "Null" }, p): p[0];
             case _: null;
         }
     }
 
-    public static function isNullableExpr(context:Context, e:HxbTypedExpr):Bool {
+    public static function isNullableExpr(context:IContext, e:HxbTypedExpr):Bool {
         if (e == null) {
             return false;
         }

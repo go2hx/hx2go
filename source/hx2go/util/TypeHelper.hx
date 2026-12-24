@@ -98,7 +98,7 @@ class TypeHelper {
         return assertFromAny || adaptClosure || adaptArray || adaptClass;
     }
 
-    public static function follow(context: Context, type: HxbType, getNullElem:Bool=true): HxbType {
+    public static function follow(context: IContext, type: HxbType, getNullElem:Bool=true): HxbType {
         if (type == null) {
             return null;
         }
@@ -127,7 +127,7 @@ class TypeHelper {
         }
     }
 
-    public static function followToDef(context: Context, type: HxbType, supportsExtern: Bool = false): HxbType {
+    public static function followToDef(context: IContext, type: HxbType, supportsExtern: Bool = false): HxbType {
         if (type == null) {
             return null;
         }

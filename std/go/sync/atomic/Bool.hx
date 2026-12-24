@@ -10,6 +10,8 @@ package go.sync.atomic;
 @:go.Type({ name: "Bool", instanceName: "atomic.Bool", imports: ["sync/atomic"] })
 extern class Bool {
 
+    function new();
+
     /**
         CompareAndSwap executes the compare-and-swap operation for the boolean value x.
     **/

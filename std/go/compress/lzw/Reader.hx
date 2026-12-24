@@ -8,6 +8,8 @@ package go.compress.lzw;
 @:go.Type({ name: "Reader", instanceName: "lzw.Reader", imports: ["compress/lzw"] })
 extern class Reader {
 
+    function new();
+
     /**
         Close closes the [Reader] and returns an error for any future read operation.
         It does not close the underlying [io.Reader].

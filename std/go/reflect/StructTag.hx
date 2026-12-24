@@ -11,7 +11,7 @@ package go.reflect;
     characters and Go string literal syntax.
 **/
 @:go.Type({ name: "StructTag", instanceName: "reflect.StructTag", imports: ["reflect"] })
-extern typedef StructTag = haxe.extern.EitherType<std.String, {
+extern typedef StructTag = haxe.extern.EitherType<String, {
     /**
         Get returns the value associated with key in the tag string.
         If there is no such key in the tag, Get returns the empty string.
@@ -19,7 +19,7 @@ extern typedef StructTag = haxe.extern.EitherType<std.String, {
         returned by Get is unspecified. To determine whether a tag is
         explicitly set to the empty string, use [StructTag.Lookup].
     **/
-    @:native("Get") function get(key: std.String): (std.String);
+    @:native("Get") function get(key: String): (String);
     /**
         Lookup returns the value associated with key in the tag string.
         If the key is present in the tag the value (which may be empty)
@@ -28,6 +28,6 @@ extern typedef StructTag = haxe.extern.EitherType<std.String, {
         the tag string. If the tag does not have the conventional format,
         the value returned by Lookup is unspecified.
     **/
-    @:go.Tuple("value", "ok") @:native("Lookup") function lookup(key: std.String): (go.Tuple<{ value: std.String, ok: Bool }>);
+    @:go.Tuple("value", "ok") @:native("Lookup") function lookup(key: String): (go.Tuple<{ value: String, ok: Bool }>);
 
 }>

@@ -4,4 +4,6 @@ package go.net.http;
 @:go.Type({ name: "conn", instanceName: "http.conn", imports: ["net/http"] })
 extern class Conn {
 
+    function new();
+
 }

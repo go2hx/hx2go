@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "dloggerFake", instanceName: "runtime.dloggerFake", imports: ["runtime"] })
 extern class DloggerFake {
 
+    function new();
+
 }

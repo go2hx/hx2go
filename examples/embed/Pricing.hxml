@@ -1,0 +1,6 @@
+-L hx2go
+--main Pricing
+-D go-package=pricing
+-D go-no-entry
+--custom-target go=output
+--cmd go run .

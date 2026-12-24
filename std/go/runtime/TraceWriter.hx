@@ -4,6 +4,8 @@ package go.runtime;
 @:go.Type({ name: "traceWriter", instanceName: "runtime.traceWriter", imports: ["runtime"] })
 extern class TraceWriter {
 
+    function new();
+
     @:native("GCActive") function gCActive(): Void;
     @:native("GCDone") function gCDone(): Void;
     @:native("GCMarkAssistDone") function gCMarkAssistDone(): Void;

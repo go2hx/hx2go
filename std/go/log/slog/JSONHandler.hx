@@ -8,11 +8,13 @@ package go.log.slog;
 @:go.Type({ name: "JSONHandler", instanceName: "slog.JSONHandler", imports: ["log/slog"] })
 extern class JSONHandler {
 
+    function new();
+
     /**
         Enabled reports whether the handler handles records at the given level.
         The handler ignores records whose level is lower.
     **/
-    @:native("Enabled") function enabled(_: go.context.Context, level: go.log.slog.Level): (Bool);
+    @:native("Enabled") function enabled(p0: go.context.Context, level: go.log.slog.Level): (Bool);
     /**
         Handle formats its argument [Record] as a JSON object on a single line.
         
@@ -43,12 +45,12 @@ extern class JSONHandler {
         
         Each call to Handle results in a single serialized call to io.Writer.Write.
     **/
-    @:native("Handle") function handle(_: go.context.Context, r: go.log.slog.Record): (go.Error);
+    @:native("Handle") function handle(p0: go.context.Context, r: go.log.slog.Record): (go.Error);
     /**
         WithAttrs returns a new [JSONHandler] whose attributes consists
         of h's attributes followed by attrs.
     **/
     @:native("WithAttrs") function withAttrs(attrs: go.Slice<go.log.slog.Attr>): (go.log.slog.Handler);
-    @:native("WithGroup") function withGroup(name: std.String): (go.log.slog.Handler);
+    @:native("WithGroup") function withGroup(name: String): (go.log.slog.Handler);
 
 }

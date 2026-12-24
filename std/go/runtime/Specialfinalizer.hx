@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "specialfinalizer", instanceName: "runtime.specialfinalizer", imports: ["runtime"] })
 extern class Specialfinalizer {
 
+    function new();
+
 }

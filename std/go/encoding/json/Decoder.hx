@@ -7,6 +7,8 @@ package go.encoding.json;
 @:go.Type({ name: "Decoder", instanceName: "json.Decoder", imports: ["encoding/json"] })
 extern class Decoder {
 
+    function new();
+
     /**
         Buffered returns a reader of the data remaining in the unread buffer,
         which may contain zero or more bytes.

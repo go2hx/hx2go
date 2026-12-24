@@ -4,4 +4,6 @@ package go.encoding.xml;
 @:go.Type({ name: "fieldInfo", instanceName: "xml.fieldInfo", imports: ["encoding/xml"] })
 extern class FieldInfo {
 
+    function new();
+
 }

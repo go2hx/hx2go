@@ -35,6 +35,7 @@ extern class HxDynamicArray {
     @:native("Underlying_Dyn") function underlying(): Slice<Dynamic>;
     @:native("ElemType") function elemType(): Type;
     @:native("Len") function len(): Int;
+    @:native("Closure_Dyn") function closure(name: String): Dynamic;
 }
 
 @:keep
@@ -200,6 +201,13 @@ class HxDynamic {
 
         var aK = aV.kind();
         var bK = bV.kind();
+        var aI: Dynamic = aV.canInterface() ? aV._interface() : null;
+        var bI: Dynamic = bV.canInterface() ? bV._interface() : null;
+
+        // array cmp
+        if (tryDynamicArray(aI) != null || tryDynamicArray(bI) != null) {
+            return Syntax.code("HxArrayRootEq({0}, {1})", aI, bI);
+        }
 
         // Bool == special case
         // Note: not promoting bool to int
@@ -318,15 +326,10 @@ class HxDynamic {
         {
             var aS = toString(a);
             var bS = toString(b);
-            return (aS + bS:Dynamic); // this should compile to a call to stringConcat() below
+            return (aS + bS:Dynamic);
         }
         else
             throw "runtime.HxDynamic.add invalid operands: " + aV.string() + " and " + bV.string();
-    }
-
-    // RewriteStringAdd pass of hx2go replaces all string + string operations with calls to HxStringConcat
-    public static inline function stringConcat(a:String, b:String):String {
-        return go.Syntax.code("HxStringConcat({0},{1})", a, b);
     }
 
     public static function subtract(a:Dynamic, b:Dynamic):Dynamic {
@@ -584,6 +587,14 @@ class HxDynamic {
         });
     }
 
+    static function isArrayParam(t: Type): Bool {
+        if (t.kind() == Reflect.slice) {
+            return true;
+        }
+
+        return t.kind() == Reflect._interface && t._implements(Reflect.typeOf(( null : Pointer<HxDynamicArray> )).elem());
+    }
+
     public static function call(fn: Dynamic, args: Array<Dynamic>): Dynamic {
         var fV = ensureConcreteValue(fn);
         if (isNull(fn) || !fV.isValid()) {
@@ -598,7 +609,7 @@ class HxDynamic {
         var numIn = fType.numIn();
         var isVariadic = fType.isVariadic();
         var argVals: Array<Value> = [];
-        var actingVariadic = numIn >= 1 && args.length > numIn; // if more args than params, it is probably a varray acting as haxe.Rest
+        var actingVariadic = numIn >= 1 && args.length > numIn && isArrayParam(fType._in(numIn - 1)); // if more args than params, it is probably a varray acting as haxe.Rest
 
         if (isVariadic) {
             for (i in 0...numIn) {
@@ -634,20 +645,9 @@ class HxDynamic {
             return null;
         }
 
-        var res0:Dynamic = ensureInterface(results[0]);
-
         // Handle nullable values
-        var isNullable: Bool = false;
-        go.Syntax.code("_ , {0} = ({1}).(HxNullable[ interface {} ])", isNullable, res0);
-        if (isNullable) {
-            if (go.Syntax.code("({0}).(HxNullable[ interface {} ]).Valid", res0)) {
-                res0 = go.Syntax.code("({0}).(HxNullable[ interface {}] ).Value", res0);
-            } else {
-                res0 = Null;
-            }
-        }
-
-        return res0;
+        var res0 = unwrapNullable(results[0]);
+        return res0.isValid() ? res0._interface() : null;
     }
 
     public static function toInt(d:Dynamic):Int {
@@ -878,6 +878,27 @@ class HxDynamic {
         return ok;
     }
 
+    public static function safeCast(v: Dynamic, target: String): Dynamic {
+        if (isNull(v)) {
+            return v;
+        }
+
+        var value = unwrapNullable(ensureValue(v));
+        var ok = switch target {
+            case 'Int': value.canInt() || value.canUint() || Std.isOfType(v, Int);
+            case 'Float': value.canInt() || value.canUint() || value.canFloat();
+            case 'Bool': value.kind() == Reflect.bool;
+            case 'String': value.kind() == Reflect.string;
+            case _: false;
+        }
+
+        if (!ok) {
+            throw "Class cast error";
+        }
+
+        return v;
+    }
+
     // Disambiguate a Dynamic that a `Dynamic -> Class<T>` cast must resolve: it
     // may already hold the RTTI type-object (from a type-ref stored in a
     // container/field/return) or a class INSTANCE. For the former return it as-is;
@@ -959,31 +980,9 @@ class HxDynamic {
 
         var arr = tryDynamicArray(dyn);
         if (arr != null) {
-            switch (fieldName) {
-                case "length": return arr.len();
-                case "iterator": return HxArray.iterator.bind(dyn);
-                case "keyValueIterator": return HxArray.keyValueIterator.bind(dyn);
-                case "push": return HxArray.push.bind(dyn);
-                case "pop": return HxArray.pop.bind(dyn);
-                case "shift": return HxArray.shift.bind(dyn);
-                case "unshift": return HxArray.unshift.bind(dyn);
-                case "insert": return HxArray.insert.bind(dyn);
-                case "remove": return HxArray.remove.bind(dyn);
-                case "contains": return HxArray.contains.bind(dyn);
-                case "indexOf": return HxArray.indexOf.bind(dyn);
-                case "lastIndexOf": return HxArray.lastIndexOf.bind(dyn);
-                case "concat": return HxArray.concat.bind(dyn);
-                case "copy": return HxArray.copy.bind(dyn);
-                case "slice": return HxArray.slice.bind(dyn);
-                case "splice": return HxArray.splice.bind(dyn);
-                case "reverse": return HxArray.reverse.bind(dyn);
-                case "sort": return HxArray.sort.bind(dyn);
-                case "map": return HxArray.map.bind(dyn);
-                case "filter": return HxArray.filter.bind(dyn);
-                case "resize": return HxArray.resize.bind(dyn);
-                case "join": return HxArray.join.bind(dyn);
-                case "toString": return HxArray.toString.bind(dyn);
-                default: throw "runtime.HxDynamic.field array field access not found: " + fieldName;
+            return switch (fieldName) {
+                case "length": arr.len();
+                case _: arr.closure(fieldName); // returns null if doesn't exist
             }
         }
 
@@ -1109,6 +1108,11 @@ class HxDynamic {
 
         if (kind == Reflect.struct) {
             var field = value.fieldByName(formatField(fieldName));
+
+            if (!field.isValid()) {
+                field = value.fieldByName(formatField(fieldName) + "_Dyn");
+            }
+
             if (!field.isValid()) {
                 throw 'runtime.HxDynamic.setField field "$fieldName" not present on "$value"';
             }
@@ -1260,6 +1264,10 @@ class HxDynamic {
 
     public static function valueToAssign(v: Dynamic, t: Type): Value {
         if (isNull(v)) {
+            if (t.kind() == Reflect.string) {
+                return Reflect.valueOf(Syntax.code("HxStringNull")).convert(t);
+            }
+
             return Reflect.zero(t);
         }
 
@@ -1312,6 +1320,7 @@ class HxDynamic {
     }
 
     // peek atthe funcval's captured receiver directly.
+    @:go.Pragma("nocheckptr")
     static function funcReceiver(fn: Dynamic): go.UIntPtr {
         // &fn points at the interface header; the data pointer is the 2nd word
         var header: UnsafePointer = Unsafe.pointer(Pointer.addressOf(fn));

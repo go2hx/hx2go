@@ -103,21 +103,46 @@ package go.encoding.json;
 @:go.Type({ name: "jsontext", instanceName: "jsontext.jsontext", imports: ["encoding/json/jsontext"] })
 extern class Jsontext {
 
-    @:native("KindBeginArray") static var kindBeginArray: go.encoding.json.jsontext.Kind;
-    @:native("KindBeginObject") static var kindBeginObject: go.encoding.json.jsontext.Kind;
-    @:native("KindEndArray") static var kindEndArray: go.encoding.json.jsontext.Kind;
-    @:native("KindEndObject") static var kindEndObject: go.encoding.json.jsontext.Kind;
-    @:native("KindFalse") static var kindFalse: go.encoding.json.jsontext.Kind;
-    @:native("KindInvalid") static var kindInvalid: go.encoding.json.jsontext.Kind;
-    @:native("KindNull") static var kindNull: go.encoding.json.jsontext.Kind;
-    @:native("KindNumber") static var kindNumber: go.encoding.json.jsontext.Kind;
-    @:native("KindString") static var kindString: go.encoding.json.jsontext.Kind;
-    @:native("KindTrue") static var kindTrue: go.encoding.json.jsontext.Kind;
+    @:native("KindBeginArray") static final kindBeginArray: go.encoding.json.jsontext.Kind;
+    @:native("KindBeginObject") static final kindBeginObject: go.encoding.json.jsontext.Kind;
+    @:native("KindEndArray") static final kindEndArray: go.encoding.json.jsontext.Kind;
+    @:native("KindEndObject") static final kindEndObject: go.encoding.json.jsontext.Kind;
+    @:native("KindFalse") static final kindFalse: go.encoding.json.jsontext.Kind;
+    @:native("KindInvalid") static final kindInvalid: go.encoding.json.jsontext.Kind;
+    @:native("KindNull") static final kindNull: go.encoding.json.jsontext.Kind;
+    @:native("KindNumber") static final kindNumber: go.encoding.json.jsontext.Kind;
+    @:native("KindString") static final kindString: go.encoding.json.jsontext.Kind;
+    @:native("KindTrue") static final kindTrue: go.encoding.json.jsontext.Kind;
 
     @:native("BeginArray") static var beginArray: go.encoding.json.jsontext.Token;
     @:native("BeginObject") static var beginObject: go.encoding.json.jsontext.Token;
     @:native("EndArray") static var endArray: go.encoding.json.jsontext.Token;
     @:native("EndObject") static var endObject: go.encoding.json.jsontext.Token;
+    /**
+        ErrDuplicateName indicates that a JSON token could not be
+        encoded or decoded because it results in a duplicate JSON object name.
+        This error is directly wrapped within a [SyntacticError] when produced.
+        
+        The name of a duplicate JSON object member can be extracted as:
+        
+        	err := ...
+        	serr, ok := errors.AsType[*jsontext.SyntacticError](err)
+        	if ok && serr.Err == jsontext.ErrDuplicateName {
+        		ptr := serr.JSONPointer // JSON pointer to duplicate name
+        		name := ptr.LastToken() // duplicate name itself
+        		...
+        	}
+        
+        This error is only returned if [AllowDuplicateNames] is false.
+    **/
+    @:native("ErrDuplicateName") static var errDuplicateName: go.Error;
+    /**
+        ErrNonStringName indicates that a JSON token could not be
+        encoded or decoded because it is not a string,
+        as required for JSON object names according to RFC 8259, section 4.
+        This error is directly wrapped within a [SyntacticError] when produced.
+    **/
+    @:native("ErrNonStringName") static var errNonStringName: go.Error;
     @:native("False") static var _false: go.encoding.json.jsontext.Token;
     /**
         Internal is for internal use only.
@@ -344,7 +369,7 @@ extern class Jsontext {
         The provided string should contain valid UTF-8, otherwise invalid characters
         may be mangled as the Unicode replacement character.
     **/
-    @:native("String") static function string(s: std.String): (go.encoding.json.jsontext.Token);
+    @:native("String") static function string(s: String): (go.encoding.json.jsontext.Token);
     /**
         Uint constructs a Token representing a JSON number from a uint64.
     **/
@@ -362,7 +387,7 @@ extern class Jsontext {
         This only affects encoding and is ignored when decoding.
         Use of this option implies [Multiline] being set to true.
     **/
-    @:native("WithIndent") static function withIndent(indent: std.String): (go.encoding.json.jsontext.Options);
+    @:native("WithIndent") static function withIndent(indent: String): (go.encoding.json.jsontext.Options);
     /**
         WithIndentPrefix specifies that the encoder should emit multiline output
         where each element in a JSON object or array begins on a new, indented line
@@ -373,6 +398,6 @@ extern class Jsontext {
         This only affects encoding and is ignored when decoding.
         Use of this option implies [Multiline] being set to true.
     **/
-    @:native("WithIndentPrefix") static function withIndentPrefix(prefix: std.String): (go.encoding.json.jsontext.Options);
+    @:native("WithIndentPrefix") static function withIndentPrefix(prefix: String): (go.encoding.json.jsontext.Options);
 
 }

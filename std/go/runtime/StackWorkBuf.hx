@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "stackWorkBuf", instanceName: "runtime.stackWorkBuf", imports: ["runtime"] })
 extern class StackWorkBuf {
 
+    function new();
+
 }

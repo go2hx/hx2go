@@ -59,6 +59,17 @@ package go;
 extern class Context {
 
     /**
+        Canceled is the error returned by [Context.Err] when the context is canceled
+        for some reason other than its deadline passing.
+    **/
+    @:native("Canceled") static var canceled: go.Error;
+    /**
+        DeadlineExceeded is the error returned by [Context.Err] when the context is canceled
+        due to its deadline passing.
+    **/
+    @:native("DeadlineExceeded") static var deadlineExceeded: go.Error;
+
+    /**
         AfterFunc arranges to call f in its own goroutine after ctx is canceled.
         If ctx is already canceled, AfterFunc calls f immediately in its own goroutine.
         

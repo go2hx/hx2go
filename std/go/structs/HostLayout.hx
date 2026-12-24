@@ -16,4 +16,6 @@ package go.structs;
 @:go.Type({ name: "HostLayout", instanceName: "structs.HostLayout", imports: ["structs"] })
 extern class HostLayout {
 
+    function new();
+
 }

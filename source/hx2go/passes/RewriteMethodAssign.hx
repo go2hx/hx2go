@@ -44,6 +44,22 @@ class RewriteMethodAssign extends CompilerPass {
                     return;
                 }
 
+                if (current.flags & HxbClassFlag.CInterface != 0) {
+                    var vtable = ExprHelper.createUntyped('({0}).VTable', [hx2go.normaliser.ExprCopy.copy(e)]);
+                    vtable.t = TDynamicAny;
+
+                    var call = ExprHelper.createCallStatic(context, { name: 'HxDynamic', moduleName: 'HxDynamic', pack: ['go', 'haxe'] }, 'setField', [
+                        vtable,
+                        new HxbTypedExpr(TConst(TString(cf.name)), TString, expr.pos),
+                        ae
+                    ]);
+
+                    expr.expr = call.expr;
+                    context.submitNode(expr, true, 1);
+
+                    return;
+                }
+
                 expr.expr = TBinop(
                     OpAssign,
                     new HxbTypedExpr(
@@ -61,17 +77,6 @@ class RewriteMethodAssign extends CompilerPass {
                     ),
                     ae
                 );
-
-                ae.t = context.getWriter().classes.appendThis(ae.t, current);
-
-                switch ae.expr {
-                    case TFunction(tfunc):
-                        tfunc.args.unshift({
-                            value: null,
-                            v: new HxbVar(-1, "this", VUser(TVOLocalVariable), 0, [], ae.pos, TInst(current.path, [])),
-                        });
-                    case _:
-                }
             };
 
             case _: null;

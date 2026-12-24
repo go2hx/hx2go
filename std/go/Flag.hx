@@ -84,15 +84,15 @@ extern class Flag {
     /**
         These constants cause [FlagSet.Parse] to behave as described if the parse fails.
     **/
-    @:native("ContinueOnError") static var continueOnError: go.flag.ErrorHandling;
+    @:native("ContinueOnError") static final continueOnError: go.flag.ErrorHandling;
     /**
         These constants cause [FlagSet.Parse] to behave as described if the parse fails.
     **/
-    @:native("ExitOnError") static var exitOnError: go.flag.ErrorHandling;
+    @:native("ExitOnError") static final exitOnError: go.flag.ErrorHandling;
     /**
         These constants cause [FlagSet.Parse] to behave as described if the parse fails.
     **/
-    @:native("PanicOnError") static var panicOnError: go.flag.ErrorHandling;
+    @:native("PanicOnError") static final panicOnError: go.flag.ErrorHandling;
 
     /**
         CommandLine is the default set of command-line flags, parsed from [os.Args].
@@ -100,6 +100,11 @@ extern class Flag {
         methods of CommandLine.
     **/
     @:native("CommandLine") static var commandLine: go.Pointer<go.flag.FlagSet>;
+    /**
+        ErrHelp is the error returned if the -help or -h flag is invoked
+        but no such flag is defined.
+    **/
+    @:native("ErrHelp") static var errHelp: go.Error;
     /**
         Usage prints a usage message documenting all defined command-line flags
         to [CommandLine]'s output, which by default is [os.Stderr].
@@ -118,80 +123,80 @@ extern class Flag {
         after flags have been processed. Arg returns an empty string if the
         requested element does not exist.
     **/
-    @:native("Arg") static function arg(i: go.GoInt): (std.String);
+    @:native("Arg") static function arg(i: go.GoInt): (String);
     /**
         Args returns the non-flag command-line arguments.
     **/
-    @:native("Args") static function args(): (go.Slice<std.String>);
+    @:native("Args") static function args(): (go.Slice<String>);
     /**
         Bool defines a bool flag with specified name, default value, and usage string.
         The return value is the address of a bool variable that stores the value of the flag.
     **/
-    @:native("Bool") static function bool(name: std.String, value: Bool, usage: std.String): (go.Pointer<Bool>);
+    @:native("Bool") static function bool(name: String, value: Bool, usage: String): (go.Pointer<Bool>);
     /**
         BoolFunc defines a flag with the specified name and usage string without requiring values.
         Each time the flag is seen, fn is called with the value of the flag.
         If fn returns a non-nil error, it will be treated as a flag value parsing error.
     **/
-    @:native("BoolFunc") static function boolFunc(name: std.String, usage: std.String, fn: (p0: std.String) -> (go.Error)): Void;
+    @:native("BoolFunc") static function boolFunc(name: String, usage: String, fn: (p0: String) -> (go.Error)): Void;
     /**
         BoolVar defines a bool flag with specified name, default value, and usage string.
         The argument p points to a bool variable in which to store the value of the flag.
     **/
-    @:native("BoolVar") static function boolVar(p: go.Pointer<Bool>, name: std.String, value: Bool, usage: std.String): Void;
+    @:native("BoolVar") static function boolVar(p: go.Pointer<Bool>, name: String, value: Bool, usage: String): Void;
     /**
         Duration defines a time.Duration flag with specified name, default value, and usage string.
         The return value is the address of a time.Duration variable that stores the value of the flag.
         The flag accepts a value acceptable to time.ParseDuration.
     **/
-    @:native("Duration") static function duration(name: std.String, value: go.time.Duration, usage: std.String): (go.Pointer<go.time.Duration>);
+    @:native("Duration") static function duration(name: String, value: go.time.Duration, usage: String): (go.Pointer<go.time.Duration>);
     /**
         DurationVar defines a time.Duration flag with specified name, default value, and usage string.
         The argument p points to a time.Duration variable in which to store the value of the flag.
         The flag accepts a value acceptable to time.ParseDuration.
     **/
-    @:native("DurationVar") static function durationVar(p: go.Pointer<go.time.Duration>, name: std.String, value: go.time.Duration, usage: std.String): Void;
+    @:native("DurationVar") static function durationVar(p: go.Pointer<go.time.Duration>, name: String, value: go.time.Duration, usage: String): Void;
     /**
         Float64 defines a float64 flag with specified name, default value, and usage string.
         The return value is the address of a float64 variable that stores the value of the flag.
     **/
-    @:native("Float64") static function float64(name: std.String, value: Float, usage: std.String): (go.Pointer<Float>);
+    @:native("Float64") static function float64(name: String, value: Float, usage: String): (go.Pointer<Float>);
     /**
         Float64Var defines a float64 flag with specified name, default value, and usage string.
         The argument p points to a float64 variable in which to store the value of the flag.
     **/
-    @:native("Float64Var") static function float64Var(p: go.Pointer<Float>, name: std.String, value: Float, usage: std.String): Void;
+    @:native("Float64Var") static function float64Var(p: go.Pointer<Float>, name: String, value: Float, usage: String): Void;
     /**
         Func defines a flag with the specified name and usage string.
         Each time the flag is seen, fn is called with the value of the flag.
         If fn returns a non-nil error, it will be treated as a flag value parsing error.
     **/
-    @:native("Func") static function func(name: std.String, usage: std.String, fn: (p0: std.String) -> (go.Error)): Void;
+    @:native("Func") static function func(name: String, usage: String, fn: (p0: String) -> (go.Error)): Void;
     /**
         Int defines an int flag with specified name, default value, and usage string.
         The return value is the address of an int variable that stores the value of the flag.
     **/
-    @:native("Int") static function int(name: std.String, value: go.GoInt, usage: std.String): (go.Pointer<go.GoInt>);
+    @:native("Int") static function int(name: String, value: go.GoInt, usage: String): (go.Pointer<go.GoInt>);
     /**
         Int64 defines an int64 flag with specified name, default value, and usage string.
         The return value is the address of an int64 variable that stores the value of the flag.
     **/
-    @:native("Int64") static function int64(name: std.String, value: go.Int64, usage: std.String): (go.Pointer<go.Int64>);
+    @:native("Int64") static function int64(name: String, value: go.Int64, usage: String): (go.Pointer<go.Int64>);
     /**
         Int64Var defines an int64 flag with specified name, default value, and usage string.
         The argument p points to an int64 variable in which to store the value of the flag.
     **/
-    @:native("Int64Var") static function int64Var(p: go.Pointer<go.Int64>, name: std.String, value: go.Int64, usage: std.String): Void;
+    @:native("Int64Var") static function int64Var(p: go.Pointer<go.Int64>, name: String, value: go.Int64, usage: String): Void;
     /**
         IntVar defines an int flag with specified name, default value, and usage string.
         The argument p points to an int variable in which to store the value of the flag.
     **/
-    @:native("IntVar") static function intVar(p: go.Pointer<go.GoInt>, name: std.String, value: go.GoInt, usage: std.String): Void;
+    @:native("IntVar") static function intVar(p: go.Pointer<go.GoInt>, name: String, value: go.GoInt, usage: String): Void;
     /**
         Lookup returns the [Flag] structure of the named command-line flag,
         returning nil if none exists.
     **/
-    @:native("Lookup") static function lookup(name: std.String): (go.Pointer<go.flag.Flag>);
+    @:native("Lookup") static function lookup(name: String): (go.Pointer<go.flag.Flag>);
     /**
         NArg is the number of arguments remaining after flags have been processed.
     **/
@@ -205,7 +210,7 @@ extern class Flag {
         error handling property. If the name is not empty, it will be printed
         in the default usage message and in error messages.
     **/
-    @:native("NewFlagSet") static function newFlagSet(name: std.String, errorHandling: go.flag.ErrorHandling): (go.Pointer<go.flag.FlagSet>);
+    @:native("NewFlagSet") static function newFlagSet(name: String, errorHandling: go.flag.ErrorHandling): (go.Pointer<go.flag.FlagSet>);
     /**
         Parse parses the command-line flags from [os.Args][1:]. Must be called
         after all flags are defined and before flags are accessed by the program.
@@ -247,17 +252,17 @@ extern class Flag {
     /**
         Set sets the value of the named command-line flag.
     **/
-    @:native("Set") static function set(name: std.String, value: std.String): (go.Error);
+    @:native("Set") static function set(name: String, value: String): (go.Error);
     /**
         String defines a string flag with specified name, default value, and usage string.
         The return value is the address of a string variable that stores the value of the flag.
     **/
-    @:native("String") static function string(name: std.String, value: std.String, usage: std.String): (go.Pointer<std.String>);
+    @:native("String") static function string(name: String, value: String, usage: String): (go.Pointer<String>);
     /**
         StringVar defines a string flag with specified name, default value, and usage string.
         The argument p points to a string variable in which to store the value of the flag.
     **/
-    @:native("StringVar") static function stringVar(p: go.Pointer<std.String>, name: std.String, value: std.String, usage: std.String): Void;
+    @:native("StringVar") static function stringVar(p: go.Pointer<String>, name: String, value: String, usage: String): Void;
     /**
         TextVar defines a flag with a specified name, default value, and usage string.
         The argument p must be a pointer to a variable that will hold the value
@@ -265,27 +270,27 @@ extern class Flag {
         If the flag is used, the flag value will be passed to p's UnmarshalText method.
         The type of the default value must be the same as the type of p.
     **/
-    @:native("TextVar") static function textVar(p: go.encoding.TextUnmarshaler, name: std.String, value: go.encoding.TextMarshaler, usage: std.String): Void;
+    @:native("TextVar") static function textVar(p: go.encoding.TextUnmarshaler, name: String, value: go.encoding.TextMarshaler, usage: String): Void;
     /**
         Uint defines a uint flag with specified name, default value, and usage string.
         The return value is the address of a uint variable that stores the value of the flag.
     **/
-    @:native("Uint") static function uint(name: std.String, value: go.GoUInt, usage: std.String): (go.Pointer<go.GoUInt>);
+    @:native("Uint") static function uint(name: String, value: go.GoUInt, usage: String): (go.Pointer<go.GoUInt>);
     /**
         Uint64 defines a uint64 flag with specified name, default value, and usage string.
         The return value is the address of a uint64 variable that stores the value of the flag.
     **/
-    @:native("Uint64") static function uint64(name: std.String, value: go.UInt64, usage: std.String): (go.Pointer<go.UInt64>);
+    @:native("Uint64") static function uint64(name: String, value: go.UInt64, usage: String): (go.Pointer<go.UInt64>);
     /**
         Uint64Var defines a uint64 flag with specified name, default value, and usage string.
         The argument p points to a uint64 variable in which to store the value of the flag.
     **/
-    @:native("Uint64Var") static function uint64Var(p: go.Pointer<go.UInt64>, name: std.String, value: go.UInt64, usage: std.String): Void;
+    @:native("Uint64Var") static function uint64Var(p: go.Pointer<go.UInt64>, name: String, value: go.UInt64, usage: String): Void;
     /**
         UintVar defines a uint flag with specified name, default value, and usage string.
         The argument p points to a uint variable in which to store the value of the flag.
     **/
-    @:native("UintVar") static function uintVar(p: go.Pointer<go.GoUInt>, name: std.String, value: go.GoUInt, usage: std.String): Void;
+    @:native("UintVar") static function uintVar(p: go.Pointer<go.GoUInt>, name: String, value: go.GoUInt, usage: String): Void;
     /**
         UnquoteUsage extracts a back-quoted name from the usage
         string for a flag and returns it and the un-quoted usage.
@@ -293,7 +298,7 @@ extern class Flag {
         If there are no back quotes, the name is an educated guess of the
         type of the flag's value, or the empty string if the flag is boolean.
     **/
-    @:go.Tuple("name", "usage") @:native("UnquoteUsage") static function unquoteUsage(flag: go.Pointer<go.flag.Flag>): (go.Tuple<{ name: std.String, usage: std.String }>);
+    @:go.Tuple("name", "usage") @:native("UnquoteUsage") static function unquoteUsage(flag: go.Pointer<go.flag.Flag>): (go.Tuple<{ name: String, usage: String }>);
     /**
         Var defines a flag with the specified name and usage string. The type and
         value of the flag are represented by the first argument, of type [Value], which
@@ -302,7 +307,7 @@ extern class Flag {
         of strings by giving the slice the methods of [Value]; in particular, [Set] would
         decompose the comma-separated string into the slice.
     **/
-    @:native("Var") static function _var(value: go.flag.Value, name: std.String, usage: std.String): Void;
+    @:native("Var") static function _var(value: go.flag.Value, name: String, usage: String): Void;
     /**
         Visit visits the command-line flags in lexicographical order, calling fn
         for each. It visits only those flags that have been set.

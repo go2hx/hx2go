@@ -10,6 +10,8 @@ package go.net.url;
 @:go.Type({ name: "Userinfo", instanceName: "url.Userinfo", imports: ["net/url"] })
 extern class Userinfo {
 
+    function new();
+
     /**
         Password returns the password in case it is set, and whether it is set.
     **/

@@ -95,26 +95,38 @@ package go;
 @:go.Type({ name: "net", instanceName: "net.net", imports: ["net"] })
 extern class Net {
 
-    @:native("FlagBroadcast") static var flagBroadcast: go.net.Flags;
-    @:native("FlagLoopback") static var flagLoopback: go.net.Flags;
-    @:native("FlagMulticast") static var flagMulticast: go.net.Flags;
-    @:native("FlagPointToPoint") static var flagPointToPoint: go.net.Flags;
-    @:native("FlagRunning") static var flagRunning: go.net.Flags;
-    @:native("FlagUp") static var flagUp: go.net.Flags;
+    @:native("FlagBroadcast") static final flagBroadcast: go.net.Flags;
+    @:native("FlagLoopback") static final flagLoopback: go.net.Flags;
+    @:native("FlagMulticast") static final flagMulticast: go.net.Flags;
+    @:native("FlagPointToPoint") static final flagPointToPoint: go.net.Flags;
+    @:native("FlagRunning") static final flagRunning: go.net.Flags;
+    @:native("FlagUp") static final flagUp: go.net.Flags;
     /**
         IP address lengths (bytes).
     **/
-    @:native("IPv4len") static var iPv4len: go.GoInt;
+    @:native("IPv4len") static final iPv4len: go.GoInt;
     /**
         IP address lengths (bytes).
     **/
-    @:native("IPv6len") static var iPv6len: go.GoInt;
+    @:native("IPv6len") static final iPv6len: go.GoInt;
 
     /**
         DefaultResolver is the resolver used by the package-level Lookup
         functions and by Dialers without a specified Resolver.
     **/
     @:native("DefaultResolver") static var defaultResolver: go.Pointer<go.net.Resolver>;
+    /**
+        ErrClosed is the error returned by an I/O call on a network
+        connection that has already been closed, or that is closed by
+        another goroutine before the I/O is completed. This may be wrapped
+        in another error, and should normally be tested using
+        errors.Is(err, net.ErrClosed).
+    **/
+    @:native("ErrClosed") static var errClosed: go.Error;
+    /**
+        Various errors contained in OpError.
+    **/
+    @:native("ErrWriteToConnected") static var errWriteToConnected: go.Error;
     /**
         Well-known IPv4 addresses
     **/

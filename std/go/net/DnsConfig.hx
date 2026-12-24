@@ -4,4 +4,6 @@ package go.net;
 @:go.Type({ name: "dnsConfig", instanceName: "net.dnsConfig", imports: ["net"] })
 extern class DnsConfig {
 
+    function new();
+
 }

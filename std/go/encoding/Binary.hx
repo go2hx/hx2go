@@ -25,28 +25,28 @@ extern class Binary {
     /**
         MaxVarintLenN is the maximum length of a varint-encoded N-bit integer.
     **/
-    @:native("MaxVarintLen16") static var maxVarintLen16: go.GoInt;
+    @:native("MaxVarintLen16") static final maxVarintLen16: go.GoInt;
     /**
         MaxVarintLenN is the maximum length of a varint-encoded N-bit integer.
     **/
-    @:native("MaxVarintLen32") static var maxVarintLen32: go.GoInt;
+    @:native("MaxVarintLen32") static final maxVarintLen32: go.GoInt;
     /**
         MaxVarintLenN is the maximum length of a varint-encoded N-bit integer.
     **/
-    @:native("MaxVarintLen64") static var maxVarintLen64: go.GoInt;
+    @:native("MaxVarintLen64") static final maxVarintLen64: go.GoInt;
 
     /**
         BigEndian is the big-endian implementation of [ByteOrder] and [AppendByteOrder].
     **/
-    @:native("BigEndian") static var bigEndian: go.encoding.binary.BigEndian_;
+    @:native("BigEndian") static var bigEndian: go.encoding.binary.BigEndian;
     /**
         LittleEndian is the little-endian implementation of [ByteOrder] and [AppendByteOrder].
     **/
-    @:native("LittleEndian") static var littleEndian: go.encoding.binary.LittleEndian_;
+    @:native("LittleEndian") static var littleEndian: go.encoding.binary.LittleEndian;
     /**
         NativeEndian is the native-endian implementation of [ByteOrder] and [AppendByteOrder].
     **/
-    @:native("NativeEndian") static var nativeEndian: go.encoding.binary.NativeEndian_;
+    @:native("NativeEndian") static var nativeEndian: go.encoding.binary.NativeEndian;
 
     /**
         Append appends the binary representation of data to buf.

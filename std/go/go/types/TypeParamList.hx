@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "TypeParamList", instanceName: "types.TypeParamList", imports: ["go/types"] })
 extern class TypeParamList {
 
+    function new();
+
     /**
         At returns the i'th type parameter in the list.
     **/
@@ -16,7 +18,7 @@ extern class TypeParamList {
         It is safe to call on a nil receiver.
     **/
     @:native("Len") function len(): (go.GoInt);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         TypeParams returns a go1.23 iterator over a list of type parameters.
         

@@ -54,6 +54,23 @@ package go.encoding;
 extern class Csv {
 
     /**
+        These are the errors that can be returned in [ParseError.Err].
+    **/
+    @:native("ErrBareQuote") static var errBareQuote: go.Error;
+    /**
+        These are the errors that can be returned in [ParseError.Err].
+    **/
+    @:native("ErrFieldCount") static var errFieldCount: go.Error;
+    /**
+        These are the errors that can be returned in [ParseError.Err].
+    **/
+    @:native("ErrQuote") static var errQuote: go.Error;
+    /**
+        These are the errors that can be returned in [ParseError.Err].
+    **/
+    @:native("ErrTrailingComma") static var errTrailingComma: go.Error;
+
+    /**
         NewReader returns a new Reader that reads from r.
     **/
     @:native("NewReader") static function newReader(r: go.io.Reader): (go.Pointer<go.encoding.csv.Reader>);

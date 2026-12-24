@@ -70,6 +70,36 @@ extern class Driver {
     **/
     @:native("DefaultParameterConverter") static var defaultParameterConverter: go.database.sql.driver.DefaultConverter;
     /**
+        ErrBadConn should be returned by a driver to signal to the [database/sql]
+        package that a driver.[Conn] is in a bad state (such as the server
+        having earlier closed the connection) and the [database/sql] package should
+        retry on a new connection.
+        
+        To prevent duplicate operations, ErrBadConn should NOT be returned
+        if there's a possibility that the database server might have
+        performed the operation. Even if the server sends back an error,
+        you shouldn't return ErrBadConn.
+        
+        Errors will be checked using [errors.Is]. An error may
+        wrap ErrBadConn or implement the Is(error) bool method.
+    **/
+    @:native("ErrBadConn") static var errBadConn: go.Error;
+    /**
+        ErrRemoveArgument may be returned from [NamedValueChecker] to instruct the
+        [database/sql] package to not pass the argument to the driver query interface.
+        Return when accepting query specific options or structures that aren't
+        SQL query arguments.
+    **/
+    @:native("ErrRemoveArgument") static var errRemoveArgument: go.Error;
+    /**
+        ErrSkip may be returned by some optional interfaces' methods to
+        indicate at runtime that the fast path is unavailable and the sql
+        package should continue as if the optional interface was not
+        implemented. ErrSkip is only supported where explicitly
+        documented.
+    **/
+    @:native("ErrSkip") static var errSkip: go.Error;
+    /**
         Int32 is a [ValueConverter] that converts input values to int64,
         respecting the limits of an int32 value.
     **/

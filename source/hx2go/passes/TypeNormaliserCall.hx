@@ -27,6 +27,7 @@ class TypeNormaliserCall extends CompilerPass {
     public function norm(ext: { kind: ExternKind, ?options: HxbExpr, ?left: HxbTypedExpr, ?right: String, ?field: HxbClassField }, args: Array<HxbTypedExpr>, params: Array<HxbFunArg>, expr: HxbTypedExpr, ?declared: Array<HxbFunArg>) {
         var restStart = -1;
         var restElement = TVoid;
+        var isEnumCtor = expr.expr.match(TCall({ expr: TField(_, FEnum(_, _)) }, _));
 
         for (idx in 0...args.length) {
             var arg = args[idx];
@@ -74,7 +75,7 @@ class TypeNormaliserCall extends CompilerPass {
                 changed = true;
             } else if (needsCast(arg, toType)) {
                 var c = ExprHelper.createCast(arg, toType);
-                if (param.opt && !Semantics.isNullableType(context, param.t)) {
+                if (param.opt && !isEnumCtor && !Semantics.isNullableType(context, param.t)) {
                     c.t = if (param.t.match(TFun(_))) {
                         TypeHelper.goEraseType(param.t);
                     }else{
@@ -100,8 +101,14 @@ class TypeNormaliserCall extends CompilerPass {
             }
         }
 
-        if (restStart != -1 && ext.kind == ExNone) {
-            collapseRestArgs(expr, restStart, restElement);
+        if (ext.kind != ExNone || params.length == 0) {
+            return;
+        }
+
+        switch params[params.length - 1].t {
+            case TAbstract({ pack: ['haxe'], name: 'Rest' }, [element]) if (restStart != -1 || args.length < params.length):
+                collapseRestArgs(expr, restStart == -1 ? args.length : restStart, element);
+            case _:
         }
     }
 

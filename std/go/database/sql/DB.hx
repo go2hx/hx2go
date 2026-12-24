@@ -18,6 +18,8 @@ package go.database.sql;
 @:go.Type({ name: "DB", instanceName: "sql.DB", imports: ["database/sql"] })
 extern class DB {
 
+    function new();
+
     /**
         Begin starts a transaction. The default isolation level is dependent on
         the driver.

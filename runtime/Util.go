@@ -1,6 +1,16 @@
 package main
 
-import "reflect"
+import (
+	"reflect"
+)
+
+func HxOptionalArg[T any](v any) HxNullable[T] {
+	if v == nil {
+		return HxDefault[HxNullable[T]]()
+	}
+
+	return HxConvert[HxNullable[T]](v)
+}
 
 func HxDefault[T any]() T {
 	var v T
@@ -11,6 +21,14 @@ func HxDefault[T any]() T {
 		return any(HxNullable[string]{Value: HxStringNull, Valid: false}).(T)
 	}
 	return v
+}
+
+func HxFuncAs[F any](v any, fallback F) F {
+	if f, ok := v.(F); ok {
+		return f
+	}
+
+	return fallback
 }
 
 func HxConvert[T any](from any) T {
@@ -41,6 +59,9 @@ func HxConvert[T any](from any) T {
 	}
 
 	if targetNullable {
+		if s, ok := from.(string); ok && isStringNull(s) {
+			return HxDefault[T]()
+		}
 		box := reflect.New(tt).Elem()
 		if from != nil {
 			ft := tt.Field(0).Type
@@ -64,7 +85,59 @@ func HxConvert[T any](from any) T {
 		return fv.Convert(tt).Interface().(T)
 	}
 
+	if obj := hxVTableObject(fv); obj != nil {
+		if r, ok := obj.(T); ok {
+			return r
+		}
+		if tt.Kind() == reflect.Pointer {
+			if m := reflect.ValueOf(obj).MethodByName("Hx_As_" + tt.Elem().Name()); m.IsValid() {
+				if r, ok := m.Call(nil)[0].Interface().(T); ok {
+					return r
+				}
+			}
+		}
+	}
+
 	return HxDefault[T]()
+}
+
+func hxVTableObject(v reflect.Value) any {
+	if v.Kind() != reflect.Pointer || v.IsNil() || v.Elem().Kind() != reflect.Struct {
+		return nil
+	}
+	f := v.Elem().FieldByName("VTable")
+	if !f.IsValid() || f.Kind() != reflect.Interface || f.IsNil() {
+		return nil
+	}
+	return f.Interface()
+}
+
+func HxCastAny[T any](v any) T {
+	if r, ok := v.(T); ok {
+		return r
+	}
+
+	fv := reflect.ValueOf(v)
+	tt := reflect.TypeFor[T]()
+	if fv.IsValid() && fv.Type().ConvertibleTo(tt) && !hxIsIntToString(fv.Type(), tt) {
+		return fv.Convert(tt).Interface().(T)
+	}
+
+	return v.(T)
+}
+
+func hxIsIntToString(from reflect.Type, to reflect.Type) bool {
+	if to.Kind() != reflect.String {
+		return false
+	}
+
+	switch from.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		return true
+	}
+
+	return false
 }
 
 func HxString[T any](val T) string {

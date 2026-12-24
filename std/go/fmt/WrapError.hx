@@ -4,6 +4,8 @@ package go.fmt;
 @:go.Type({ name: "wrapError", instanceName: "fmt.wrapError", imports: ["fmt"] })
 extern class WrapError {
 
+    function new();
+
     @:native("Error") function error(): (String);
     @:native("Unwrap") function unwrap(): (go.Error);
 

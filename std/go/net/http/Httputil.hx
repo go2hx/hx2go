@@ -8,6 +8,11 @@ package go.net.http;
 extern class Httputil {
 
     @:native("ErrClosed") static var errClosed: go.Pointer<go.net.http.ProtocolError>;
+    /**
+        ErrLineTooLong is returned when reading malformed chunked data
+        with lines that are too long.
+    **/
+    @:native("ErrLineTooLong") static var errLineTooLong: go.Error;
     @:native("ErrPersistEOF") static var errPersistEOF: go.Pointer<go.net.http.ProtocolError>;
     @:native("ErrPipeline") static var errPipeline: go.Pointer<go.net.http.ProtocolError>;
 

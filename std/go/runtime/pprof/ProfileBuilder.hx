@@ -4,4 +4,6 @@ package go.runtime.pprof;
 @:go.Type({ name: "profileBuilder", instanceName: "pprof.profileBuilder", imports: ["runtime/pprof"] })
 extern class ProfileBuilder {
 
+    function new();
+
 }

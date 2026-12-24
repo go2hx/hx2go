@@ -10,6 +10,8 @@ package go.net.http;
 @:go.Type({ name: "ClientConn", instanceName: "http.ClientConn", imports: ["net/http"] })
 extern class ClientConn {
 
+    function new();
+
     /**
         Available reports the number of requests that may be sent
         to the connection without blocking.

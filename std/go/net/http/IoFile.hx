@@ -4,6 +4,8 @@ package go.net.http;
 @:go.Type({ name: "ioFile", instanceName: "http.ioFile", imports: ["net/http"] })
 extern class IoFile {
 
+    function new();
+
     @:native("Close") function close(): (go.Error);
     @:native("Read") function read(b: go.Slice<go.Byte>): (go.Result<go.GoInt>);
     @:native("ReadDir") function readDir(count: go.GoInt): (go.Result<go.Slice<go.io.fs.DirEntry>>);

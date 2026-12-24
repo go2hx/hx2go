@@ -7,6 +7,8 @@ package go.mime.quotedprintable;
 @:go.Type({ name: "Reader", instanceName: "quotedprintable.Reader", imports: ["mime/quotedprintable"] })
 extern class Reader {
 
+    function new();
+
     /**
         Read reads and decodes quoted-printable data from the underlying reader.
     **/

@@ -10,6 +10,8 @@ package go.encoding.base32;
 @:go.Type({ name: "Encoding", instanceName: "base32.Encoding", imports: ["encoding/base32"] })
 extern class Encoding {
 
+    function new();
+
     /**
         AppendDecode appends the base32 decoded src to dst
         and returns the extended buffer.

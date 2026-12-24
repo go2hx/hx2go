@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "graphNode", instanceName: "types.graphNode", imports: ["go/types"] })
 extern class GraphNode {
 
+    function new();
+
 }

@@ -8,10 +8,6 @@ var root = "";
 
 function main() {
     root = Sys.getCwd();
-    var imps:Array<String> = [];
-    getImports(imps, "./output/bootstrap/main");
-    getGoImports(imps, "std");
-
     var externDir = Path.join([root, "hx2go-extern"]);
     var bin = Path.join([externDir, "output", "main", "main"]);
     if (Sys.systemName() == "Windows") bin += ".exe";
@@ -20,13 +16,20 @@ function main() {
         var oldCwd = Sys.getCwd();
         Sys.setCwd(externDir);
         Sys.command("haxe", ["Compile.hxml"]);
-        Sys.setCwd(oldCwd);
+        Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
     }
     
+    Sys.putEnv("GOOS", "darwin");
+    Sys.putEnv("GOARCH", "arm64");
+    // grab Go version from ./std/gen
+    var goVersion = StringTools.trim(File.getContent("std/gen").split("\n")[0]);
+    Sys.putEnv("GOTOOLCHAIN", goVersion);
+    var imps:Array<String> = [];
+    getImports(imps, "./output/bootstrap/main");
+    getGoImports(imps, "std");
     getImports(imps, Path.join([externDir, "output/main"]));
-    var goVersion = StringTools.trim(runCommand("go", ["env", "GOVERSION"]));
     File.saveContent("std/gen", [goVersion].concat(imps).join("\n"));
-    var args = ["-stdgen", "-genfile", "std/gen"].concat(["./std", root]);
+    var args = ["-stdgen", "-moddir", Path.join([root, "std"]), "-genfile", "std/gen", "./std", root];
     trace(bin + " " + args.join(" "));
     Sys.command(bin, args);
 }
@@ -50,7 +53,7 @@ function getImports(imps:Array<String>, path:String) {
     }
     Sys.setCwd(path);
     getGoImports(imps, ".");
-    Sys.setCwd(root);
+    Sys.setCwd(Path.removeTrailingSlashes(root));
 }
 
 function isMetaPattern(goPath:String):Bool {
@@ -61,7 +64,7 @@ function getGoImports(imps:Array<String>, goPath:String) {
     var template = isMetaPattern(goPath) ? '{{.ImportPath}}' : '{{range .Imports}}{{.}}{{"\\n"}}{{end}}';
     for (line in runCommand("go", ["list", "-f", template, goPath]).split("\n")) {
         var imp = StringTools.trim(line);
-        if (imp == "" || imps.contains(imp)) {
+        if (imp == "" || imps.contains(imp) || imp.split("/").contains("internal")) {
             continue;
         }
         imps.push(imp);

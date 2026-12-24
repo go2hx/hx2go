@@ -7,6 +7,8 @@ package go.encoding.json;
 @:go.Type({ name: "Encoder", instanceName: "json.Encoder", imports: ["encoding/json"] })
 extern class Encoder {
 
+    function new();
+
     /**
         Encode writes the JSON encoding of v to the stream,
         followed by a newline character.

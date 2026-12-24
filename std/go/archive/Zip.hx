@@ -23,11 +23,16 @@ extern class Zip {
     /**
         Compression methods.
     **/
-    @:native("Deflate") static var deflate: go.UInt16;
+    @:native("Deflate") static final deflate: go.UInt16;
     /**
         Compression methods.
     **/
-    @:native("Store") static var store: go.UInt16;
+    @:native("Store") static final store: go.UInt16;
+
+    @:native("ErrAlgorithm") static var errAlgorithm: go.Error;
+    @:native("ErrChecksum") static var errChecksum: go.Error;
+    @:native("ErrFormat") static var errFormat: go.Error;
+    @:native("ErrInsecurePath") static var errInsecurePath: go.Error;
 
     /**
         FileInfoHeader creates a partially-populated [FileHeader] from an

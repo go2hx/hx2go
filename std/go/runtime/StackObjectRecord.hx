@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "stackObjectRecord", instanceName: "runtime.stackObjectRecord", imports: ["runtime"] })
 extern class StackObjectRecord {
 
+    function new();
+
 }

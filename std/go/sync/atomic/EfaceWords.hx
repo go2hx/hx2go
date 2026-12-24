@@ -4,4 +4,6 @@ package go.sync.atomic;
 @:go.Type({ name: "efaceWords", instanceName: "atomic.efaceWords", imports: ["sync/atomic"] })
 extern class EfaceWords {
 
+    function new();
+
 }

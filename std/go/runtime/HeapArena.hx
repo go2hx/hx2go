@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "heapArena", instanceName: "runtime.heapArena", imports: ["runtime"] })
 extern class HeapArena {
 
+    function new();
+
 }

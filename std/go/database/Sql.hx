@@ -22,56 +22,73 @@ extern class Sql {
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelDefault") static var levelDefault: go.database.sql.IsolationLevel;
+    @:native("LevelDefault") static final levelDefault: go.database.sql.IsolationLevel;
     /**
         Various isolation levels that drivers may support in [DB.BeginTx].
         If a driver does not support a given isolation level an error may be returned.
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelLinearizable") static var levelLinearizable: go.database.sql.IsolationLevel;
+    @:native("LevelLinearizable") static final levelLinearizable: go.database.sql.IsolationLevel;
     /**
         Various isolation levels that drivers may support in [DB.BeginTx].
         If a driver does not support a given isolation level an error may be returned.
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelReadCommitted") static var levelReadCommitted: go.database.sql.IsolationLevel;
+    @:native("LevelReadCommitted") static final levelReadCommitted: go.database.sql.IsolationLevel;
     /**
         Various isolation levels that drivers may support in [DB.BeginTx].
         If a driver does not support a given isolation level an error may be returned.
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelReadUncommitted") static var levelReadUncommitted: go.database.sql.IsolationLevel;
+    @:native("LevelReadUncommitted") static final levelReadUncommitted: go.database.sql.IsolationLevel;
     /**
         Various isolation levels that drivers may support in [DB.BeginTx].
         If a driver does not support a given isolation level an error may be returned.
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelRepeatableRead") static var levelRepeatableRead: go.database.sql.IsolationLevel;
+    @:native("LevelRepeatableRead") static final levelRepeatableRead: go.database.sql.IsolationLevel;
     /**
         Various isolation levels that drivers may support in [DB.BeginTx].
         If a driver does not support a given isolation level an error may be returned.
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelSerializable") static var levelSerializable: go.database.sql.IsolationLevel;
+    @:native("LevelSerializable") static final levelSerializable: go.database.sql.IsolationLevel;
     /**
         Various isolation levels that drivers may support in [DB.BeginTx].
         If a driver does not support a given isolation level an error may be returned.
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelSnapshot") static var levelSnapshot: go.database.sql.IsolationLevel;
+    @:native("LevelSnapshot") static final levelSnapshot: go.database.sql.IsolationLevel;
     /**
         Various isolation levels that drivers may support in [DB.BeginTx].
         If a driver does not support a given isolation level an error may be returned.
         
         See https://en.wikipedia.org/wiki/Isolation_(database_systems)#Isolation_levels.
     **/
-    @:native("LevelWriteCommitted") static var levelWriteCommitted: go.database.sql.IsolationLevel;
+    @:native("LevelWriteCommitted") static final levelWriteCommitted: go.database.sql.IsolationLevel;
+
+    /**
+        ErrConnDone is returned by any operation that is performed on a connection
+        that has already been returned to the connection pool.
+    **/
+    @:native("ErrConnDone") static var errConnDone: go.Error;
+    /**
+        ErrNoRows is returned by [Row.Scan] when [DB.QueryRow] doesn't return a
+        row. In such a case, QueryRow returns a placeholder [*Row] value that
+        defers this error until a Scan.
+    **/
+    @:native("ErrNoRows") static var errNoRows: go.Error;
+    /**
+        ErrTxDone is returned by any operation that is performed on a transaction
+        that has already been committed or rolled back.
+    **/
+    @:native("ErrTxDone") static var errTxDone: go.Error;
 
     /**
         ConvertAssign copies the value in src to the value pointed at by dest.

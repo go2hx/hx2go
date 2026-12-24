@@ -320,16 +320,16 @@ package go.log;
 @:go.Type({ name: "slog", instanceName: "slog.slog", imports: ["log/slog"] })
 extern class Slog {
 
-    @:native("KindAny") static var kindAny: go.log.slog.Kind;
-    @:native("KindBool") static var kindBool: go.log.slog.Kind;
-    @:native("KindDuration") static var kindDuration: go.log.slog.Kind;
-    @:native("KindFloat64") static var kindFloat64: go.log.slog.Kind;
-    @:native("KindGroup") static var kindGroup: go.log.slog.Kind;
-    @:native("KindInt64") static var kindInt64: go.log.slog.Kind;
-    @:native("KindLogValuer") static var kindLogValuer: go.log.slog.Kind;
-    @:native("KindString") static var kindString: go.log.slog.Kind;
-    @:native("KindTime") static var kindTime: go.log.slog.Kind;
-    @:native("KindUint64") static var kindUint64: go.log.slog.Kind;
+    @:native("KindAny") static final kindAny: go.log.slog.Kind;
+    @:native("KindBool") static final kindBool: go.log.slog.Kind;
+    @:native("KindDuration") static final kindDuration: go.log.slog.Kind;
+    @:native("KindFloat64") static final kindFloat64: go.log.slog.Kind;
+    @:native("KindGroup") static final kindGroup: go.log.slog.Kind;
+    @:native("KindInt64") static final kindInt64: go.log.slog.Kind;
+    @:native("KindLogValuer") static final kindLogValuer: go.log.slog.Kind;
+    @:native("KindString") static final kindString: go.log.slog.Kind;
+    @:native("KindTime") static final kindTime: go.log.slog.Kind;
+    @:native("KindUint64") static final kindUint64: go.log.slog.Kind;
     /**
         Names for common levels.
         
@@ -356,7 +356,7 @@ extern class Slog {
         does not. But those OpenTelemetry levels can still be represented as slog
         Levels by using the appropriate integers.
     **/
-    @:native("LevelDebug") static var levelDebug: go.log.slog.Level;
+    @:native("LevelDebug") static final levelDebug: go.log.slog.Level;
     /**
         Names for common levels.
         
@@ -383,7 +383,7 @@ extern class Slog {
         does not. But those OpenTelemetry levels can still be represented as slog
         Levels by using the appropriate integers.
     **/
-    @:native("LevelError") static var levelError: go.log.slog.Level;
+    @:native("LevelError") static final levelError: go.log.slog.Level;
     /**
         Names for common levels.
         
@@ -410,11 +410,11 @@ extern class Slog {
         does not. But those OpenTelemetry levels can still be represented as slog
         Levels by using the appropriate integers.
     **/
-    @:native("LevelInfo") static var levelInfo: go.log.slog.Level;
+    @:native("LevelInfo") static final levelInfo: go.log.slog.Level;
     /**
         Keys for "built-in" attributes.
     **/
-    @:native("LevelKey") static var levelKey: std.String;
+    @:native("LevelKey") static final levelKey: String;
     /**
         Names for common levels.
         
@@ -441,19 +441,19 @@ extern class Slog {
         does not. But those OpenTelemetry levels can still be represented as slog
         Levels by using the appropriate integers.
     **/
-    @:native("LevelWarn") static var levelWarn: go.log.slog.Level;
+    @:native("LevelWarn") static final levelWarn: go.log.slog.Level;
     /**
         Keys for "built-in" attributes.
     **/
-    @:native("MessageKey") static var messageKey: std.String;
+    @:native("MessageKey") static final messageKey: String;
     /**
         Keys for "built-in" attributes.
     **/
-    @:native("SourceKey") static var sourceKey: std.String;
+    @:native("SourceKey") static final sourceKey: String;
     /**
         Keys for "built-in" attributes.
     **/
-    @:native("TimeKey") static var timeKey: std.String;
+    @:native("TimeKey") static final timeKey: String;
 
     /**
         DiscardHandler discards all log output.
@@ -465,7 +465,7 @@ extern class Slog {
         Any returns an Attr for the supplied value.
         See [AnyValue] for how values are treated.
     **/
-    @:native("Any") static function any(key: std.String, value: Dynamic): (go.log.slog.Attr);
+    @:native("Any") static function any(key: String, value: Dynamic): (go.log.slog.Attr);
     /**
         AnyValue returns a [Value] for the supplied value.
         
@@ -487,7 +487,7 @@ extern class Slog {
     /**
         Bool returns an Attr for a bool.
     **/
-    @:native("Bool") static function bool(key: std.String, v: Bool): (go.log.slog.Attr);
+    @:native("Bool") static function bool(key: String, v: Bool): (go.log.slog.Attr);
     /**
         BoolValue returns a [Value] for a bool.
     **/
@@ -497,11 +497,11 @@ extern class Slog {
         It uses [context.Background] internally; to specify the context, use
         [DebugContext].
     **/
-    @:native("Debug") static function debug(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Debug") static function debug(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         DebugContext calls [Logger.DebugContext] on the default logger.
     **/
-    @:native("DebugContext") static function debugContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("DebugContext") static function debugContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         Default returns the default [Logger].
     **/
@@ -509,7 +509,7 @@ extern class Slog {
     /**
         Duration returns an Attr for a [time.Duration].
     **/
-    @:native("Duration") static function duration(key: std.String, v: go.time.Duration): (go.log.slog.Attr);
+    @:native("Duration") static function duration(key: String, v: go.time.Duration): (go.log.slog.Attr);
     /**
         DurationValue returns a [Value] for a [time.Duration].
     **/
@@ -519,15 +519,15 @@ extern class Slog {
         It uses [context.Background] internally; to specify the context, use
         [ErrorContext].
     **/
-    @:native("Error") static function error(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Error") static function error(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         ErrorContext calls [Logger.ErrorContext] on the default logger.
     **/
-    @:native("ErrorContext") static function errorContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("ErrorContext") static function errorContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         Float64 returns an Attr for a floating-point number.
     **/
-    @:native("Float64") static function float64(key: std.String, v: Float): (go.log.slog.Attr);
+    @:native("Float64") static function float64(key: String, v: Float): (go.log.slog.Attr);
     /**
         Float64Value returns a [Value] for a floating-point number.
     **/
@@ -541,7 +541,7 @@ extern class Slog {
         key on a log line, or as the result of LogValue
         in order to log a single value as multiple Attrs.
     **/
-    @:native("Group") static function group(key: std.String, args: haxe.Rest<Dynamic>): (go.log.slog.Attr);
+    @:native("Group") static function group(key: String, args: haxe.Rest<Dynamic>): (go.log.slog.Attr);
     /**
         GroupAttrs returns an Attr for a Group [Value]
         consisting of the given Attrs.
@@ -549,7 +549,7 @@ extern class Slog {
         GroupAttrs is a more efficient version of [Group]
         that accepts only [Attr] values.
     **/
-    @:native("GroupAttrs") static function groupAttrs(key: std.String, attrs: haxe.Rest<go.log.slog.Attr>): (go.log.slog.Attr);
+    @:native("GroupAttrs") static function groupAttrs(key: String, attrs: haxe.Rest<go.log.slog.Attr>): (go.log.slog.Attr);
     /**
         GroupValue returns a new [Value] for a list of Attrs.
         The caller must not subsequently mutate the argument slice.
@@ -560,20 +560,20 @@ extern class Slog {
         It uses [context.Background] internally; to specify the context, use
         [InfoContext].
     **/
-    @:native("Info") static function info(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Info") static function info(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         InfoContext calls [Logger.InfoContext] on the default logger.
     **/
-    @:native("InfoContext") static function infoContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("InfoContext") static function infoContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         Int converts an int to an int64 and returns
         an Attr with that value.
     **/
-    @:native("Int") static function int(key: std.String, value: go.GoInt): (go.log.slog.Attr);
+    @:native("Int") static function int(key: String, value: go.GoInt): (go.log.slog.Attr);
     /**
         Int64 returns an Attr for an int64.
     **/
-    @:native("Int64") static function int64(key: std.String, value: go.Int64): (go.log.slog.Attr);
+    @:native("Int64") static function int64(key: String, value: go.Int64): (go.log.slog.Attr);
     /**
         Int64Value returns a [Value] for an int64.
     **/
@@ -585,11 +585,11 @@ extern class Slog {
     /**
         Log calls [Logger.Log] on the default logger.
     **/
-    @:native("Log") static function log(ctx: go.context.Context, level: go.log.slog.Level, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Log") static function log(ctx: go.context.Context, level: go.log.slog.Level, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         LogAttrs calls [Logger.LogAttrs] on the default logger.
     **/
-    @:native("LogAttrs") static function logAttrs(ctx: go.context.Context, level: go.log.slog.Level, msg: std.String, attrs: haxe.Rest<go.log.slog.Attr>): Void;
+    @:native("LogAttrs") static function logAttrs(ctx: go.context.Context, level: go.log.slog.Level, msg: String, attrs: haxe.Rest<go.log.slog.Attr>): Void;
     /**
         New creates a new Logger with the given non-nil Handler.
     **/
@@ -617,7 +617,7 @@ extern class Slog {
         NewRecord is intended for logging APIs that want to support a [Handler] as
         a backend.
     **/
-    @:native("NewRecord") static function newRecord(t: go.time.Time, level: go.log.slog.Level, msg: std.String, pc: go.UIntPtr): (go.log.slog.Record);
+    @:native("NewRecord") static function newRecord(t: go.time.Time, level: go.log.slog.Level, msg: String, pc: go.UIntPtr): (go.log.slog.Record);
     /**
         NewTextHandler creates a [TextHandler] that writes to w,
         using the given options.
@@ -660,16 +660,16 @@ extern class Slog {
     /**
         String returns an Attr for a string value.
     **/
-    @:native("String") static function string(key: std.String, value: std.String): (go.log.slog.Attr);
+    @:native("String") static function string(key: String, value: String): (go.log.slog.Attr);
     /**
         StringValue returns a new [Value] for a string.
     **/
-    @:native("StringValue") static function stringValue(value: std.String): (go.log.slog.Value);
+    @:native("StringValue") static function stringValue(value: String): (go.log.slog.Value);
     /**
         Time returns an Attr for a [time.Time].
         It discards the monotonic portion.
     **/
-    @:native("Time") static function time(key: std.String, v: go.time.Time): (go.log.slog.Attr);
+    @:native("Time") static function time(key: String, v: go.time.Time): (go.log.slog.Attr);
     /**
         TimeValue returns a [Value] for a [time.Time].
         It discards the monotonic portion.
@@ -678,7 +678,7 @@ extern class Slog {
     /**
         Uint64 returns an Attr for a uint64.
     **/
-    @:native("Uint64") static function uint64(key: std.String, v: go.UInt64): (go.log.slog.Attr);
+    @:native("Uint64") static function uint64(key: String, v: go.UInt64): (go.log.slog.Attr);
     /**
         Uint64Value returns a [Value] for a uint64.
     **/
@@ -688,11 +688,11 @@ extern class Slog {
         It uses [context.Background] internally; to specify the context, use
         [WarnContext].
     **/
-    @:native("Warn") static function warn(msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("Warn") static function warn(msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         WarnContext calls [Logger.WarnContext] on the default logger.
     **/
-    @:native("WarnContext") static function warnContext(ctx: go.context.Context, msg: std.String, args: haxe.Rest<Dynamic>): Void;
+    @:native("WarnContext") static function warnContext(ctx: go.context.Context, msg: String, args: haxe.Rest<Dynamic>): Void;
     /**
         With calls [Logger.With] on the default logger.
     **/

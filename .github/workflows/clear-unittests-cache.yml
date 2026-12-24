@@ -1,0 +1,44 @@
+name: clear unittests baseline
+
+# Deletes the cached unittests.txt (the "previously passing" list the unit test step compares against).
+# The next run on that branch then logs "Creating new unittests.txt" and starts a fresh baseline.
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch whose baseline to clear (cache key prefix <branch>-regression-), or * for all branches"
+        required: true
+        default: "main"
+
+permissions:
+  actions: write # needed to delete caches
+
+jobs:
+  clear:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete regression caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          if [ "$BRANCH" = "*" ]; then
+            match="-regression-"
+          else
+            match="${BRANCH}-regression-"
+          fi
+
+          ids=$(gh cache list --limit 1000 --json id,key --jq ".[] | select(.key | contains(\"$match\")) | .id")
+          if [ -z "$ids" ]; then
+            echo "no caches matching '$match'"
+            exit 0
+          fi
+
+          count=0
+          for id in $ids; do
+            gh cache delete "$id"
+            count=$((count + 1))
+          done
+          echo "deleted $count cache(s) matching '$match'"

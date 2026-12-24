@@ -4,4 +4,6 @@ package go.net;
 @:go.Type({ name: "nssCriterion", instanceName: "net.nssCriterion", imports: ["net"] })
 extern class NssCriterion {
 
+    function new();
+
 }

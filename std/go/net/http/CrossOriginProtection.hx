@@ -27,6 +27,8 @@ package go.net.http;
 @:go.Type({ name: "CrossOriginProtection", instanceName: "http.CrossOriginProtection", imports: ["net/http"] })
 extern class CrossOriginProtection {
 
+    function new();
+
     /**
         AddInsecureBypassPattern permits all requests that match the given pattern.
         

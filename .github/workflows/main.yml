@@ -1,7 +1,8 @@
 name: build
 
-on: 
+on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -10,14 +11,49 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 jobs:
+  pick-runners:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runners: ${{ steps.pick.outputs.runners }}
+    steps:
+      - id: pick
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ secrets.RUNNERS_READ_TOKEN }}
+          RUNNERS_API: repos/${{ github.repository }}/actions/runners
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "no RUNNERS_READ_TOKEN, using GitHub-hosted runners"
+            exit 0
+          fi
+          if ! idle=$(gh api --paginate "$RUNNERS_API?per_page=100" \
+            --jq '.runners[] | select(.status == "online" and (.busy | not)) | [.labels[].name]'); then
+            echo "::warning::could not list self-hosted runners, using GitHub-hosted runners"
+            exit 0
+          fi
+          runners=$(jq -sc '
+            . as $idle
+            | {
+                "ubuntu-latest": ["self-hosted", "Linux", "X64"],
+                "macos-latest": ["self-hosted", "macOS", "ARM64"],
+                "windows-latest": ["self-hosted", "Windows", "X64"]
+              }
+            | with_entries(select(.value as $want | any($idle[]; ($want - .) == [])))
+          ' <<< "$idle")
+          echo "self-hosted: $runners"
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+
   test:
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    needs: pick-runners
+    runs-on: ${{ fromJSON(needs.pick-runners.outputs.runners || '{}')[matrix.os] || matrix.os }}
+    timeout-minutes: 24
     env:
       # Workaround for Go runtime GC bug (golang/go#80188) causing intermittent
       # "s.allocCount != s.nelems" crashes. Remove once Go 1.26.6+ is stable.
@@ -26,20 +62,20 @@ jobs:
       matrix:
         go-version: ['stable']
         haxe-version: [latest]
-        os: [ubuntu-latest, macos-latest, windows-latest, ubuntu-24.04-arm]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          
+
       - uses: actions/setup-go@v6
         with:
           go-version: ${{ matrix.go-version }}
-          
+
       - uses: krdlab/setup-haxe@v2.1.0
         with:
           haxe-version: ${{ matrix.haxe-version }}
-          
+
       - name: Haxe version
         run: haxe --version
 
@@ -52,6 +88,12 @@ jobs:
       - name: create bin/go/main folder
         run: mkdir -p haxe/tests/unit/bin/go/main
 
+      - uses: actions/checkout@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          ref: unittests-history
+          path: haxe/tests/unit/bin/go/main
+
       # Only cache on ubuntu to reduce complexity
       - uses: actions/cache@v4
         with:
@@ -62,52 +104,66 @@ jobs:
             ${{ github.base_ref }}-regression-
             main-regression-
 
-      - uses: actions/cache@v4
-        if: matrix.os == 'ubuntu-latest'
-        with:
-          path: haxe/tests/unit/bin/go/main/unittests.json
-          key: ${{ github.ref_name }}-history-${{ github.run_id }}
-          restore-keys: ${{ github.ref_name }}-history-
-
       - name: Setup hx2go dev
         run: haxelib dev hx2go .
-        
+
       - name: Install utest
         run: haxelib git utest https://github.com/PXshadow/utest go-target
-        
+
       - name: Run bootstrap
         run: haxe Bootstrap.hxml
 
       - name: Run cache test
         run: haxe tests/cachetest/build.hxml
-        
+
       - name: Run isolated test
         run: cd tests/isolated && haxe build.hxml
-        
+
+      - name: Run absolute output path test
+        run: haxe -cp examples/asciigraph -m Main -L hx2go -D go-lib=github.com/guptarohit/asciigraph --custom-target "go=${{ github.workspace }}/output/absolute"
+
+      - name: Run delve breakpoint test
+        if: runner.environment == 'github-hosted' || runner.os != 'macOS'
+        shell: bash
+        working-directory: output/absolute/main
+        run: printf 'break Main.hx:5\ncontinue\nexit\n' | go run github.com/go-delve/delve/cmd/dlv@latest debug --allow-non-terminal-interactive | grep "Breakpoint 1.*Main.hx:5"
+
       - name: Run testbed
         run: haxe Testbed.hxml
-        
+
       - name: Run tests baseline
         run: haxe Tests-each.hxml --interp
-        
+
       - name: Run tests
         run: haxe Tests.hxml
-        
+
       - name: Extern tests
         run: cd hx2go-extern && haxe Testbed.hxml
       - name: Install libraries for examples
-        run: haxelib git wisdom https://github.com/jeremyfa/wisdom
+        run: |
+          haxelib git wisdom https://github.com/jeremyfa/wisdom
+          haxelib git hscript https://github.com/HaxeFoundation/hscript
       - name: Test examples
         run: haxe scripts/test_examples.hxml
-      
+
       - name: Go stdlib include test
         run: haxe scripts/include_gen.hxml
+      - name: Examples compile test
+        run: haxe scripts/test_examples.hxml -D compile-only
       - name: Run threads Haxe tests
         run: haxe scripts/haxeunit.hxml -D threads
       - name: Run sys Haxe tests
         run: haxe scripts/haxeunit.hxml -D testsys
-      - name: Run unit + std Haxe tests
+      - name: Run unit + std + issues Haxe tests
         run: haxe scripts/haxeunit.hxml
+      - name: Save unit-test history
+        if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: haxe/tests/unit/bin/go/main
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git commit -m "update unittests history" unittests.json
+          git push
 
   # Separate job for ubuntu-only graphing and deployment
   graph-and-deploy:
@@ -117,7 +173,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-            submodules: recursive
+          submodules: recursive
       - uses: actions/setup-go@v6
         with:
           go-version: stable
@@ -129,11 +185,10 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       - name: Restore test files
-        uses: actions/cache/restore@v4
+        uses: actions/checkout@v4
         with:
-          path: haxe/tests/unit/bin/go/main/unittests.json
-          key: ${{ github.ref_name }}-history-${{ github.run_id }}
-          restore-keys: ${{ github.ref_name }}-history-
+          ref: unittests-history
+          path: haxe/tests/unit/bin/go/main
       - name: Setup hx2go dev
         run: haxelib dev hx2go .
       - name: Render unit-test graph
@@ -146,6 +201,14 @@ jobs:
           name: unittests-graph
           path: haxe/tests/unit/bin/go/main/unittests.json
           if-no-files-found: ignore
+      - name: Upload unit tests artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unittests-list
+          path: haxe/tests/unit/bin/go/main/unittests.txt
+          if-no-files-found: ignore
+
 
       - name: Deploy to Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

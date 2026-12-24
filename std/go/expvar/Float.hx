@@ -7,6 +7,8 @@ package go.expvar;
 @:go.Type({ name: "Float", instanceName: "expvar.Float", imports: ["expvar"] })
 extern class Float {
 
+    function new();
+
     /**
         Add adds delta to v.
     **/

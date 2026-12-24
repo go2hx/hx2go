@@ -7,6 +7,8 @@ package go.math.rand.v2;
 @:go.Type({ name: "Rand", instanceName: "rand.Rand", imports: ["math/rand/v2"] })
 extern class Rand {
 
+    function new();
+
     /**
         ExpFloat64 returns an exponentially distributed float64 in the range
         (0, +math.MaxFloat64] with an exponential distribution whose rate parameter

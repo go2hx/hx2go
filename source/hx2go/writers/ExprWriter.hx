@@ -56,8 +56,8 @@ class ExprWriter extends WriterImpl {
         return switch expr.expr {
             case TFunction(func): writeFunction(expr, func, topLevel);
             case TBlock(exprs): writeBlock(expr, exprs, topLevel);
-            case TCall({ expr: TField({ expr: TTypeExpr(MTEnum(_)) }, FEnum(tp, ref)) }, params): writeEnumConstructor(tp, ref.name, params);
-            case TField({ expr: TTypeExpr(MTEnum(_)) }, FEnum(tp, ref)): writeEnumConstructorRef(expr, tp, ref.name);
+            case TCall({ expr: TField(_, FEnum(tp, ref)) }, params): writeEnumConstructor(tp, ref.name, params);
+            case TField(_, FEnum(tp, ref)): writeEnumConstructorRef(expr, tp, ref.name);
             case TCall(e, args): writeCall(expr, e, args);
             case TConst(c): writeConst(expr, c);
             case TField(e, fa): writeField(expr, e, fa);
@@ -146,7 +146,16 @@ class ExprWriter extends WriterImpl {
         // guard a null panic
         var returnType = writer.types.writeHxbType(expr.t).toString();
         buf.addInline('func() $returnType { _hx_d := (');
-        buf.addBufferInline(writeExpr(e));
+
+
+        if (e.t != null && e.t.match(TDynamic(_) | TDynamicAny)) {
+            buf.addInline('Hx_Field_go_haxe_hxdynamic_ensureInterface(');
+            buf.addBufferInline(writeExpr(e));
+            buf.addInline(').(Hx_Obj_VTable_go_haxe__hxenumvalue__hxenumvalue)');
+        } else {
+            buf.addBufferInline(writeExpr(e));
+        }
+
         buf.addInline('.Hx_Field_enumParameter($index)); if _hx_d == nil { var _hx_z $returnType; return _hx_z }; ');
         buf.addInline('return _hx_d.($returnType) }()');
 
@@ -162,6 +171,13 @@ class ExprWriter extends WriterImpl {
             buf.addInline('Hx_Field_go_haxe_hxdynamic_ensureInterface(');
             buf.addBufferInline(writeExpr(e));
             buf.addInline(').(Hx_Obj_VTable_go_haxe__hxenumvalue__hxenumvalue).Hx_Field_enumIndex()');
+            return buf;
+        }
+
+        if (e.expr.match(TConst(TNull))) {
+            buf.addInline('((');
+            buf.addBufferInline(writer.types.writeHxbType(e.t));
+            buf.addInline(')(nil)).Hx_Field_enumIndex()');
             return buf;
         }
 
@@ -329,7 +345,8 @@ class ExprWriter extends WriterImpl {
         if (ifaceName != null) {
             return 'Hx_Field_go_haxe_hxdynamic_toClass($valueVar, "$ifaceName").($goType)';
         }
-        return '$valueVar.($goType)';
+
+        return 'HxCastAny[$goType]($valueVar)';
     }
 
     function interfaceInstanceName(t: HxbType): Null<String> {
@@ -617,6 +634,17 @@ class ExprWriter extends WriterImpl {
                     }
                 } else if (isIdentityLocalCast(expr, e)) {
                     buf.addBufferInline(writeExpr(e));
+                } else if (e.expr.match(TConst(TNull))) {
+                    // @:fromNull = allows implicit use of null
+                    // "static targets will convert it to the default value"
+                    buf.addInline('HxDefault[');
+                    buf.addBufferInline(writer.types.writeHxbType(expr.t));
+                    buf.addInline(']()');
+                } else if (writer.types.writeHxbType(e.t).toString() == "any"
+                    && writer.types.writeHxbType(expr.t).toString() != "any"
+                    && !isRawGoCodeInjection(e)) {
+                    // needs type assertion: any.(T)
+                    buf.addInline(fromAny(expr.t, writeExpr(e).toString()));
                 } else {
                     buf.addInline('(');
                     buf.addInline('(');
@@ -663,26 +691,37 @@ class ExprWriter extends WriterImpl {
         }
     }
 
+    function isRawGoCodeInjection(e: HxbTypedExpr): Bool {
+        return switch e.expr {
+            case TCall({ expr: TIdent("__go__") }, _): true;
+            case TMeta(_, inner) | TParenthesis(inner): isRawGoCodeInjection(inner);
+            case _: false;
+        }
+    }
+
     public function writeTry(e: HxbTypedExpr, catches:Array<hxb.Typed.HxbTCatch>):OutputBuffer {
         var buf = new OutputBuffer();
         buf.add('func() {');
 
-        // defers runs LIFO
-        for (i in 0...catches.length) {
-            var c = catches[catches.length - 1 - i];
-            buf.add('defer func() {', 1);
-            var catchName = Context.sanitiseString(c.v.name);
-            buf.add('if _hx_ex := Hx_Field_haxe__exception_exception_fields__checkException(recover()); _hx_ex != nil {', 2, true);
+        buf.add('defer func() {', 1);
+        buf.add('if _hx_ex := Hx_Field_haxe__exception_exception_fields__checkException(recover()); _hx_ex != nil {', 2, true);
 
+        for (i in 0...catches.length) {
+            var c = catches[i];
+            var catchName = Context.sanitiseString(c.v.name);
             var goType = c.v.type == null ? "any" : writer.types.writeHxbType(c.v.type).toString();
-            buf.add('if $catchName, _hx_ok := Hx_Field_haxe_exception_catchValue(_hx_ex, "$goType").($goType); _hx_ok {', 2, true);
+            var prefix = i == 0 ? '' : '} else ';
+            var assertion = goType == "any" ? ', true' : '.($goType)';
+
+            buf.add('${prefix}if $catchName, _hx_ok := Hx_Field_haxe_exception_catchValue(_hx_ex, "$goType")$assertion; _hx_ok {', 2, true);
             buf.add('_ = $catchName');
             buf.addBuffer(writeExpr(c.expr), 2);
-            buf.add('} else { panic(_hx_ex) }', 1, true); // not ours, let an outer catch have it
-            buf.add('}', 1, true);
-            buf.add('}()', 1, false);
-            buf.add('');
         }
+
+        buf.add('} else { panic(_hx_ex) }', 1, true); // not ours, let an outer catch have it
+        buf.add('}', 1, true);
+        buf.add('}()', 1, false);
+        buf.add('');
         
         buf.addBuffer(writeExpr(e), 1);
         buf.addInline('}()');
@@ -904,10 +943,12 @@ class ExprWriter extends WriterImpl {
                    | TAbstract({ name: "String", pack: [] }, _):
                         var goType = writer.types.writeHxbType(expr.t).toString();
                         goType == "string" ? "HxStringNull" : '(($goType)(HxStringNull))';
+                case t if (t.match(TFun(_))):
+                        '((${writer.types.writeHxbType(t)})(nil))';
                 case _: "nil";
             }
             case TThis: "this";
-            case TSuper: "super";
+            case TSuper: "this";
             case TBool(v): Std.string(v);
             case TInt(v): Std.string(v);
             case TFloat(v): 'float64($v)';

@@ -15,6 +15,8 @@ package go.testing;
 @:go.Type({ name: "T", instanceName: "testing.T", imports: ["testing"] })
 extern class T {
 
+    function new();
+
     /**
         ArtifactDir returns a directory in which the test should store output files.
         When the -artifacts flag is provided, this directory is located

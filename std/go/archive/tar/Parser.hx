@@ -4,4 +4,6 @@ package go.archive.tar;
 @:go.Type({ name: "parser", instanceName: "tar.parser", imports: ["archive/tar"] })
 extern class Parser {
 
+    function new();
+
 }

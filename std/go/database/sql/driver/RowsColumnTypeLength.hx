@@ -19,7 +19,7 @@ extern typedef RowsColumnTypeLength = {
 
     @:native("Close") function close(): (go.Error);
     @:go.Tuple("length", "ok") @:native("ColumnTypeLength") function columnTypeLength(index: go.GoInt): (go.Tuple<{ length: go.Int64, ok: Bool }>);
-    @:native("Columns") function columns(): (go.Slice<std.String>);
+    @:native("Columns") function columns(): (go.Slice<String>);
     @:native("Next") function next(dest: go.Slice<go.database.sql.driver.Value>): (go.Error);
 
 }

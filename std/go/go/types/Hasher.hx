@@ -9,6 +9,8 @@ package go.go.types;
 @:go.Type({ name: "Hasher", instanceName: "types.Hasher", imports: ["go/types"] })
 extern class Hasher {
 
+    function new();
+
     @:native("Equal") function equal(x: go.go.types.Type, y: go.go.types.Type): (Bool);
     @:native("Hash") function hash(h: go.Pointer<go.hash.maphash.Hash>, t: go.go.types.Type): Void;
 

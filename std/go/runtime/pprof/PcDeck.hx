@@ -4,4 +4,6 @@ package go.runtime.pprof;
 @:go.Type({ name: "pcDeck", instanceName: "pprof.pcDeck", imports: ["runtime/pprof"] })
 extern class PcDeck {
 
+    function new();
+
 }

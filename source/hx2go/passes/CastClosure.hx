@@ -52,7 +52,8 @@ class CastClosure extends CompilerPass {
                 for (i in 0...params.length) {
                     var new_p = params[i];
                     var old_p = e_params[i];
-                    new_p.name = (old_p.name == null || old_p.name == "") ? '_hx_carg$i' : old_p.name;
+
+                    new_p.name = (new_p.name == null || new_p.name == "") ? '_hx_carg$i' : Context.sanitiseString(new_p.name);
 
                     var v: HxbVar = new HxbVar(
                         -1,
@@ -71,7 +72,7 @@ class CastClosure extends CompilerPass {
                     var maybeNullArg: HxbTypedExpr = null;
                     if (TypeHelper.compare(new_p.t, old_p.t)) maybeNullArg = e;
                     else maybeNullArg = ExprHelper.createCast(e, old_p.t);
-                    
+
                     if (old_p.opt && new_p.opt) {
                         // handle propagation of optional argument nullability
                         var optArgName = new_p.name + hx2go.writers.ClassWriter.defaultArgSuffix;
@@ -113,14 +114,17 @@ class CastClosure extends CompilerPass {
                 }), to, null);
 
                 var decl = new HxbTypedExpr(TVar(srcVar, e), null, null);
+                var nilGuard = ExprHelper.createUntyped('if {0} == nil { return nil }', [ new HxbTypedExpr(TLocal(srcVar), e.t, null) ]);
                 var iife = new HxbTypedExpr(TFunction({
                     args: [],
                     expr: new HxbTypedExpr(TBlock([
                         decl,
+                        nilGuard,
                         new HxbTypedExpr(TReturn(closure), null, null)
                     ]), null, null),
                     t: expr.t,
                 }), TFun([], expr.t), null);
+
                 expr.expr = TCall(iife, []);
                 context.submitNode(decl, true);
             }
@@ -142,7 +146,8 @@ class CastClosure extends CompilerPass {
 
                 for (i in 0...params.length) {
                     var p = params[i];
-                    var pname = (p.name == null || p.name == "") ? '_hx_carg$i' : p.name;
+                    var pname = (p.name == null || p.name == "") ? '_hx_carg$i' : Context.sanitiseString(p.name);
+                    p.name = pname;
 
                     var v = new HxbVar(-1, pname, VUser(TVOArgument), 0, [], null, p.t);
                     new_params.push(v);
@@ -187,12 +192,15 @@ class CastClosure extends CompilerPass {
                     t: ret,
                 }), to, null);
 
+                var unwrapped = ExprHelper.createUntyped('HxFuncAs({0}, {1})', [new HxbTypedExpr(TLocal(srcVar), e.t, null), closure]);
+                unwrapped.t = to;
+
                 var decl = new HxbTypedExpr(TVar(srcVar, e), null, null);
                 var iife = new HxbTypedExpr(TFunction({
                     args: [],
                     expr: new HxbTypedExpr(TBlock([
                         decl,
-                        new HxbTypedExpr(TReturn(closure), null, null)
+                        new HxbTypedExpr(TReturn(unwrapped), null, null)
                     ]), null, null),
                     t: expr.t,
                 }), TFun([], expr.t), null);

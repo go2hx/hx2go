@@ -33,35 +33,57 @@ class Bucket<K, T> {
 }
 
 class ObjectMap<K:{}, T> implements haxe.Constraints.IMap<K, T> {
+
 	var h:go.Map<go.UIntPtr, Bucket<K, T>>;
+	var valueIds:Null<go.Map<Dynamic, go.UIntPtr>>;
+	var nextValueId:go.UIntPtr = 1;
 
 	public function new():Void {
 		h = new go.Map<go.UIntPtr, Bucket<K, T>>();
 	}
 
-	static inline function id(key:Dynamic):go.UIntPtr {
-		return go.Reflect.valueOf(key).pointer();
+	function id(key:Dynamic):go.UIntPtr {
+		var v = go.Reflect.valueOf(key);
+		if (!v.isValid()) {
+			return go.Syntax.code("uintptr(0)");
+		}
+
+		var kind = v.kind();
+		if (kind == go.Reflect.func || kind == go.Reflect.map || kind == go.Reflect.slice || kind == go.Reflect.ptr) {
+			return v.pointer();
+		}
+
+		var k:Dynamic = v.comparable() ? key : Std.string(key);
+		if (valueIds == null) {
+			valueIds = new go.Map<Dynamic, go.UIntPtr>();
+		}
+
+		if (!valueIds.exists(k)) {
+			valueIds.set(k, nextValueId++);
+		}
+
+		return valueIds.get(k);
 	}
 
 	public function set(key:K, value:T):Void {
-		@:privateAccess h.set(id(key), {key: key, value: value});
+		h.set(id(key), {key: key, value: value});
 	}
 
 	public function get(key:K):Null<T> {
-		if (!@:privateAccess h.exists(id(key)))
-			return null;
-		return @:privateAccess h.get(id(key)).value;
+		final obj = h.get(id(key));
+		return obj?.value;
 	}
 
 	public function exists(key:K):Bool {
-		return @:privateAccess h.exists(id(key));
+		return h.exists(id(key));
 	}
 
 	public function remove(key:K):Bool {
 		var k = id(key);
-		if (!@:privateAccess h.exists(k))
+		if (!h.exists(k))
 			return false;
-		@:privateAccess h.remove(k);
+
+		h.remove(k);
 		return true;
 	}
 
@@ -100,7 +122,7 @@ class ObjectMap<K:{}, T> implements haxe.Constraints.IMap<K, T> {
 	}
 
 	public function clear():Void {
-		@:privateAccess h.clear();
+		h.clear();
 	}
 
 	public function size():Int {

@@ -4,4 +4,6 @@ package go.crypto.tls;
 @:go.Type({ name: "rsaKeyAgreement", instanceName: "tls.rsaKeyAgreement", imports: ["crypto/tls"] })
 extern class RsaKeyAgreement {
 
+    function new();
+
 }

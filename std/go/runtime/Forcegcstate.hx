@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "forcegcstate", instanceName: "runtime.forcegcstate", imports: ["runtime"] })
 extern class Forcegcstate {
 
+    function new();
+
 }

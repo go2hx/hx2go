@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "sysmontick", instanceName: "runtime.sysmontick", imports: ["runtime"] })
 extern class Sysmontick {
 
+    function new();
+
 }

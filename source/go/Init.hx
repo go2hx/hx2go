@@ -10,12 +10,42 @@ import haxe.macro.Context;
 import haxe.Timer;
 import haxe.io.Path;
 import haxe.hxb.WriterConfig;
-import sys.io.Process;
 
 class Init {
-	@:persistent static var builtLibs = [];
+	@:persistent static var builtLibs = "";
+	static final targetVars = ["GOOS" => "go-os", "GOARCH" => "go-arch"];
+
+	static function restoreHostEnv():Void {
+		for (name in targetVars.keys()) {
+			var key = 'HX2GO_HOST_$name';
+			var saved = Sys.getEnv(key);
+
+			if (saved == null) {
+				Sys.putEnv(key, ":" + (Sys.getEnv(name) ?? ""));
+			} else {
+				Sys.putEnv(name, saved.substr(1));
+			}
+		}
+	}
+
+	static function applyTargetEnv():Void {
+		for (name => define in targetVars) {
+			var value = Context.definedValue(define);
+			if (value == null) {
+				continue;
+			}
+
+			if (value == "1" || value == "") {
+				fail('-D $define needs a value, e.g. -D $define=${name == "GOOS" ? "windows" : "arm64"}');
+			}
+
+			Sys.putEnv(name, value);
+		}
+	}
+
 	// --macro go.Init.addStd()
 	public static function addStd() {
+		restoreHostEnv();
 		if (!Context.defined("custom-target")) {
 			if (getGoLibs().length > 0) {
 				Context.warning("-D go-lib has no effect outside the Go target", Context.currentPos());
@@ -31,9 +61,7 @@ class Init {
 		var pathstd = Path.join([ path, 'std' ]);
 		Compiler.addClassPath(pathstd);
 
-		var relativeOutput = Compiler.getOutput();
-		var root = Sys.getCwd();
-		var absoluteOutput = Path.join([ root, relativeOutput ]);
+		var absoluteOutput = FileSystem.absolutePath(Compiler.getOutput());
 
 		var librariesOutput = Path.join([ absoluteOutput, "libs" ]);
 		if (!FileSystem.exists(librariesOutput)) {
@@ -41,19 +69,27 @@ class Init {
 		}
 		Compiler.addClassPath(librariesOutput);
 
+		var sourceOutput = Path.join([absoluteOutput, "main"]);
+		var newGoMod = initGoMod(sourceOutput, pathstd);
+
 		var libraries = getGoLibs();
-		if (libraries.length > 0 && builtLibs.join("+") != libraries.join("+")) {
+		var platform = '${Context.definedValue("go-os") ?? ""}/${Context.definedValue("go-arch") ?? ""}';
+		var libKey = libraries.concat([platform]).join("+");
+		if (libraries.length > 0 && builtLibs != libKey) {
 
 			var libset = libraries.copy();
 			libset.sort((a, b) -> a > b ? 1 : -1);
-			var libCache = libset.join("\n");
+			var libCache = libset.concat([platform]).join("\n");
 			var libCachePath = Path.join([librariesOutput, ".libset"]);
 			var prevLibCache = FileSystem.exists(libCachePath) ? File.getContent(libCachePath) : "";
 			var forceRebuild = rebuildBool(path, false);
-			if (!forceRebuild && prevLibCache == libCache) {
-				builtLibs = libraries;
-				return;
+
+			if (newGoMod || prevLibCache != libCache) {
+				applyTargetEnv();
+				addGoLibs(sourceOutput, libraries);
+				restoreHostEnv();
 			}
+
 			var externDir = Path.join([path, "hx2go-extern"]);
 			if (!FileSystem.exists(externDir)) {
 				fail('hx2go-extern submodule not found at $externDir — run: git submodule update --init hx2go-extern');
@@ -64,15 +100,20 @@ class Init {
 				var oldCwd = Sys.getCwd();
 				Sys.setCwd(externDir);
 				var code = Sys.command("haxe", ["Compile.hxml"]);
-				Sys.setCwd(oldCwd);
+				Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
 				if (code != 0)
 					Sys.exit(code);
 			}
-			var code = Sys.command(bin, libraries.concat(["-genfile", Path.join([pathstd, "gen"]), librariesOutput, Sys.getCwd()]));
+			var externArgs = libraries.concat(["-moddir", sourceOutput, "-genfile", Path.join([pathstd, "gen"]), librariesOutput, Sys.getCwd()]);
+			if (Context.defined("go-cgo"))
+				externArgs.unshift("-cgo");
+			applyTargetEnv();
+			var code = Sys.command(bin, externArgs);
+			restoreHostEnv();
 			if (code != 0)
 				Sys.exit(code);
 			File.saveContent(libCachePath, libCache);
-			builtLibs = libraries;
+			builtLibs = libKey;
 		}
 	}
 
@@ -109,6 +150,62 @@ class Init {
 			i++;
 		}
 		return libs;
+	}
+
+	static function goPackage():String {
+		var goPackage = Context.definedValue("go-package") ?? "main";
+		if (goPackage == "1" || goPackage == "")
+			fail("-D go-package needs a package name, e.g. -D go-package=mypackage");
+		return goPackage;
+	}
+
+	static function initGoMod(sourceOutput:String, std:String):Bool {
+		var goMod = Path.join([sourceOutput, "go.mod"]);
+		if (FileSystem.exists(goMod))
+			return false;
+		FileSystem.createDirectory(sourceOutput);
+		// copy over std's go.mod to source's output
+		File.copy(Path.join([std, "go.mod"]), goMod);
+		File.copy(Path.join([std, "go.sum"]), Path.join([sourceOutput, "go.sum"]));
+		if (Sys.command("go", ["-C", sourceOutput, "mod", "edit", "-module=" + goPackage()]) != 0)
+			fail('cannot create $goMod');
+		return true;
+	}
+
+	static function addGoLibs(sourceOutput:String, libs:Array<String>) {
+		var pkgs = [];
+		var gets = [];
+		for (lib in libs) {
+			// specify @version_tag
+			var parts = lib.split("@");
+			var libName = StringTools.replace(parts[0], "/...", "");
+
+			// if lib@version 
+			// or lib/... missing from go.mod
+			if (parts.length > 1 || (libName != parts[0] && getCommandOutput(sourceOutput, ["list", "-mod=mod", "-e", parts[0]], false) == ""))
+				gets.push(lib);
+			pkgs.push(parts[0]);
+		}
+
+		if (gets.length > 0 && Sys.command("go", ["-C", sourceOutput, "get"].concat(gets)) != 0) {
+			fail('go get ${gets.join(" ")} failed');
+		}
+		// adds missing packages, fail on reported errors
+		var errors = getCommandOutput(sourceOutput, ["list", "-mod=mod", "-e", "-deps", "-f", "{{if .Error}}{{.ImportPath}}: {{.Error}}{{end}}"].concat(pkgs));
+		if (errors != "")
+			fail(errors);
+	}
+
+	static function getCommandOutput(sourceOutput:String, args:Array<String>, printStderr = true):String {
+		args = ["-C", sourceOutput].concat(args);
+		Sys.println("go " + args.join(" "));
+		var proc = new sys.io.Process("go", args);
+		var out = proc.stdout.readAll().toString();
+		var err = proc.stderr.readAll().toString();
+		if (printStderr)
+			Sys.print(err);
+		proc.close();
+		return StringTools.trim(out);
 	}
 	// --custom-target go=output
 	public static function init() {
@@ -149,15 +246,13 @@ class Init {
 			supportsAtomics: true
 		};
 
-		var relativeOutput = Compiler.getOutput();
 		var root = Sys.getCwd();
-		var absoluteOutput = Path.join([ root, relativeOutput ]);
+		var absoluteOutput = FileSystem.absolutePath(Compiler.getOutput());
 
 		var archiveOutput = Path.join([ absoluteOutput, "target.hxb" ]);
 		var resOutput = Path.join([ absoluteOutput, "resources" ]);
 		var librariesOutput = Path.join([ absoluteOutput, "libs" ]);
 		var sourceOutput = Path.join([ absoluteOutput, "main" ]);
-		var goModOutput = Path.join([ absoluteOutput, "main", "go.mod" ]);
 
 		if (!FileSystem.exists(absoluteOutput)) {
 			FileSystem.createDirectory(absoluteOutput);
@@ -198,24 +293,14 @@ class Init {
 				fail("cannot find HXB! something went wrong, perhaps the onAfterGenerate callback fired too early?");
 			}
 
-			if (!FileSystem.exists(sourceOutput)) {
-				FileSystem.createDirectory(sourceOutput);
-			}
-
-			if (!FileSystem.exists(goModOutput)) {
-				var ps = new Process("go", ["-C", sourceOutput, "mod", "init", "main"]);
-				ps.exitCode(true);
-				ps.close();
-				// set version
-				var ps = new Process("go", ["-C", sourceOutput, "mod", "edit", "-go=1.26.0"]);
-				ps.exitCode(true);
-				ps.close();
-			}
+			var goPackage = goPackage();
+			var noEntry = Context.defined("go-no-entry");
 
 			final mainClass = Compiler.getConfiguration().mainClass;
 			final mainClassName = mainClass.pack.length > 0 ? '${mainClass.pack.join(".")}.${mainClass.name}' : '${mainClass.name}';
 
 			var singleFile = Context.defined("go-single-file");
+			var profileEnabled = Context.defined("go-profile");
 			var sourcelineComments = Context.defined("go-sourceline-comments");
 			var sourcemaps = !Context.defined("go-no-sourcemap");
 			var times = Context.defined("go-times");
@@ -249,24 +334,54 @@ class Init {
 						var code = Sys.command('haxe Bootstrap.hxml -D go-no-rebuild');
 						if (code != 0)
 							fail('bootstrap failed, $bin might be stale');
-						Sys.setCwd(root);
+						Sys.setCwd(Path.removeTrailingSlashes(root));
 					}
-					var args = [archiveOutput, sourceOutput, mainClassName, singleFile ? "1" : "0", sourcelineComments ? "1" : "0", res, times ? "1" : "0", codegenVersion, disableIncrementalCache ? "1" : "0", sourcemaps ? "1" : "0"];
+					var args = [archiveOutput, sourceOutput, mainClassName, singleFile ? "1" : "0", sourcelineComments ? "1" : "0", res, times ? "1" : "0", codegenVersion, disableIncrementalCache ? "1" : "0", sourcemaps ? "1" : "0", goPackage, noEntry ? "1" : "0", profileEnabled ? "1" : "0"];
 					var code = Sys.command(bin, args);
 					if (code != 0)
 						fail("compiler failed");
 				} else {
 					final bin = Path.join(["Compile-eval.hxml"]);
-					var args = [bin, archiveOutput, sourceOutput, mainClassName, singleFile ? "1" : "0", sourcelineComments ? "1" : "0", res, times ? "1" : "0", codegenVersion, disableIncrementalCache ? "1" : "0", sourcemaps ? "1" : "0"];
+					var args = [bin, archiveOutput, sourceOutput, mainClassName, singleFile ? "1" : "0", sourcelineComments ? "1" : "0", res, times ? "1" : "0", codegenVersion, disableIncrementalCache ? "1" : "0", sourcemaps ? "1" : "0", goPackage, noEntry ? "1" : "0", profileEnabled ? "1" : "0"];
 					var oldCwd = Sys.getCwd();
 					Sys.setCwd(path);
 					var code = Sys.command("haxe", args);
-					Sys.setCwd(oldCwd);
+					Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
 					if (code != 0)
 						fail("compiler(eval) failed");
 				}
 			}
+
+			applyTargetEnv();
+
+			if (!Context.defined("no-compilation")) {
+				if (Context.defined("go-build")) {
+					goBuild(sourceOutput);
+				}
+
+				if (Context.defined("go-run")) {
+					runGo(["-C", sourceOutput, "run", "."]);
+				}
+			}
 		});
+	}
+
+	static function goBuild(sourceOutput:String):Void {
+		var args = ["-C", sourceOutput, "build"];
+		var out = Context.definedValue("go-build");
+		if (out != "1" && out != "") {
+			args.push("-o");
+			args.push(FileSystem.absolutePath(out));
+		}
+
+		runGo(args.concat(["."]));
+	}
+
+	static function runGo(args:Array<String>):Void {
+		var code = Sys.command("go", args);
+		if (code != 0) {
+			Sys.exit(code);
+		}
 	}
 
 	static function addCustomDefines() {
@@ -282,6 +397,11 @@ class Init {
 		Compiler.registerCustomDefine({
 			define: "go-lib=",
 			doc: "automatic extern generation of a given Go library",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-cgo",
+			doc: "run cgo during -D go-lib extern generation",
 			platforms: [CustomTarget("go")],
 		});
 		Compiler.registerCustomDefine({
@@ -307,6 +427,36 @@ class Init {
 		Compiler.registerCustomDefine({
 			define: "go-no-cache",
 			doc: "disables the incremental cache",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-package=",
+			doc: "name of the generated Go package (and go.mod module), instead of main",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-no-entry",
+			doc: "do not emit func main(); the package boots itself with func init()",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-os=",
+			doc: "target operating system, sets GOOS for go-lib externs and --cmd",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-arch=",
+			doc: "target architecture, sets GOARCH for go-lib externs and --cmd",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-build",
+			doc: "run go build on the output, -D go-build=path sets the executable path",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-run",
+			doc: "run go run on the output",
 			platforms: [CustomTarget("go")],
 		});
 		// register custom metadata
@@ -348,6 +498,16 @@ class Init {
 		Compiler.registerCustomMetadata({
 			metadata: "vtableTag",
 			doc: "Go struct tag on VTable field",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomMetadata({
+			metadata: "go.WasmImport",
+			doc: "Import a static extern function from the wasm host: @:go.WasmImport(\"module\", \"name\")",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomMetadata({
+			metadata: "go.WasmExport",
+			doc: "Export a static function to the wasm host: @:go.WasmExport(\"name\")",
 			platforms: [CustomTarget("go")],
 		});
 	}

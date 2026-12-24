@@ -63,6 +63,8 @@ package go.text.tabwriter;
 @:go.Type({ name: "Writer", instanceName: "tabwriter.Writer", imports: ["text/tabwriter"] })
 extern class Writer {
 
+    function new();
+
     /**
         Flush should be called after the last call to [Writer.Write] to ensure
         that any data buffered in the [Writer] is written to output. Any

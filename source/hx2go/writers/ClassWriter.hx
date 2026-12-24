@@ -41,16 +41,11 @@ class ClassWriter extends WriterImpl {
     }
 
     public function writeClass(cls: HxbClass): OutputBuffer {
-
         writer.context.resolve({ pack: ['go', 'haxe'], name: "HxClass", moduleName: "HxClass" });
 
         var buf = new OutputBuffer();
 
-        if (hx2go.Context.isConstGenericTemplate(cls)) {
-            return buf;
-        }
-
-        if (cls.flags & HxbClassFlag.CExtern != 0) {
+        if (cls.flags & HxbClassFlag.CExtern != 0 || writer.context.isGenericTemplate(cls)) {
             // write RTTI
             buf.add('');
             buf.add('var ${StringConversions.typePathClassInstanceName(cls.path)}_RTTI = Hx_Obj_go_haxe_hxclass_CreateInstance(');
@@ -82,15 +77,20 @@ class ClassWriter extends WriterImpl {
         var isInterface = cls.flags & HxbClassFlag.CInterface != 0;
         var fieldNames: Array<String> = [];
         var firstSuper: Null<HxbClass> = null;
+        var externFields: Map<String, String> = [];
 
         while (current != null) {
             for (f in current.fields) {
+                if (current.flags & HxbClassFlag.CExtern != 0 && !externFields.exists(f.name)) {
+                    externFields.set(f.name, nativeName(f) ?? f.name);
+                }
+
                 if (fields.exists(f.name)) {
                     continue;
                 }
 
                 if (shouldGenVar(f) && !fieldNames.contains(f.name)) {
-                        fieldNames.push(f.name);
+                    fieldNames.push(f.name);
                 }
 
                 if (!f.kind.match(KMethod(_))) {
@@ -119,6 +119,8 @@ class ClassWriter extends WriterImpl {
                 break;
             }
 
+            var isExtern = (current.flags & HxbClassFlag.CExtern) != 0;
+
             if (firstSuper == null) {
                 firstSuper = current;
             }
@@ -145,7 +147,9 @@ class ClassWriter extends WriterImpl {
                 vtables.push('obj.${StringConversions.typePathClassInstanceName(current.path)}.${writer.context.resolvedInstanceName(iface.t)}.VTable = obj');
             }
 
-            vtables.push('obj.${StringConversions.typePathClassInstanceName(current.path)}.VTable = obj');
+            if (!isExtern) {
+                vtables.push('obj.${StringConversions.typePathClassInstanceName(current.path)}.VTable = obj');
+            }
         }
 
         var vt = StringConversions.typePathClassVTableName(cls.path);
@@ -193,13 +197,13 @@ class ClassWriter extends WriterImpl {
             }
 
             for (f in fields) {
-                if (f.flags & (HxbClassFieldFlag.CfExtern | HxbClassFieldFlag.CfGeneric) != 0) {
+                if (f.flags & (HxbClassFieldFlag.CfExtern | HxbClassFieldFlag.CfGeneric) != 0 || externFields.exists(f.name)) {
                     continue;
                 }
 
                 var vBuf = new OutputBuffer();
                 var fTypes = writeFunctionArgs(f.type,f);
-
+                
                 vBuf.addInline('${StringConversions.nameToFieldName(f.name)}(');
                 vBuf.addBufferInline(fTypes.buf);
                 vBuf.addInline(')');
@@ -221,7 +225,7 @@ class ClassWriter extends WriterImpl {
         buf.add('type ${StringConversions.typePathClassInstanceName(cls.path)} struct {');
 
         if (cls.superClass != null) {
-            buf.add(writer.context.resolvedInstanceName(cls.superClass.t), 1);
+            buf.add(writer.types.writeModuleType(cls.superClass.t, cls.superClass.params, true), 1);
         }
 
         var queue =  cls.interfaces.filter(i -> !hasInterfaces.exists(i.t.dotPath()));
@@ -241,6 +245,7 @@ class ClassWriter extends WriterImpl {
             }
 
             buf.add(ifName, 1);
+
             vtables.push('obj.${ifName}.VTable = obj');
         }
 
@@ -268,7 +273,8 @@ class ClassWriter extends WriterImpl {
             var fRes: { name: String, type: HxbType } = switch f.kind {
                 case _ if (!shouldGenVar(f)): continue;
                 case KVar(_): { name: StringConversions.nameToFieldName(f.name), type: f.type };
-                case KMethod(MethDynamic): { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: appendThis(f.type, cls) };
+                case KMethod(MethDynamic) if (!ancestorHasDynamic(cls, f.name)): 
+                    { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: f.type };
                 case _: continue;
             }
 
@@ -321,7 +327,16 @@ class ClassWriter extends WriterImpl {
             buf.add('obj := &${StringConversions.typePathClassInstanceName(cls.path)}{}', 1);
 
             if (cls.superClass != null) {
-                buf.add('obj.${writer.context.resolvedInstanceName(cls.superClass.t)} = *${writer.context.resolvedInstanceName(cls.superClass.t)}_CreateEmptyInstance()', 1);
+                var superClassMod = writer.context.resolve(cls.superClass.t);
+                if (superClassMod != null) {
+                    switch superClassMod {
+                        case MClass(x):
+                            if (x.flags & HxbClassFlag.CExtern == 0) {
+                                buf.add('obj.${writer.context.resolvedInstanceName(cls.superClass.t)} = *${writer.context.resolvedInstanceName(cls.superClass.t)}_CreateEmptyInstance()', 1);
+                            }
+                        case _:
+                    }
+                }
             }
 
             if (!canOmitVTable) {
@@ -334,9 +349,9 @@ class ClassWriter extends WriterImpl {
                     continue;
                 }
 
-                var signature = writeFunctionArgs(appendThis(f.field.type, f.inst), f.field);
+                var signature = writeFunctionArgs(f.field.type, f.field);
                 var ret = signature.returnType == TVoid ? "" : writer.types.writeHxbType(signature.returnType).toString();
-                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret ${writer.exprs.writeExpr(f.field.expr.expr, true)}', 1);
+                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret { this := obj; _ = this; ${writer.exprs.writeExpr(f.field.expr.expr, true)} }', 1);
             }
 
             for (v in vtables) {
@@ -386,6 +401,7 @@ class ClassWriter extends WriterImpl {
                     buf.addBuffer(writer.exprs.writeExpr(cls.constructor.expr.expr, true), 1);
                     buf.add('');
                 }
+
                 buf.addBufferInline(ctor.wrapperEnd);
                 buf.add('}');
             }
@@ -420,8 +436,14 @@ class ClassWriter extends WriterImpl {
             buf.add('return ${StringConversions.typePathClassInstanceName(cls.path)}_RTTI', 1);
             buf.add('}');
 
+            var instanceName = StringConversions.typePathClassInstanceName(cls.path);
+            buf.add('');
+            buf.add('func (this *$instanceName) Hx_As_$instanceName() *$instanceName {');
+            buf.add('return this', 1);
+            buf.add('}');
+
             for (f in cls.fields.filter(f -> f.kind.match(KMethod(_)))) {
-                var res = writeMemberClassField(f, cls);
+                var res = writeMemberClassField(f, cls, externFields.get(f.name));
                 if (res.isEmpty()) {
                     continue;
                 }
@@ -458,6 +480,24 @@ class ClassWriter extends WriterImpl {
         }
 
         return buf;
+    }
+
+    function ancestorHasDynamic(cls: HxbClass, name: String): Bool {
+        var sup = cls.superClass;
+        while (sup != null) {
+            var supCls = switch writer.context.resolve(sup.t) {
+                case MClass(c): c;
+                case _: return false;
+            }
+
+            if (supCls.fields.filter(f -> f.name == name && f.kind.match(KMethod(MethDynamic))).length != 0) {
+                return true;
+            }
+
+            sup = supCls.superClass;
+        }
+
+        return false;
     }
 
     public function writeStaticFieldPtrClosure(cls: HxbClass): OutputBuffer {
@@ -515,7 +555,7 @@ class ClassWriter extends WriterImpl {
     }
 
     public function writeStaticClassField(field: HxbClassField, cls: HxbClass): OutputBuffer {
-        if (field.flags & HxbClassFieldFlag.CfExtern != 0) {
+        if (field.flags & HxbClassFieldFlag.CfExtern != 0 && metaStrings(field, ":go.WasmImport") == null) {
             return new OutputBuffer();
         }
 
@@ -529,12 +569,13 @@ class ClassWriter extends WriterImpl {
         }
     }
 
-    public function writeMemberClassField(field: HxbClassField, cls: HxbClass): OutputBuffer {
+    public function writeMemberClassField(field: HxbClassField, cls: HxbClass, ?externName: String): OutputBuffer {
         if (field.flags & HxbClassFieldFlag.CfGeneric != 0) {
             return new OutputBuffer();
         }
+
         return switch field.kind {
-            case KMethod(kind): writeMemberClassFunction(field, kind, cls);
+            case KMethod(kind): writeMemberClassFunction(field, kind, cls, externName);
             case KVar(read, write): writeMemberClassVar(field, read, write, cls);
         }
     }
@@ -616,7 +657,7 @@ class ClassWriter extends WriterImpl {
                                         wrapperStart.addInline('\nif (${warg.name} != nil) {\n ');
                                         wrapperStart.addInline('    ${oarg.name} = HxConvert[${writer.types.writeHxbType(oarg.t)}](${warg.name})\n');
                                         wrapperStart.addInline('} else {\n');
-                                        if (tf.args[idx].value != null) {
+                                        if (tf.args[idx]?.value != null) {
                                             var rhs = writer.exprs.writeExpr(tf.args[idx].value, false).toString();
                                             wrapperStart.addInline('${handleDefaultAssignment(oarg.name, rhs, oarg.t, tf.args[idx].value)}\n');
                                         }
@@ -670,6 +711,21 @@ class ClassWriter extends WriterImpl {
     public function writeStaticClassFunction(field: HxbClassField, kind: HxbMethodKind, cls: HxbClass): OutputBuffer {
         var buf = new OutputBuffer();
         var fTypes = writeFunctionArgs(field.type,field);
+        var name = StringConversions.typePathStaticFieldName(field.name, cls.path);
+
+        var wasmImport = metaStrings(field, ":go.WasmImport");
+        if (wasmImport != null) {
+            buf.add("");
+            buf.add('//go:wasmimport ${wasmImport.join(" ")}');
+            buf.addInline('func $name(');
+            buf.addBufferInline(fTypes.buf);
+            buf.addInline(')');
+            if (fTypes.returnType != TVoid) {
+                buf.addInline(' ');
+                buf.addBufferInline(writer.types.writeHxbType(fTypes.returnType));
+            }
+            return buf;
+        }
 
         if (field.flags & HxbClassFieldFlag.CfExtern != 0 || (cls.flags & HxbClassFlag.CExtern != 0)) {
             return buf;
@@ -681,11 +737,17 @@ class ClassWriter extends WriterImpl {
 
         buf.add("");
 
+        var wasmExport = metaStrings(field, ":go.WasmExport");
+        if (wasmExport != null) {
+            buf.add('//go:wasmexport ${wasmExport[0]}');
+        }
+        
         if (kind == MethDynamic) {
             buf.addInline('var ${StringConversions.typePathStaticFieldName(field.name, cls.path)} = func (');
             buf.addBufferInline(fTypes.buf);
             buf.addInline(') ');
         } else {
+            shouldGoPragma(field, buf);
             buf.addInline('func ${StringConversions.typePathStaticFieldName(field.name, cls.path)}(');
             buf.addBufferInline(fTypes.buf);
             buf.addInline(') ');
@@ -708,6 +770,21 @@ class ClassWriter extends WriterImpl {
         return buf;
     }
 
+    public function shouldGoPragma(field:HxbClassField, buf:OutputBuffer) {
+        var list = field.meta.filter(m -> m.name == ":go.Pragma");
+        if (list.length == 0) {
+            return;
+        }
+        for (m in list) {
+            for (param in m.params) {
+                switch param.expr {
+                    case EConst(CString(s, _)): buf.add('//go:$s');
+                    case _: throw "@:go.Pragma parameters must be String constants";
+                }
+            }
+        }
+    }
+
     public function shouldGenVar(field: HxbClassField): Bool {
         return switch field.kind {
             case KVar(AccCall, AccNormal | AccNo) | KVar(AccNormal | AccNo, AccCall): true;
@@ -724,6 +801,16 @@ class ClassWriter extends WriterImpl {
         && shouldGenVar(f);
     }
 
+    function metaStrings(field: HxbClassField, metaName: String): Null<Array<String>> {
+        var meta = field.meta.filter(m -> m.name == metaName)[0];
+        if (meta == null) return null;
+
+        return [for (e in meta.params) switch e.expr {
+            case EConst(CString(s, _)): s;
+            case _: throw '$metaName parameters must be strings';
+        }];
+    }
+    
     public function writeStaticClassVar(field: HxbClassField, read: HxbVarAccess, write: HxbVarAccess, cls: HxbClass): OutputBuffer {
         var buf = new OutputBuffer();
         if (!isEmittedStaticVar(field, cls)) {
@@ -743,12 +830,14 @@ class ClassWriter extends WriterImpl {
             buf.add('');
             buf.addInline('func Hx_Init_$sfName() $t ');
             buf.addBufferInline(writer.exprs.writeExpr(initExpr, true));
+        } else if (t.toString() == "string") {
+            buf.addInline(' = HxDefault[$t]()');
         }
 
         return buf;
     }
 
-    public function writeMemberClassFunction(field: HxbClassField, kind: HxbMethodKind, cls: HxbClass): OutputBuffer {
+    public function writeMemberClassFunction(field: HxbClassField, kind: HxbMethodKind, cls: HxbClass, ?externName: String): OutputBuffer {
         var buf = new OutputBuffer();
         var fTypes = writeFunctionArgs(field.type, field);
 
@@ -757,7 +846,7 @@ class ClassWriter extends WriterImpl {
         }
 
         buf.add("");
-        buf.addInline('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) ${StringConversions.nameToFieldName(field.name)}(');
+        buf.addInline('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) ${externName ?? StringConversions.nameToFieldName(field.name)}(');
         buf.addBufferInline(fTypes.buf);
         buf.addInline(') ');
 
@@ -769,7 +858,7 @@ class ClassWriter extends WriterImpl {
         if (kind == MethDynamic) {
             buf.add('{');
             if (fTypes.returnType != TVoid) buf.add("return ", 1, false);
-            buf.add('this.${StringConversions.nameToFieldName(field.name)}_Dyn(${["this"].concat(fTypes.args.map(a -> a.name)).join(", ")})', fTypes.returnType != TVoid ? 0 : 1);
+            buf.add('this.${StringConversions.nameToFieldName(field.name)}_Dyn(${fTypes.args.map(a -> a.name).join(", ")})', fTypes.returnType != TVoid ? 0 : 1);
             buf.addInline('}');
         } else {
             if (field.expr?.expr != null) {
@@ -845,6 +934,11 @@ class ClassWriter extends WriterImpl {
         }
 
         return buf;
+    }
+
+    function nativeName(field: HxbClassField): Null<String> {
+        var m = metaStrings(field, ":native");
+        return m == null || m.length == 0 ? null : m[0];
     }
 
     public function writeMemberClassVar(field: HxbClassField, read: HxbVarAccess, write: HxbVarAccess, cls: HxbClass): OutputBuffer {

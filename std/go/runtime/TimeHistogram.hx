@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "timeHistogram", instanceName: "runtime.timeHistogram", imports: ["runtime"] })
 extern class TimeHistogram {
 
+    function new();
+
 }

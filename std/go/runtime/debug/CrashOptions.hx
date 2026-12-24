@@ -8,4 +8,6 @@ package go.runtime.debug;
 @:go.Type({ name: "CrashOptions", instanceName: "debug.CrashOptions", imports: ["runtime/debug"] })
 extern class CrashOptions {
 
+    function new();
+
 }

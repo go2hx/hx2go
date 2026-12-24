@@ -74,6 +74,10 @@ class Reflect {
                     // keep fields backed by an actual struct field
                     return Type.getInstanceFields(c).filter(name ->
                         value.fieldByName(HxDynamic.formatField(name)).isValid());
+
+                case TEnum(_):
+                    return [];
+
                 default:
                     return o.staticFields;
             }
@@ -101,6 +105,7 @@ class Reflect {
         if (f1 == null || f2 == null) {
             return false;
         }
+
         return f1 == f2;
     }
 
@@ -110,7 +115,7 @@ class Reflect {
             return false;
         }
 
-        if (v == null || isEnumValue(value)) {
+        if (v == null || isEnumValue(v)) {
             return false;
         }
 
@@ -208,9 +213,7 @@ class Reflect {
     }
 
     public static function makeVarArgs<T>(f: Array<Dynamic> -> T): Dynamic {
-        return (v: haxe.Rest<Dynamic>) -> {
-            return f(v.toArray());
-        };
+        return go.Syntax.code("func(v ...any) any { return {0}(HxMakeArray[any](v...)) }", f);
     }
 
 }

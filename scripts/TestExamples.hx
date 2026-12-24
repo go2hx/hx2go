@@ -1,15 +1,25 @@
 function main() {
 	for (dir in sys.FileSystem.readDirectory("examples")) {
-		// skip
+		// env vars
+		Sys.putEnv("GOEXPERIMENT", "simd"); // note: may be emulated on some platforms (e.g. apple silicon)
+
+		var args = ["haxe", 'examples/$dir/build.hxml', '--macro', 'include("go")'];
+		// skip for CI
 		switch dir {
-			case "miqt", "gtk", "http_fileserver", "ebiten":
+			case "miqt", "gtk", "http_fileserver", "ebiten", "ssh_client", "bluetooth", "ollama", "tsnet", "go-app", "audio-visualiser":
+				#if compile_only
+				args.push("--no-output");
+				#else
 				continue;
+				#end
 			default:
+				#if compile_only
+				continue;
+				#end
 		}
 		// run
-		var command = 'haxe examples/$dir/build.hxml';
-		Sys.println(command);
-		var code = Sys.command(command);
+		Sys.println(args.join(" "));
+		var code = Sys.command(args.shift(), args);
 		if (code != 0)
 			Sys.exit(code);
 	}

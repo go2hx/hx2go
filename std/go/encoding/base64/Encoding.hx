@@ -11,6 +11,8 @@ package go.encoding.base64;
 @:go.Type({ name: "Encoding", instanceName: "base64.Encoding", imports: ["encoding/base64"] })
 extern class Encoding {
 
+    function new();
+
     /**
         AppendDecode appends the base64 decoded src to dst
         and returns the extended buffer.

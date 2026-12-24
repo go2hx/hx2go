@@ -1,0 +1,91 @@
+name: haxelib-release
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: run smoke test before submitting
+        type: boolean
+        default: true
+      submit:
+        description: submit to haxelib (off = package only)
+        type: boolean
+        default: true
+
+concurrency:
+  group: haxelib-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          submodules: recursive
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+
+      - uses: krdlab/setup-haxe@v2.1.0
+        with:
+          haxe-version: latest
+
+      - name: Check haxelib credentials
+        if: github.event_name != 'workflow_dispatch' || inputs.submit
+        run: |
+          [ -n "$HAXELIB_USER" ] || { echo "::error::HAXELIB_USER is empty"; exit 1; }
+          [ -n "$HAXELIB_PASSWORD" ] || { echo "::error::HAXELIB_PASSWORD is empty"; exit 1; }
+          jq -e --arg u "$HAXELIB_USER" '.contributors | index($u)' haxelib.json > /dev/null \
+            || { echo "::error::HAXELIB_USER is not in haxelib.json contributors"; exit 1; }
+        env:
+          HAXELIB_USER: ${{ secrets.HAXELIB_USER }}
+          HAXELIB_PASSWORD: ${{ secrets.HAXELIB_PASSWORD }}
+
+      - name: Stamp version
+        id: stamp
+        run: |
+          base=$(jq -r .version haxelib.json | cut -d. -f1,2)
+          version="$base.${{ github.run_number }}"
+          note="$(git log -1 --format=%s | head -c 200) ($(git rev-parse --short HEAD))"
+          jq --arg v "$version" --arg n "$note" '.version = $v | .releasenote = $n' haxelib.json > haxelib.tmp
+          mv haxelib.tmp haxelib.json
+          git rev-parse HEAD > .repo-version
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Package
+        run: |
+          { git ls-files --recurse-submodules; echo .repo-version; } \
+            | grep -vE '^(tests|testbed|examples|scripts|\.github|\.vscode|\.zed)/|\.iml$|(^|/)\.git' \
+            | zip -q hx2go.zip -@
+          ls -lh hx2go.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hx2go-${{ steps.stamp.outputs.version }}
+          path: hx2go.zip
+
+      - name: Smoke test packaged lib
+        if: github.event_name != 'workflow_dispatch' || inputs.smoke
+        run: |
+          haxelib install hx2go.zip --always
+          mkdir -p /tmp/smoke && cd /tmp/smoke
+          printf 'function main() {\n    trace("ok");\n}\n' > Main.hx
+          haxe -m Main -L hx2go --custom-target go=out
+          go run -C out/main . | grep ok
+
+      - name: Submit to haxelib
+        if: github.event_name != 'workflow_dispatch' || inputs.submit
+        run: haxelib submit hx2go.zip "$HAXELIB_USER" "$HAXELIB_PASSWORD" --always
+        env:
+          HAXELIB_USER: ${{ secrets.HAXELIB_USER }}
+          HAXELIB_PASSWORD: ${{ secrets.HAXELIB_PASSWORD }}

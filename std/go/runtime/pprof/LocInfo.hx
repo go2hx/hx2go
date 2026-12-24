@@ -4,4 +4,6 @@ package go.runtime.pprof;
 @:go.Type({ name: "locInfo", instanceName: "pprof.locInfo", imports: ["runtime/pprof"] })
 extern class LocInfo {
 
+    function new();
+
 }

@@ -89,7 +89,13 @@ class TypeHelper {
 
         var assertFromAny = emittedGo.match(TDynamicAny | TDynamic(_)) && !wantedGo.match(TDynamicAny | TDynamic(_));
         var adaptClosure = emittedGo.match(TFun(_)) && wantedGo.match(TFun(_));
-        return assertFromAny || adaptClosure;
+        var adaptArray = emittedGo.match(TInst({ name: "Array", pack: [] }, _)) && wantedGo.match(TInst({ name: "Array", pack: [] }, _));
+        var adaptClass = switch [emittedGo, wantedGo] {
+            case [TInst(a, _), TInst(b, _)]: a.name != "Array" && b.name != "Array" && a.dotPath() != b.dotPath();
+            case _: false;
+        }
+
+        return assertFromAny || adaptClosure || adaptArray || adaptClass;
     }
 
     public static function follow(context: Context, type: HxbType, getNullElem:Bool=true): HxbType {

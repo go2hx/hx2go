@@ -17,4 +17,6 @@ package go.hash.maphash;
 @:go.Type({ name: "Seed", instanceName: "maphash.Seed", imports: ["hash/maphash"] })
 extern class Seed {
 
+    function new();
+
 }

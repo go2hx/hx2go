@@ -7,6 +7,8 @@ package go.testing;
 @:go.Type({ name: "PB", instanceName: "testing.PB", imports: ["testing"] })
 extern class PB {
 
+    function new();
+
     /**
         Next reports whether there are more iterations to execute.
     **/

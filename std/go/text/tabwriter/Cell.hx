@@ -4,4 +4,6 @@ package go.text.tabwriter;
 @:go.Type({ name: "cell", instanceName: "tabwriter.cell", imports: ["text/tabwriter"] })
 extern class Cell {
 
+    function new();
+
 }

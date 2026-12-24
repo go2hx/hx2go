@@ -12,6 +12,17 @@ package go.net.http;
 extern class Fcgi {
 
     /**
+        ErrConnClosed is returned by Read when a handler attempts to read the body of
+        a request after the connection to the web server has been closed.
+    **/
+    @:native("ErrConnClosed") static var errConnClosed: go.Error;
+    /**
+        ErrRequestAborted is returned by Read when a handler attempts to read the
+        body of a request that has been aborted by the web server.
+    **/
+    @:native("ErrRequestAborted") static var errRequestAborted: go.Error;
+
+    /**
         ProcessEnv returns FastCGI environment variables associated with the request r
         for which no effort was made to be included in the request itself - the data
         is hidden in the request's context. As an example, if REMOTE_USER is set for a

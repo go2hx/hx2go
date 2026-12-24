@@ -4,4 +4,6 @@ package go.go.token;
 @:go.Type({ name: "tree", instanceName: "token.tree", imports: ["go/token"] })
 extern class Tree {
 
+    function new();
+
 }

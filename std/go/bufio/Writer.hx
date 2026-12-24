@@ -12,6 +12,8 @@ package go.bufio;
 @:go.Type({ name: "Writer", instanceName: "bufio.Writer", imports: ["bufio"] })
 extern class Writer {
 
+    function new();
+
     /**
         Available returns how many bytes are unused in the buffer.
     **/

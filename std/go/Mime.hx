@@ -6,8 +6,15 @@ package go;
 @:go.Type({ name: "mime", instanceName: "mime.mime", imports: ["mime"] })
 extern class Mime {
 
-    @:native("BEncoding") static var bEncoding: go.mime.WordEncoder;
-    @:native("QEncoding") static var qEncoding: go.mime.WordEncoder;
+    @:native("BEncoding") static final bEncoding: go.mime.WordEncoder;
+    @:native("QEncoding") static final qEncoding: go.mime.WordEncoder;
+
+    /**
+        ErrInvalidMediaParameter is returned by [ParseMediaType] if
+        the media type value was found but there was an error parsing
+        the optional parameters
+    **/
+    @:native("ErrInvalidMediaParameter") static var errInvalidMediaParameter: go.Error;
 
     /**
         AddExtensionType sets the MIME type associated with

@@ -4,4 +4,6 @@ package go.debug.gosym;
 @:go.Type({ name: "sym", instanceName: "gosym.sym", imports: ["debug/gosym"] })
 extern class Sym_ {
 
+    function new();
+
 }

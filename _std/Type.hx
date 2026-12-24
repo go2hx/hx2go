@@ -69,11 +69,13 @@ class Type {
 	}
 
 	public static function getClassName(c:Class<Dynamic>):String {
-		return untyped c.name;
+		var cls:go.haxe.HxClass = cast c;
+		return cls?.name;
 	}
 
 	public static function getEnumName(e:Enum<Dynamic>):String {
-		return untyped e.name;
+		var enm:go.haxe.HxEnum = cast e;
+		return enm?.name;
 	}
 
 	public static function resolveClass(name:String):Null<Class<Dynamic>> {
@@ -206,7 +208,12 @@ class Type {
 	}
 
 	public static function enumEq<T:EnumValue>(a:T, b:T):Bool {
-		return HxDynamic.equals(a, b);
+		final fast:Int = go.Syntax.code("HxEnumEqFast({0}, {1})", a, b);
+		if (fast == -1) {
+			return HxDynamic.equals(a, b);
+		}
+
+		return fast == 1;
 	}
 
 	public static function enumConstructor(e:EnumValue):String {
@@ -215,11 +222,11 @@ class Type {
 	}
 
 	public static function enumParameters(e:EnumValue):Array<Dynamic> {
-		return untyped e.enumParams();
+		return go.Syntax.code('any({0}).(hxEnumValue).Hx_Field_enumParams()', e);
 	}
 
 	public static function enumIndex(e:EnumValue):Int {
-		return untyped e.enumIndex();
+		return go.Syntax.code('any({0}).(hxEnumValue).Hx_Field_enumIndex()', e);
 	}
 
 	public static function allEnums<T>(e:Enum<T>):Array<T> {

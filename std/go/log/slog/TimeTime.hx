@@ -4,4 +4,6 @@ package go.log.slog;
 @:go.Type({ name: "timeTime", instanceName: "slog.timeTime", imports: ["log/slog"] })
 extern class TimeTime {
 
+    function new();
+
 }

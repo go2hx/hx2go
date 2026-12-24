@@ -7,6 +7,13 @@ package go.encoding;
 extern class Hex {
 
     /**
+        ErrLength reports an attempt to decode an odd-length input
+        using [Decode] or [DecodeString].
+        The stream-based Decoder returns [io.ErrUnexpectedEOF] instead of ErrLength.
+    **/
+    @:native("ErrLength") static var errLength: go.Error;
+
+    /**
         AppendDecode appends the hexadecimally decoded src to dst
         and returns the extended buffer.
         If the input is malformed, it returns the partially decoded src and an error.

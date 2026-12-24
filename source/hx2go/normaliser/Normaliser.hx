@@ -19,7 +19,7 @@ class Normaliser {
         new Normaliser(context).processExpr(expr, scope, null);
     }
 
-    private var context: Context;
+    @:allow(hx2go.normaliser.Semantics) private var context: Context;
     private var labelId: Int = 0;
     private var loopLabels: haxe.ds.ObjectMap<HxbTypedExpr, String> = new haxe.ds.ObjectMap();
 
@@ -60,6 +60,16 @@ class Normaliser {
 
         var exprSigned = Semantics.getIntegerSigned(left.t);
         var opSigned = op != OpUShr;
+        var is32 = left.t != null && left.t.match(TInt | TAbstract({ name: "Int" | "UInt", pack: [] }, _));
+
+        var constCount = switch right.expr {
+            case TConst(TInt(v)): v >= 0 && v < 32;
+            case _: false;
+        }
+
+        if (is32 && !constCount) {
+            right.expr = TParenthesis(new HxbTypedExpr(TBinop(OpAnd, ExprCopy.copy(right), new HxbTypedExpr(TConst(TInt(31)), right.t, right.pos)), right.t, right.pos));
+        }
 
         expr.expr = TBinop(op == OpUShr ? OpShr : op, left, right);
 
@@ -133,10 +143,10 @@ class Normaliser {
 
                 expr.expr = TBinop(
                     OpAssign,
-                    ExprCopy.copy(left),
+                    removeDynamicCastCall(ExprCopy.copy(left)),
                     new HxbTypedExpr(TBinop(
                         op,
-                        left,
+                        ExprHelper.createCast(left, right.t),
                         right
                     ), expr.t, null)
                 );
@@ -199,6 +209,7 @@ class Normaliser {
                 var local = scope.copy();
                 local.activeLoop = expr;
                 local.activeSwitch = null;
+                local.activeTryOwnsBreak = false;
 
                 return iterateExpr(expr, local, ancestor);
             }
@@ -365,8 +376,11 @@ class Normaliser {
                 }
 
                 var inc = new HxbTypedExpr(TBinop(
+                    // op
                     OpAssignOp(op.match(OpIncrement) ? OpAdd : OpSub),
+                    // left
                     removeCast(ExprCopy.copy(e)),
+                    // right
                     new HxbTypedExpr(TConst(TInt(1)), e.t, e.pos)
                 ), null, null);
 
@@ -388,7 +402,9 @@ class Normaliser {
 
                 var result = scope.temp(expr, null, this, scope, ancestor, expr.t);
                 var makeAssign = (e: HxbTypedExpr) -> {
-                    e.expr = TBinop(OpAssign, result, ensureBlock(ExprCopy.copy(e)));
+                    if (!Semantics.allPathsReturn(e).allPathsReturn) {
+                        e.expr = TBinop(OpAssign, result, ensureBlock(ExprCopy.copy(e)));
+                    }
                 };
 
                 makeAssign(eif);
@@ -415,7 +431,9 @@ class Normaliser {
             case TSwitch(_, cases, edef): {
                 var result = scope.temp(expr, null, this, scope, ancestor, expr.t);
                 var makeAssign = (e: HxbTypedExpr) -> {
-                    e.expr = TBinop(OpAssign, result, ensureBlock(ExprCopy.copy(e)));
+                    if (!Semantics.allPathsReturn(e).allPathsReturn) {
+                        e.expr = TBinop(OpAssign, result, ensureBlock(ExprCopy.copy(e)));
+                    }
                 };
 
                 for (c in cases) makeAssign(c.expr);
@@ -437,6 +455,20 @@ class Normaliser {
         return switch expr.expr {
             case TCast(e, m):
                 removeCast(e);
+            default:
+                expr;
+        }
+    }
+
+    public function removeDynamicCastCall(expr:HxbTypedExpr):HxbTypedExpr {
+        return switch expr.expr {
+            case TCall({expr: TField(_, FStatic(_, cf)), pos: _}, [param]) if (param.t.match(TDynamic(_) | TDynamicAny)):
+                var sub = "go.haxe.HxDynamic#to";
+                if (cf.toString().substr(0, sub.length) == sub) {
+                    removeDynamicCastCall(param);
+                }else{
+                    expr;
+                }
             default:
                 expr;
         }

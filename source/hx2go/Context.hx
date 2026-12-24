@@ -75,20 +75,22 @@ class Context {
     private var codegenVersion:String;
     private var disableIncrementalCache:Bool = false;
     private var cache:Cache;
-    private var classInits: Array<{ name: String, path: TypePath, index: Int }> = [];
+    private var classInits: Array<{ name: String, path: TypePath, index: Int, def: hxb.HxbModuleType.HxbClass }> = [];
     private var normalizingTypedefs: Map<String, Bool> = [];
     private var normalizingAbstracts: Array<String> = [];
     private var recursiveAbstracts: Map<String, Bool> = [];
     private var initOrder: Map<String, Int> = [];
+    private var noEntry:Bool = false;
 
-    public function new(archive: HxbArchive, outputDirectory: String, sourcelineComments:Bool, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool, sourcemaps:Bool = true) {
+    public function new(archive: HxbArchive, outputDirectory: String, sourcelineComments:Bool, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool, sourcemaps:Bool = true, ?goPackage:String, noEntry:Bool = false, profileEnabled:Bool = false) {
         this.sourcelineComments = sourcelineComments;
         this.sourcemaps = sourcemaps;
         this.times = times;
         this.types = new Map();
         this.imports = new Map();
         this.outputDirectory = outputDirectory;
-        this.topLevelPackage = Path.normalize(outputDirectory).split("/").pop();
+        this.topLevelPackage = goPackage ?? Path.normalize(outputDirectory).split("/").pop();
+        this.noEntry = noEntry;
         this.passes = createPasses();
         this.writer = new Writer(this);
         this.contextStack = [];
@@ -115,7 +117,6 @@ class Context {
             new hx2go.passes.RewriteGoUIntNegativeConst(this),
             new hx2go.passes.TypeNormaliserCall(this), // TODO: c2
             new hx2go.passes.TypeNormaliserNew(this),
-            new hx2go.passes.NullableCompareValid(this),
             new hx2go.passes.NullableCompare(this),
             new hx2go.passes.NullableConst(this),
             new hx2go.passes.NullableFieldAccess(this),
@@ -132,6 +133,7 @@ class Context {
             new hx2go.passes.TypeNormaliserBinop(this),
             new hx2go.passes.DynamicInstFunctionAssign(this),
             new hx2go.passes.TypeNormaliserVar(this),
+            new hx2go.passes.RewriteSyntaxTypeSwitch(this),
             new hx2go.passes.TypeNormaliserReturn(this),
             new hx2go.passes.TypeNormaliserArray(this),
             new hx2go.passes.TypeNormaliserObject(this),
@@ -139,7 +141,9 @@ class Context {
             new hx2go.passes.TypeNormaliserSwitch(this),
             new hx2go.passes.RewriteTupleCreation(this),
             new hx2go.passes.SuperCtor(this),
+            new hx2go.passes.CallCastClosure(this),
             new hx2go.passes.CastClosure(this),
+            new hx2go.passes.CastSafe(this),
             new hx2go.passes.CastNullableTo(this),
             new hx2go.passes.CastNullableFrom(this),
             new hx2go.passes.CastString(this),
@@ -191,10 +195,17 @@ class Context {
         return _reserved.exists(v) ? '_hx_reserved_$v' : v;
     }
 
-    public static function isConstGenericTemplate(def: hxb.HxbModuleType.HxbClass): Bool {
-        return def.kind.match(KGeneric)
-            && def.params.length > 0
-            && Lambda.exists(def.params, p -> Lambda.exists(p.meta, m -> m.name == ":const"));
+    public function isGenericTemplate(def: hxb.HxbModuleType.HxbClass): Bool {
+        if (!def.kind.match(KGeneric)) 
+            return false;
+
+        if (Lambda.exists(def.params, p -> Lambda.exists(p.meta, m -> m.name == ":const"))) 
+            return true;
+
+        if (Lambda.exists(def.params, p -> Lambda.exists(p.constraints, c -> c.match(TAbstract({ name: "Constructible", pack: ["haxe"] }, _)))))
+            return true;
+
+        return false;
     }
 
     public function buildType(t: HxbModuleType, ref: ModuleRef): Void {
@@ -219,11 +230,12 @@ class Context {
         }
 
         switch t {
-            case MClass(def) if (def.flags & HxbClassFlag.CExtern == 0 && !isConstGenericTemplate(def)):
+            case MClass(def) if (def.flags & HxbClassFlag.CExtern == 0):
                 classInits.push({
                     name: StringConversions.typePathClassVTableName(def.path),
                     path: def.path,
-                    index: classInits.length
+                    index: classInits.length,
+                    def: def
                 });
 
             case _: null;
@@ -241,7 +253,7 @@ class Context {
         types.set(typePath, t);
     }
     public var res:haxe.ds.Map<String, Bytes> = [];
-    public function build(mainClass: String, singleFile:Bool, res:haxe.ds.Map<String, Bytes>): Void {
+    public function build(mainClass: String, singleFile:Bool, profileEnabled:Bool, res:haxe.ds.Map<String, Bytes>): Void {
         typesByModule = new Map();
         typeQueue = [];
         this.res = res;
@@ -255,7 +267,7 @@ class Context {
         }
 
 
-        this.cache = new Cache(!singleFile && codegenVersion != "" && !disableIncrementalCache, outputDirectory, res, sourcemaps, sourcelineComments);
+        this.cache = new Cache(!singleFile && codegenVersion != "" && !disableIncrementalCache, outputDirectory, res, sourcemaps, sourcelineComments, profileEnabled);
 
         var mod = resolveModule(StringConversions.pathToLossyTypePath(mainClass));
         var cls = mod.classes();
@@ -268,6 +280,9 @@ class Context {
 
         var profileType: TypePath = { name: "HxProfile", moduleName: "HxProfile", pack: ["go", "haxe"] };
         resolve(profileType);
+
+        var classType: TypePath = { name: "HxClass", moduleName: "HxClass", pack: ["go", "haxe"] };
+        resolve(classType);
 
         var loopType: TypePath = { name: "EventLoop", moduleName: "EventLoop", pack: ["haxe"] };
         var hasLoop = resolve(loopType) != null;
@@ -339,14 +354,22 @@ class Context {
         buf.add('');
         var profileStart = StringConversions.typePathStaticFieldName("start", profileType);
         var profileStop = StringConversions.typePathStaticFieldName("stop", profileType);
-        buf.add('func main() {');
-        buf.add('Hx_Boot()', 1);
-        // profileStart must run after Hx_Boot, whose class inits reset HxProfile's static state
-        buf.add('$profileStart()', 1);
-        buf.add('${StringConversions.typePathStaticFieldName("main", StringConversions.pathToLossyTypePath(mainClass))}()', 1);
-        buf.add('Hx_Loop()', 1);
-        buf.add('$profileStop()', 1);
-        buf.add('}');
+        if (!noEntry) {
+            buf.add('func main() {');
+            buf.add('Hx_Boot()', 1);
+            // profileStart must run after Hx_Boot, whose class inits reset HxProfile's static state
+            if (profileEnabled)
+                buf.add('$profileStart()', 1);
+            buf.add('${StringConversions.typePathStaticFieldName("main", StringConversions.pathToLossyTypePath(mainClass))}()', 1);
+            buf.add('Hx_Loop()', 1);
+            if (profileEnabled)
+                buf.add('$profileStop()', 1);
+            buf.add('}');
+        } else {
+            buf.add('func init() {');
+            buf.add('Hx_Boot()', 1);
+            buf.add('}');
+        }
 
         classInits.sort((a, b) -> {
             final oa: Int = initOrder[a.path.dotPath()] ?? 9999999;
@@ -355,8 +378,8 @@ class Context {
         });
 
         buf.add('func Hx_Boot() {');
-        for (ci in classInits) buf.add('Hx_ClassInit_${ci.name}()', 1);
-        for (ci in classInits) buf.add('Hx_StaticInit_${ci.name}()', 1);
+        for (ci in classInits) if (!isGenericTemplate(ci.def)) buf.add('Hx_ClassInit_${ci.name}()', 1);
+        for (ci in classInits) if (!isGenericTemplate(ci.def)) buf.add('Hx_StaticInit_${ci.name}()', 1);
         buf.add('}');
 
         buf.add('func Hx_Loop() {');
@@ -436,7 +459,7 @@ class Context {
             }
         }
 
-        Sys.setCwd(previousCwd);
+        Sys.setCwd(Path.removeTrailingSlashes(previousCwd));
     }
 
     public function omitVTable(cls: HxbClass): Bool {
@@ -496,7 +519,12 @@ class Context {
         }
 
         var closeTransform = times.start("transform");
-        for (type in mod.types) transformType(type, key);
+
+        
+        var rootsByType = [for (type in mod.types) normalizeSignatures(type, key)];
+        for (i in 0...mod.types.length) {
+            if (rootsByType[i] != null) transformBodies(mod.types[i], key, rootsByType[i]);
+        }
         closeTransform();
 
         return mod;
@@ -716,6 +744,7 @@ class Context {
                 if (normalizingTypedefs.exists(key)) {
                     return t;
                 }
+
                 normalizingTypedefs.set(key, true);
                 var fwd = TypeHelper.followToDef(this, t, true);
                 var fwdNorm = normalize(fwd);
@@ -818,14 +847,28 @@ class Context {
                     v.type = normalize(v.type);
                 }
 
+            case TConst(TThis) if (expr.t == null || expr.t.match(TMono(_))): // 'this' can apparently be TMono... kinda stupid...
+                var frame = contextStack[contextStack.length - 1];
+                switch frame?.type {
+                    case MClass(cls):
+                        var pack = frame.moduleKey.split('.');
+                        var moduleName = pack.pop();
+                        expr.t = TInst(new TypePath(pack, moduleName, cls.path.name), []);
+
+                    case _:
+                }
+
             case TParenthesis(e):
                 expr.t = e.t; // update paren type
 
             case TCall(e, _) if (e.t != null && e.t.match(TDynamic(_) | TDynamicAny)):
                 expr.t = TDynamicAny;
 
-            case TArray(e, _) if (e.t != null && e.t.match(TInst({ name: "Array", pack: [] }, [TDynamic(_) | TDynamicAny]))):
-                expr.t = TDynamicAny;
+            case TArray(e, _) if (e.t != null && e.t.match(TInst({ name: "Array", pack: [] }, [_]))):
+                expr.t = switch e.t {
+                    case TInst(_, [el]): el.match(TDynamic(_)) ? TDynamicAny : el;
+                    case _: expr.t;
+                }
 
             case TFunction(f):
                 f.t = normalize(f.t);
@@ -848,12 +891,6 @@ class Context {
     }
 
     var enumClassIndex = MClass(null).getIndex();
-
-    private function transformType(type: HxbModuleType, moduleKey: String): Void {
-        var roots = normalizeSignatures(type, moduleKey);
-        if (roots == null) return;
-        transformBodies(type, moduleKey, roots);
-    }
 
     private function normalizeSignatures(type: HxbModuleType, moduleKey: String): Null<Array<HxbClassField>> {
         if (type.getIndex() != enumClassIndex) {
@@ -936,9 +973,20 @@ class Context {
         writer.types.importTarget = moduleKey;
 
         for (f in roots) {
+            switch [f.type, f.expr?.expr?.expr] {
+                case [TFun(fArgs, _), TFunction(tf)] if (f.kind.match(KMethod(_)) && fArgs.length == tf.args.length):
+                    f.type = TFun([for (i in 0...fArgs.length) {
+                        name: fArgs[i].name,
+                        opt: fArgs[i].opt,
+                        t: tf.args[i].v.type
+                    }], tf.t);
+                case _:
+            }
+
             if (baseInstFields.exists(f.name)) {
                 var base = baseInstFields.get(f.name);
                 var assign: Array<HxbTypedExpr> = [];
+                var paramVars: Array<HxbVar> = [];
                 var args: Array<HxbFunArg> = [];
 
                 if (!TypeHelper.compare(base.type, f.type)) {
@@ -954,13 +1002,11 @@ class Context {
 
                                 var toType = farg.t;
                                 var fromType = b_args[idx].t;
-                                var localVar = new HxbVar(-1, name, VUser(TVOLocalVariable), 0, [], f.pos, fromType);
+                                var localVar = new HxbVar(-1, name, VUser(TVOArgument), 0, [], f.pos, fromType);
                                 var local = new HxbTypedExpr(TLocal(localVar), fromType, f.pos);
-                                var sanName = Context.sanitiseString(farg.name);
 
-                                assign.push(
-                                    ExprHelper.createUntyped('${sanName} := {0}; _ = ${sanName}', [ExprHelper.createCast(local, toType)])
-                                );
+                                paramVars.push(localVar);
+                                assign.push(ExprHelper.createCast(local, toType)); // becomes `var <arg> = cast _hx_param_<arg>` below.
 
                                 args.push({
                                     name: name,
@@ -977,13 +1023,22 @@ class Context {
 
                     if (f.expr?.expr != null) {
                         f.expr.expr.expr = switch f.expr.expr.expr {
-                            case TFunction({ args: args, t: t, expr: { expr: TBlock(exprs), t: blockt, pos: blockpos } }) if (assign.length > 0): TFunction({
-                                args: args,
-                                t: t,
-                                expr: new HxbTypedExpr(TBlock(assign.concat(exprs)), blockt, blockpos)
-                            });
+                            case TFunction({ args: args, t: t, expr: { expr: TBlock(exprs), t: blockt, pos: blockpos } }) if (assign.length > 0 && assign.length == args.length):
+                                var rebinds = [for (i in 0...args.length) new HxbTypedExpr(TVar(args[i].v, assign[i]), TVoid, f.pos)];
+                                TFunction({
+                                    args: [for (i in 0...args.length) { v: paramVars[i], value: retypeNullDefault(args[i].value, paramVars[i].type) }],
+                                    t: t,
+                                    expr: new HxbTypedExpr(TBlock(rebinds.concat(exprs)), blockt, blockpos)
+                                });
 
                             case _: f.expr.expr.expr;
+                        }
+                        
+                        switch [base.type, f.expr.expr.expr] {
+                            case [TFun(_, baseRet), TFunction({ t: TVoid })]
+                                if (TypeHelper.goEraseType(baseRet).match(TDynamicAny | TDynamic(_))):
+                                coerceVoidReturns(f.expr.expr);
+                            case _:
                         }
                     }
                 }
@@ -994,6 +1049,36 @@ class Context {
 
         writer.types.importTarget = old;
         return roots;
+    }
+
+    private function retypeNullDefault(value: Null<HxbTypedExpr>, t: HxbType): Null<HxbTypedExpr> {
+        return switch value?.expr {
+            case TConst(TNull): new HxbTypedExpr(TConst(TNull), t, value.pos);
+            case _: value;
+        }
+    }
+
+    private function coerceVoidReturns(fnExpr: HxbTypedExpr): Void {
+        switch fnExpr.expr {
+            case TFunction(tf):
+                var body = TypedExprTools.map(tf.expr, fillBareReturns);
+                if (!Semantics.allPathsReturn(body).allPathsReturn) {
+                    switch body.expr {
+                        case TBlock(el): el.push(ExprHelper.createUntyped("return nil", []));
+                        case _:
+                    }
+                }
+                tf.expr = body;
+            case _:
+        }
+    }
+
+    private function fillBareReturns(e: HxbTypedExpr): HxbTypedExpr {
+        return switch e.expr {
+            case TReturn(null): ExprHelper.createUntyped("return nil", []);
+            case TFunction(_): e; // has its own return type
+            case _: TypedExprTools.map(e, fillBareReturns);
+        }
     }
 
     private function transformBodies(type: HxbModuleType, moduleKey: String, roots: Array<HxbClassField>): Void {
@@ -1067,7 +1152,13 @@ class Context {
         for (entry in runtimeFiles) {
             var src = Path.join([ runtimePath, entry ]);
             var dst = Path.join([ outputDirectory, entry ]);
-            File.saveContent(dst, File.getContent(src));
+            var content = File.getContent(src);
+            content = StringTools.replace(content, "\r\n", "\n");
+            
+            if (StringTools.startsWith(content, "package main\n")) {
+                content = 'package $topLevelPackage\n' + content.substr("package main\n".length);
+            }
+            File.saveContent(dst, content);
         }
     }
 

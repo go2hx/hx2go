@@ -4,4 +4,6 @@ package go.text.tabwriter;
 @:go.Type({ name: "osError", instanceName: "tabwriter.osError", imports: ["text/tabwriter"] })
 extern class OsError {
 
+    function new();
+
 }

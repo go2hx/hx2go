@@ -917,7 +917,7 @@ class ClassWriter extends WriterImpl {
 
             buf.add("");
             buf.add("");
-            buf.addInline('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) ${StringConversions.toPascalCase(field.name)}(');
+            buf.addInline('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) ${nativeName(field) ?? StringConversions.toPascalCase(field.name)}(');
             buf.addBufferInline(fTypes.buf);
             buf.addInline(') ');
 

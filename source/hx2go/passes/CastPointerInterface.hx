@@ -12,8 +12,6 @@ import hxb.Typed.HxbVar;
 
 class CastPointerInterface extends CompilerPass {
 
-    private var castId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         if (expr.t == null) {
             return false;
@@ -106,7 +104,7 @@ class CastPointerInterface extends CompilerPass {
                             ? ExprHelper.createUntyped('(*$ifaceName)({0})', [hx2go.normaliser.ExprCopy.copy(e)]).expr
                             : {
                                 var cst = ExprHelper.createUntyped('&$ifaceName{ VTable: {0}.VTable.(${StringConversions.typePathClassVTableName(ifaceCls?.path)}) }', [e]);
-                                var tmp = new HxbVar(-1, 'hx_picast_${castId++}', VUser(TVOLocalVariable), 0, [], e.pos, expr.t);
+                                var tmp = new HxbVar(-1, 'hx_picast_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, expr.t);
 
                                 expr.expr = new HxbTypedExpr(TBlock([
                                     new HxbTypedExpr(TVar(tmp, cst), expr.t, expr.pos),

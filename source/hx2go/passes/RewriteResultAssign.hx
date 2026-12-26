@@ -17,8 +17,6 @@ import hxb.Typed.HxbVar;
 
 class RewriteResultAssign extends CompilerPass {
 
-    private static var resultId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TCall(e, _) if (e.t != null && e.t.match(
@@ -77,7 +75,7 @@ class RewriteResultAssign extends CompilerPass {
                 }
 
                 var local = hx2go.normaliser.ExprCopy.copy(expr);
-                var id = 'hx_result_${resultId++}';
+                var id = 'hx_result_${context.nextTempId()}';
                 var tmp = new HxbVar(
                     -1,
                     id,

@@ -55,8 +55,9 @@ class Main {
             Sys.println("HXB not found: " + input);
             Sys.exit(1);
         }
-
-        RttiMap.startThreadedBuild(goPackage, input, output); // start building the RTTI map in a separate thread
+        
+        var stdImport = singleFile ? null : '$goPackage/${Context.STD_PACKAGE}';
+        RttiMap.startThreadedBuild(goPackage, stdImport, input, output); // start building the RTTI map in a separate thread
 
         var times = new hx2go.util.Times(timesBool);
 
@@ -64,7 +65,7 @@ class Main {
         var arc = Hxb.loadArchive(input);
         closeHxb();
 
-        generate(arc, output, mainClass, singleFile, sourcelineComments, res, times, codegenVersion, disableIncrementalCache, sourcemaps, goPackage, noEntry, profileEnabled);
+        generate(arc, output, mainClass, singleFile, sourcelineComments, res, times, codegenVersion, disableIncrementalCache, sourcemaps, goPackage, noEntry, stdImport, profileEnabled);
 
         RttiMap.awaitBuild(); // wait for the RTTI map building to finish, write a fallback Go file if time-out occurs
 
@@ -72,12 +73,12 @@ class Main {
         Sys.println('hx2go took ${Std.string(Math.round((end - start) * 100000) / 100)}ms');
     }
 
-    public static function generate(archive: HxbArchive, absoluteOutput: String, mainClass: String, singleFile:Bool, sourcelineComments:Bool, res:haxe.ds.Map<String, Bytes>, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool = false, sourcemaps:Bool = true, goPackage:String = "main", noEntry:Bool = false, profileEnabled:Bool = false): Void {
+    public static function generate(archive: HxbArchive, absoluteOutput: String, mainClass: String, singleFile:Bool, sourcelineComments:Bool, res:haxe.ds.Map<String, Bytes>, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool = false, sourcemaps:Bool = true, goPackage:String = "main", noEntry:Bool = false, ?stdImport:String, profileEnabled:Bool = false): Void {
         if (!FileSystem.exists(absoluteOutput)) {
             FileSystem.createDirectory(absoluteOutput);
         }
 
-        var ctx = new hx2go.Context(archive, absoluteOutput, sourcelineComments, times, codegenVersion, disableIncrementalCache, sourcemaps, goPackage, noEntry);
+        var ctx = new hx2go.Context(archive, absoluteOutput, sourcelineComments, times, codegenVersion, disableIncrementalCache, sourcemaps, goPackage, noEntry, stdImport);
         ctx.build(mainClass, singleFile, profileEnabled, res);
         ctx.times.report(Sys.println);
     }

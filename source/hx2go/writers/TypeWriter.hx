@@ -33,7 +33,7 @@ class TypeWriter extends WriterImpl {
         buf.add("");
         buf.add("func init() {");
         for (e in elems) {
-            buf.add('hxRegisterArrayConstructor[${e}]()', 1);
+            buf.add('HxRegisterArrayConstructor[${e}]()', 1);
         }
         buf.add("}");
 

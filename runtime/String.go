@@ -11,18 +11,18 @@ import (
 // This unusual value is used to represent the Haxe null string in Go, as Go does not have a direct equivalent for Haxe's null string.
 const HxStringNull = "\u0000null"
 
-func isStringNull(s string) bool {
+func HxIsStringNull(s string) bool {
 	return s == HxStringNull
 }
 
 func HxNullableString(s string) HxNullable[string] {
-	return HxNullable[string]{Value: s, Valid: !isStringNull(s)}
+	return HxNullable[string]{Value: s, Valid: !HxIsStringNull(s)}
 }
 
 func HxStringCompare(a string, b string) bool {
 	if a == b {
-		ua := isStringNull(a)
-		ub := isStringNull(b)
+		ua := HxIsStringNull(a)
+		ub := HxIsStringNull(b)
 		if ua || ub {
 			return ua && ub
 		}
@@ -33,10 +33,10 @@ func HxStringCompare(a string, b string) bool {
 }
 
 func HxStringConcat(a string, b string) string {
-	if isStringNull(a) {
+	if HxIsStringNull(a) {
 		a = "null"
 	}
-	if isStringNull(b) {
+	if HxIsStringNull(b) {
 		b = "null"
 	}
 	return a + b

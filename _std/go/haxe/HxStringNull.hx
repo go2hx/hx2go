@@ -7,7 +7,7 @@ import go.haxe.HxDynamic;
 
 class HxStringNull {
     public static function isNull(s: String): Bool {
-        return Syntax.code("isStringNull({0})", s);
+        return Syntax.code("HxIsStringNull({0})", s);
     }
 
     public static function dynIsStringNull(d: Dynamic): Bool {
@@ -20,6 +20,6 @@ class HxStringNull {
             return false;
         }
 
-        return Syntax.code("isStringNull({0})", v.string());
+        return Syntax.code("HxIsStringNull({0})", v.string());
     }
 }

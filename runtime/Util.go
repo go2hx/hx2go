@@ -4,6 +4,12 @@ import (
 	"reflect"
 )
 
+// prevent unused import error
+const HxStd = 0
+
+// filled in by the generated rttimap.go
+var HxRttiMap map[string]string
+
 func HxOptionalArg[T any](v any) HxNullable[T] {
 	if v == nil {
 		return HxDefault[HxNullable[T]]()
@@ -59,7 +65,7 @@ func HxConvert[T any](from any) T {
 	}
 
 	if targetNullable {
-		if s, ok := from.(string); ok && isStringNull(s) {
+		if s, ok := from.(string); ok && HxIsStringNull(s) {
 			return HxDefault[T]()
 		}
 		box := reflect.New(tt).Elem()

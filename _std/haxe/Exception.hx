@@ -29,7 +29,11 @@ class Exception {
 	}
 
 	static private function caught(value: Any): Exception {
-		return new Exception(Std.string(value));
+		var exc: Dynamic = go.haxe.HxDynamic.toClass(value, "Hx_Obj_haxe_exception");
+		if (exc != null) {
+			return exc;
+		}
+		return new ValueException(value);
 	}
 
 	static private function thrown(value: Any): Exception {
@@ -87,7 +91,8 @@ class Exception {
 	}
 
 	@:go.Export
-	private function error(): String {
+	@:native("Error")
+	private function _hx_error(): String {
 		return toString();
 	}
 

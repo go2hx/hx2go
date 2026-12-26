@@ -3,6 +3,7 @@ package haxe;
 import go.Runtime;
 import go.Slice;
 import go.UIntPtr;
+import go.haxe.HxClass;
 import haxe.CallStack.StackItem;
 
 private typedef NativeTrace = Array<StackItem>;
@@ -13,6 +14,9 @@ private typedef NativeTrace = Array<StackItem>;
 @:dox(hide)
 @:noCompletion
 class NativeStackTrace {
+	static inline var FIELD = "Hx_Field_";
+	static inline var OBJECT = "(*Hx_Obj_";
+
 	public static inline function saveStack(exception: Any): Void {}
 
 	public static function callStack(): NativeTrace {
@@ -82,7 +86,31 @@ class NativeStackTrace {
 		if (dot <= 0) {
 			return Method(null, fn);
 		}
-		return Method(fn.substr(0, dot), fn.substr(dot + 1));
+		return haxeMethod(fn.substr(0, dot), fn.substr(dot + 1));
+	}
+
+	static function haxeMethod(owner: String, name: String): StackItem {
+		if (!StringTools.startsWith(name, FIELD)) {
+			return Method(owner, name);
+		}
+		var field = name.substr(FIELD.length);
+
+		var obj = owner.indexOf(OBJECT);
+		if (obj != -1) {
+			var cls = HxClass.fromGoName(owner.substring(obj + OBJECT.length, owner.length - 1));
+			return Method(cls ?? owner, field);
+		}
+
+		// a static function is named after its class and field, both can contain "_"
+		var split = field.lastIndexOf("_");
+		while (split > 0) {
+			var cls = HxClass.fromGoName(field.substr(0, split));
+			if (cls != null) {
+				return Method(cls, field.substr(split + 1));
+			}
+			split = field.lastIndexOf("_", split - 1);
+		}
+		return Method(owner, name);
 	}
 
 	// strip trailing funcN

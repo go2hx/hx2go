@@ -144,6 +144,7 @@ class Context implements IContext {
             new hx2go.passes.FieldAccessSuper(this),
             new hx2go.passes.CastDynamicFrom(this),
             new hx2go.passes.RewriteTupleAssign(this),
+            new hx2go.passes.RewriteResultCreation(this),
             new hx2go.passes.RewriteResultAssign(this),
             new hx2go.passes.RewriteResultSwitch(this),
             new hx2go.passes.RewriteResultSwitchParam(this),

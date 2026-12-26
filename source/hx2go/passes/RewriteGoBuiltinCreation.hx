@@ -27,7 +27,7 @@ class RewriteGoBuiltinCreation extends CompilerPass {
             case _: [];
         }
 
-        var goType = context.getWriter().types.writeHxbType(expr.t).toString();
+        var goType = context.goType(expr.t);
         var template = StringTools.replace(BUILTINS[module], "%T", goType);
 
         var forward = template.indexOf("{0}") != -1 ? params : [];

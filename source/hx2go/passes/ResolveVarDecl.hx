@@ -24,7 +24,7 @@ class ResolveVarDecl extends CompilerPass {
         }
     }
 
-    public static function resolveType(context: Context, type: HxbType, frame: ContextFrame): Void {
+    public static function resolveType(context: IContext, type: HxbType, frame: ContextFrame): Void {
         var tp = switch type {
             case TInst(tp, _): tp;
             case TAbstract(tp, _): tp;

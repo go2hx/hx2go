@@ -73,7 +73,7 @@ class CastNullableTo extends CompilerPass {
 
                     new HxbTypedExpr(TBlock([
                         new HxbTypedExpr(TVar(tmp, e), TVoid, e.pos),
-                        ExprHelper.createUntyped('${context.getWriter().types.writeHxbType(expr.t)}{ Value: {0}, Valid: ({1}).Valid }', [o, tmp_ident])
+                        ExprHelper.createUntyped('${context.goType(expr.t)}{ Value: {0}, Valid: ({1}).Valid }', [o, tmp_ident])
                     ]), expr.t, expr.pos);
                 }
 
@@ -109,13 +109,13 @@ class CastNullableTo extends CompilerPass {
                                 new HxbTypedExpr(TConst(TNull), expr.t, expr.pos)
                             ), TBool, expr.pos),
                             ExprHelper.createNullNullable(context, expr.t),
-                            ExprHelper.createUntyped('${context.getWriter().types.writeHxbType(expr.t)}{ Value: {0}, Valid: true }', [o])
+                            ExprHelper.createUntyped('${context.goType(expr.t)}{ Value: {0}, Valid: true }', [o])
                         ), expr.t, expr.pos)
                     ]), expr.t, expr.pos);
                 }
 
                 case _ if (e.expr.match(TArray(_, _)) && TypeHelper.compare(e.t, ot)): {
-                    var nullType = context.getWriter().types.writeHxbType(expr.t);
+                    var nullType = context.goType(expr.t);
                     switch e.expr {
                         case TArray(arr, idx): {
                             context.submitNode(arr, true);
@@ -152,7 +152,7 @@ class CastNullableTo extends CompilerPass {
                     if (Semantics.isStringType(context, ot)) {
                         ExprHelper.createUntyped('HxNullableString({0})', [o]);
                     } else {
-                        ExprHelper.createUntyped('${context.getWriter().types.writeHxbType(expr.t)}{ Value: {0}, Valid: true }', [o]);
+                        ExprHelper.createUntyped('${context.goType(expr.t)}{ Value: {0}, Valid: true }', [o]);
                     }
                 }
             }

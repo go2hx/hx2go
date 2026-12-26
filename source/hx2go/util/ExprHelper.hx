@@ -34,8 +34,8 @@ class ExprHelper {
         }
     }
 
-    public static function createNullNullable(context: Context, t: HxbType): HxbTypedExpr {
-        var nullableType = context.getWriter().types.writeHxbType(t);
+    public static function createNullNullable(context: IContext, t: HxbType): HxbTypedExpr {
+        var nullableType = context.goType(t);
         return createUntyped('HxDefault[$nullableType]()', []);
     }
 
@@ -79,7 +79,7 @@ class ExprHelper {
         }
     }
 
-    public static function isBaseOf(context:Context, key: String, start: TypePath): Bool {
+    public static function isBaseOf(context:IContext, key: String, start: TypePath): Bool {
         if (context.resolvedInstanceName(start) == key) {
             return true;
         }
@@ -102,7 +102,7 @@ class ExprHelper {
         return false;
     }
 
-    public static function createCallStatic(context: Context, type: TypePath, typeField: String, params: Array<HxbTypedExpr>): HxbTypedExpr {
+    public static function createCallStatic(context: IContext, type: TypePath, typeField: String, params: Array<HxbTypedExpr>): HxbTypedExpr {
         var mod = context.resolve(type);
         if (mod == null) {
             throw 'could not resolve static call on $type as module was not found';

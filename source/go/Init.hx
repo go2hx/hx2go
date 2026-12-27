@@ -1,5 +1,7 @@
 package go;
 
+using Lambda;
+
 #if (macro)
 import sys.io.File;
 import hx2go.version.Version;
@@ -13,6 +15,8 @@ import haxe.hxb.WriterConfig;
 
 class Init {
 	@:persistent static var builtLibs = "";
+	static final pcre2Lib = "github.com/go-regexp/pcre2";
+	static final pcre2Version = "v0.1.0";
 	static final targetVars = ["GOOS" => "go-os", "GOARCH" => "go-arch"];
 
 	static function restoreHostEnv():Void {
@@ -73,6 +77,10 @@ class Init {
 		var newGoMod = initGoMod(sourceOutput, pathstd);
 
 		var libraries = getGoLibs();
+		if (Context.defined("go-pcre2") && !libraries.exists(lib -> lib.split("@")[0] == pcre2Lib)) {
+			libraries.push('$pcre2Lib@$pcre2Version');
+		}
+
 		var platform = '${Context.definedValue("go-os") ?? ""}/${Context.definedValue("go-arch") ?? ""}';
 		var libKey = libraries.concat([platform]).join("+");
 		if (libraries.length > 0 && builtLibs != libKey) {
@@ -432,6 +440,11 @@ class Init {
 		Compiler.registerCustomDefine({
 			define: "go-cgo",
 			doc: "run cgo during -D go-lib extern generation",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-pcre2",
+			doc: "use a PCRE2 engine for EReg instead of Go's regexp, uses github.com/go-regexp/pcre2",
 			platforms: [CustomTarget("go")],
 		});
 		Compiler.registerCustomDefine({

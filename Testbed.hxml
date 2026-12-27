@@ -1,5 +1,6 @@
 -L hx2go
 -cp testbed
+-D go-pcre2
 --macro AddTest.init()
 --macro DiffStable.init()
 -main Main

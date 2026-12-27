@@ -1,0 +1,6 @@
+-m Main
+-lib hx2go
+-D go-lib=github.com/go2hx/hx2go/tests/interop
+-D go-no-sourcemap
+--custom-target go=output
+--cmd go -C ./output/main run .

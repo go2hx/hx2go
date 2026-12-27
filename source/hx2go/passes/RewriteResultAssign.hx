@@ -14,12 +14,13 @@ import hxb.Ast.HxbObjectField;
 import hx2go.util.ObjectFieldHelper;
 import hxb.flags.HxbClassFieldFlag;
 import hxb.Typed.HxbVar;
+import hx2go.util.TypeHelper;
 
 class RewriteResultAssign extends CompilerPass {
 
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
-            case TCall(e, _) if (e.t != null && e.t.match(
+            case TCall(e, _) if (e.t != null && TypeHelper.follow(context, e.t).match(
                 TFun(_, TAbstract({ name: 'Result', pack: ['go'] }, _))
             )): true;
             case _: false;

@@ -1,5 +1,10 @@
+#if go_pcre2
+import go.pcre2.Regexp;
+import go.pcre2.Regexp as GoRegexp;
+#else
 import go.Regexp as GoRegexp;
 import go.regexp.Regexp;
+#end
 import go.Slice;
 import go.Byte;
 import go.Go;
@@ -8,16 +13,15 @@ import go.GoInt;
 import go.Syntax;
 import go.unicode.Utf8;
 
-// TODO: not pcre2 compliant, which it should be, but good enough for now...
 class EReg {
 
-    var re: Pointer<Regexp>;
+    var re: #if go_pcre2 Regexp #else Pointer<Regexp> #end;
     var str: String;
     var matchPos: Array<GoInt>;
     var global: Bool;
     var compileError: Null<String>;
 
-    private function regexp(): Pointer<Regexp> {
+    private function regexp(): #if go_pcre2 Regexp #else Pointer<Regexp> #end {
         if (re == null) {
             throw compileError;
         }
@@ -55,16 +59,18 @@ class EReg {
             if (opt.indexOf("i") != -1) flags += "i";
             if (opt.indexOf("m") != -1) flags += "m";
             if (opt.indexOf("s") != -1) flags += "s";
-            global = opt.indexOf("g") != -1; // must be specific order
+            global = opt.indexOf("g") != -1;
         }
 
+        #if go_pcre2
+        re = GoRegexp.compile(r, flags);
+        #else
         var pattern = flags.length > 0 ? "(?" + flags + ")" + r : r;
-        // TODO remove once we get a different regexp engine
-        // temp fix to evade haxe.Template failing compilation
         switch GoRegexp.compile(pattern) {
             case Ok(r): re = r;
             case Err(e): compileError = 'EReg unsupported pattern "$r": ${e.error()}';
         }
+        #end
     }
 
     public function match(s: String): Bool {
@@ -86,7 +92,7 @@ class EReg {
         }
 
         if (n < 0 || n * 2 + 1 >= matchPos.length) {
-            throw "EReg::matched"; // this is what the js target does, kinda vague...
+            throw "EReg::matched";
         }
 
         var a = matchPos[n * 2];
@@ -130,8 +136,12 @@ class EReg {
 
     public function matchSub(s: String, pos: Int, len: Int = -1): Bool {
         var byte = charToByte(s, pos);
+        #if go_pcre2
+        var idx: Slice<GoInt> = regexp().findStringSubmatchIndex(len < 0 ? s : byteSub(s, 0, charToByte(s, pos + len)), byte);
+        #else
         var sub = len < 0 ? byteFrom(s, byte) : byteSub(s, byte, charToByte(s, pos + len));
         var idx: Slice<GoInt> = regexp().findStringSubmatchIndex(sub);
+        #end
         if (idx == null || idx.length == 0) {
             matchPos = null;
             return false;
@@ -140,9 +150,11 @@ class EReg {
         matchPos = idx;
         str = s;
 
+        #if !go_pcre2
         for (i in 0...matchPos.length) {
             if (matchPos[i] >= 0) matchPos[i] += byte;
         }
+        #end
 
         return true;
     }
@@ -205,7 +217,7 @@ class EReg {
             buf.add(f(this));
 
             if (end == start) {
-                if (end < s.length) {
+                if (end < bytes) {
                     var size = Utf8.decodeRuneInString(byteFrom(s, end)).size;
                     buf.add(byteSub(s, end, end + size));
                     pos = end + size;

@@ -10,6 +10,8 @@ package go.log;
 @:go.Type({ name: "Logger", instanceName: "log.Logger", imports: ["log"] })
 extern class Logger {
 
+    function new();
+
     /**
         Fatal is equivalent to l.Print() followed by a call to [os.Exit](1).
     **/

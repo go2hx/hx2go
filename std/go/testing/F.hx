@@ -21,6 +21,8 @@ package go.testing;
 @:go.Type({ name: "F", instanceName: "testing.F", imports: ["testing"] })
 extern class F {
 
+    function new();
+
     /**
         Add will add the arguments to the seed corpus for the fuzz test. This will be
         a no-op if called after or within the fuzz target, and args must match the

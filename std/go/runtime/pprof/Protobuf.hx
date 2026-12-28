@@ -4,4 +4,6 @@ package go.runtime.pprof;
 @:go.Type({ name: "protobuf", instanceName: "pprof.protobuf", imports: ["runtime/pprof"] })
 extern class Protobuf {
 
+    function new();
+
 }

@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "funcDecl", instanceName: "types.funcDecl", imports: ["go/types"] })
 extern class FuncDecl {
 
+    function new();
+
 }

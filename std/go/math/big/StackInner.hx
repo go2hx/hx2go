@@ -4,4 +4,6 @@ package go.math.big;
 @:go.Type({ name: "stackInner", instanceName: "big.stackInner", imports: ["math/big"] })
 extern class StackInner {
 
+    function new();
+
 }

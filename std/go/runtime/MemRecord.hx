@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "memRecord", instanceName: "runtime.memRecord", imports: ["runtime"] })
 extern class MemRecord {
 
+    function new();
+
 }

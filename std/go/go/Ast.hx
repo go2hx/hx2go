@@ -201,7 +201,7 @@ extern class Ast {
         NotNilFilter is a [FieldFilter] that returns true for field values
         that are not nil; it returns false otherwise.
     **/
-    @:native("NotNilFilter") static function notNilFilter(_: String, v: go.reflect.Value): (Bool);
+    @:native("NotNilFilter") static function notNilFilter(p0: String, v: go.reflect.Value): (Bool);
     /**
         PackageExports trims the AST for a Go package in place such that
         only exported nodes remain. The pkg.Files list is not changed, so that

@@ -10,6 +10,8 @@ package go.go.types;
 @:go.Type({ name: "TypeParam", instanceName: "types.TypeParam", imports: ["go/types"] })
 extern class TypeParam {
 
+    function new();
+
     /**
         Constraint returns the type constraint specified for t.
     **/
@@ -32,7 +34,7 @@ extern class TypeParam {
         concurrent use.
     **/
     @:native("SetConstraint") function setConstraint(bound: go.go.types.Type): Void;
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Underlying returns the [underlying type] of the type parameter t, which is
         the underlying type of its constraint. This type is always an interface.

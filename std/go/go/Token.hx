@@ -370,21 +370,21 @@ extern class Token {
     /**
         IsExported reports whether name starts with an upper-case letter.
     **/
-    @:native("IsExported") static function isExported(name: std.String): (Bool);
+    @:native("IsExported") static function isExported(name: String): (Bool);
     /**
         IsIdentifier reports whether name is a Go identifier, that is, a non-empty
         string made up of letters, digits, and underscores, where the first character
         is not a digit. Keywords are not identifiers.
     **/
-    @:native("IsIdentifier") static function isIdentifier(name: std.String): (Bool);
+    @:native("IsIdentifier") static function isIdentifier(name: String): (Bool);
     /**
         IsKeyword reports whether name is a Go keyword, such as "func" or "return".
     **/
-    @:native("IsKeyword") static function isKeyword(name: std.String): (Bool);
+    @:native("IsKeyword") static function isKeyword(name: String): (Bool);
     /**
         Lookup maps an identifier to its keyword token or [IDENT] (if not a keyword).
     **/
-    @:native("Lookup") static function lookup(ident: std.String): (go.go.token.Token);
+    @:native("Lookup") static function lookup(ident: String): (go.go.token.Token);
     /**
         NewFileSet creates a new file set.
     **/

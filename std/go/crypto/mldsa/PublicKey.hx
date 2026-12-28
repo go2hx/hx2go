@@ -10,6 +10,8 @@ package go.crypto.mldsa;
 @:go.Type({ name: "PublicKey", instanceName: "mldsa.PublicKey", imports: ["crypto/mldsa"] })
 extern class PublicKey {
 
+    function new();
+
     /**
         Bytes returns the public key encoding.
     **/

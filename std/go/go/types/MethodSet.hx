@@ -9,6 +9,8 @@ package go.go.types;
 @:go.Type({ name: "MethodSet", instanceName: "types.MethodSet", imports: ["go/types"] })
 extern class MethodSet {
 
+    function new();
+
     /**
         At returns the i'th method in s for 0 <= i < s.Len().
     **/
@@ -20,13 +22,13 @@ extern class MethodSet {
     /**
         Lookup returns the method with matching package and name, or nil if not found.
     **/
-    @:native("Lookup") function lookup(pkg: go.Pointer<go.go.types.Package>, name: std.String): (go.Pointer<go.go.types.Selection>);
+    @:native("Lookup") function lookup(pkg: go.Pointer<go.go.types.Package>, name: String): (go.Pointer<go.go.types.Selection>);
     /**
         Methods returns a go1.23 iterator over the methods of a method set.
         
         Example: for method := range s.Methods() { ... }
     **/
     @:native("Methods") function methods(): (go.iter.Seq<go.Pointer<go.go.types.Selection>>);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
 
 }

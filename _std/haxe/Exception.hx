@@ -68,9 +68,12 @@ class Exception {
 
 		var e: Exception = ex;
 		var value: Dynamic = e.unwrap();
+		if (go.haxe.HxDynamic.isNull(value) && go.haxe.HxDynamic.toClass(e, goType.substr(1)) == null) {
+			return null;
+		}
+
 		// remove "*" prefix
 		var name = goType.substr(1);
-
 		var hit = go.haxe.HxDynamic.toClass(value, name);
 		if (hit == null) {
 			hit = go.haxe.HxDynamic.toClass(e, name);

@@ -11,8 +11,6 @@ import hx2go.util.ExprHelper;
 
 class FieldAccessArrayClosure extends CompilerPass {
 
-    static var _closureId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TField(_, FClosureInstance(_)): true;
@@ -47,7 +45,7 @@ class FieldAccessArrayClosure extends CompilerPass {
                     case _: return;
                 }
 
-                var srcVar = new HxbVar(-1, '_hx_arr_recv_${_closureId++}', VUser(TVOLocalVariable), 0, [], null, e.t);
+                var srcVar = new HxbVar(-1, '_hx_arr_recv_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], null, e.t);
                 var srcLocal = new HxbTypedExpr(TLocal(srcVar), e.t, null);
 
                 var argVars: Array<HxbVar> = [];

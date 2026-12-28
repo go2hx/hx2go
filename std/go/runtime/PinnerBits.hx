@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "pinnerBits", instanceName: "runtime.pinnerBits", imports: ["runtime"] })
 extern class PinnerBits {
 
+    function new();
+
 }

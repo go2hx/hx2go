@@ -8,6 +8,8 @@ package go.compress.flate;
 @:go.Type({ name: "Writer", instanceName: "flate.Writer", imports: ["compress/flate"] })
 extern class Writer {
 
+    function new();
+
     /**
         Close flushes and closes the writer.
     **/

@@ -16,7 +16,7 @@ function main() {
         var oldCwd = Sys.getCwd();
         Sys.setCwd(externDir);
         Sys.command("haxe", ["Compile.hxml"]);
-        Sys.setCwd(oldCwd);
+        Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
     }
     
     Sys.putEnv("GOOS", "darwin");
@@ -53,7 +53,7 @@ function getImports(imps:Array<String>, path:String) {
     }
     Sys.setCwd(path);
     getGoImports(imps, ".");
-    Sys.setCwd(root);
+    Sys.setCwd(Path.removeTrailingSlashes(root));
 }
 
 function isMetaPattern(goPath:String):Bool {

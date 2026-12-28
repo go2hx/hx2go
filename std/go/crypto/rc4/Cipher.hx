@@ -7,6 +7,8 @@ package go.crypto.rc4;
 @:go.Type({ name: "Cipher", instanceName: "rc4.Cipher", imports: ["crypto/rc4"] })
 extern class Cipher {
 
+    function new();
+
     /**
         Reset zeros the key data and makes the [Cipher] unusable.
         

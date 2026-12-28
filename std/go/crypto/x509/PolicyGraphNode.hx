@@ -4,4 +4,6 @@ package go.crypto.x509;
 @:go.Type({ name: "policyGraphNode", instanceName: "x509.policyGraphNode", imports: ["crypto/x509"] })
 extern class PolicyGraphNode {
 
+    function new();
+
 }

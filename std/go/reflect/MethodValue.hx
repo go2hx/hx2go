@@ -4,4 +4,6 @@ package go.reflect;
 @:go.Type({ name: "methodValue", instanceName: "reflect.methodValue", imports: ["reflect"] })
 extern class MethodValue {
 
+    function new();
+
 }

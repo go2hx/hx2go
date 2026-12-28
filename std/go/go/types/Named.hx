@@ -18,6 +18,8 @@ package go.go.types;
 @:go.Type({ name: "Named", instanceName: "types.Named", imports: ["go/types"] })
 extern class Named {
 
+    function new();
+
     /**
         AddMethod adds method m unless it is already in the method list.
         The method must be in the same package as t, and t must not have
@@ -72,7 +74,7 @@ extern class Named {
         t must not have type arguments.
     **/
     @:native("SetUnderlying") function setUnderlying(u: go.go.types.Type): Void;
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         TypeArgs returns the type arguments used to instantiate the named type t.
     **/

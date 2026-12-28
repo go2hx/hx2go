@@ -404,7 +404,6 @@ package go;
     methods to a reader without that capability, use
     [bufio.NewReader].
 **/
-@:structInit
 @:go.Type({ name: "fmt", instanceName: "fmt.fmt", imports: ["fmt"] })
 extern class Fmt {
 

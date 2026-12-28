@@ -47,6 +47,8 @@ package go.time;
 @:go.Type({ name: "Time", instanceName: "time.Time", imports: ["time"] })
 extern class Time {
 
+    function new();
+
     /**
         Add returns the time t+d.
     **/

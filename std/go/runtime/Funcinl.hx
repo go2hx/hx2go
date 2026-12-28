@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "funcinl", instanceName: "runtime.funcinl", imports: ["runtime"] })
 extern class Funcinl {
 
+    function new();
+
 }

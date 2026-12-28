@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "piController", instanceName: "runtime.piController", imports: ["runtime"] })
 extern class PiController {
 
+    function new();
+
 }

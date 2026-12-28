@@ -125,6 +125,8 @@ package go.net.http;
 @:go.Type({ name: "ServeMux", instanceName: "http.ServeMux", imports: ["net/http"] })
 extern class ServeMux {
 
+    function new();
+
     /**
         Handle registers the handler for the given pattern.
         If the given pattern conflicts with one that is already registered

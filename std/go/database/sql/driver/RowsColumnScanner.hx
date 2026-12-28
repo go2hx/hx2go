@@ -13,7 +13,7 @@ package go.database.sql.driver;
 extern typedef RowsColumnScanner = {
 
     @:native("Close") function close(): (go.Error);
-    @:native("Columns") function columns(): (go.Slice<std.String>);
+    @:native("Columns") function columns(): (go.Slice<String>);
     @:native("Next") function next(dest: go.Slice<go.database.sql.driver.Value>): (go.Error);
     @:native("NextRow") function nextRow(): (go.Error);
     @:native("ScanColumn") function scanColumn(scanCtx: go.database.sql.driver.ScanContext, index: go.GoInt, dest: Dynamic): (go.Error);

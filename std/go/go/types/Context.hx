@@ -12,4 +12,6 @@ package go.go.types;
 @:go.Type({ name: "Context", instanceName: "types.Context", imports: ["go/types"] })
 extern class Context {
 
+    function new();
+
 }

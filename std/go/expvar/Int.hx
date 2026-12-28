@@ -7,6 +7,8 @@ package go.expvar;
 @:go.Type({ name: "Int", instanceName: "expvar.Int", imports: ["expvar"] })
 extern class Int {
 
+    function new();
+
     @:native("Add") function add(delta: go.Int64): Void;
     @:native("Set") function set(value: go.Int64): Void;
     @:native("String") function string(): (std.String);

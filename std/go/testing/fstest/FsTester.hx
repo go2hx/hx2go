@@ -4,4 +4,6 @@ package go.testing.fstest;
 @:go.Type({ name: "fsTester", instanceName: "fstest.fsTester", imports: ["testing/fstest"] })
 extern class FsTester {
 
+    function new();
+
 }

@@ -4,6 +4,8 @@ package go.testing.fstest;
 @:go.Type({ name: "openMapFile", instanceName: "fstest.openMapFile", imports: ["testing/fstest"] })
 extern class OpenMapFile {
 
+    function new();
+
     @:native("Close") function close(): (go.Error);
     @:native("Info") function info(): (go.Result<go.io.fs.FileInfo>);
     @:native("IsDir") function isDir(): (Bool);

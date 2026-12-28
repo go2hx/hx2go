@@ -4,4 +4,6 @@ package go.reflect;
 @:go.Type({ name: "abiDesc", instanceName: "reflect.abiDesc", imports: ["reflect"] })
 extern class AbiDesc {
 
+    function new();
+
 }

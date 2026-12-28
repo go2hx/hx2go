@@ -8,6 +8,8 @@ package go.net;
 @:go.Type({ name: "TCPConn", instanceName: "net.TCPConn", imports: ["net"] })
 extern class TCPConn {
 
+    function new();
+
     /**
         Close closes the connection.
     **/

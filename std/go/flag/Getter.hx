@@ -10,7 +10,7 @@ package go.flag;
 extern typedef Getter = {
 
     @:native("Get") function get(): (Dynamic);
-    @:native("Set") function set(p0: std.String): (go.Error);
-    @:native("String") function string(): (std.String);
+    @:native("Set") function set(p0: String): (go.Error);
+    @:native("String") function string(): (String);
 
 }

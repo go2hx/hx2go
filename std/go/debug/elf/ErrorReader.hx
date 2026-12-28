@@ -4,6 +4,8 @@ package go.debug.elf;
 @:go.Type({ name: "errorReader", instanceName: "elf.errorReader", imports: ["debug/elf"] })
 extern class ErrorReader {
 
+    function new();
+
     @:native("Close") function close(): (go.Error);
     @:native("Read") function read(p: go.Slice<go.Byte>): (go.Result<go.GoInt>);
     @:native("ReadAt") function readAt(p: go.Slice<go.Byte>, off: go.Int64): (go.Result<go.GoInt>);

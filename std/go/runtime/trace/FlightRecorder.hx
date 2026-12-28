@@ -16,6 +16,8 @@ package go.runtime.trace;
 @:go.Type({ name: "FlightRecorder", instanceName: "trace.FlightRecorder", imports: ["runtime/trace"] })
 extern class FlightRecorder {
 
+    function new();
+
     /**
         Enabled returns true if the flight recorder is active.
         Specifically, it will return true if Start did not return an error, and Stop has not yet been called.

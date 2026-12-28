@@ -47,7 +47,7 @@ class RewriteTupleCreation extends CompilerPass {
                     context.submitNode(f.expr, true);
                 }
 
-                 expr.expr = ExprHelper.createUntyped('${context.getWriter().types.writeHxbType(ret)}{ ${sorted.map(_ -> '{${idx++}}').join(', ')} }', sorted.map(f -> f.expr)).expr;
+                 expr.expr = ExprHelper.createUntyped('${context.goType(ret)}{ ${sorted.map(_ -> '{${idx++}}').join(', ')} }', sorted.map(f -> f.expr)).expr;
             }
 
             case _: null;

@@ -4,4 +4,6 @@ package go.debug.dwarf;
 @:go.Type({ name: "abbrev", instanceName: "dwarf.abbrev", imports: ["debug/dwarf"] })
 extern class Abbrev {
 
+    function new();
+
 }

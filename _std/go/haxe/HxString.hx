@@ -88,7 +88,7 @@ class HxString {
 
         var i = r.length - n.length;
         if (startIndex != null && startIndex < i) {
-            i = startIndex;
+            i = startIndex < 0 ? 0 : startIndex;
         }
 
         while (i >= 0) {

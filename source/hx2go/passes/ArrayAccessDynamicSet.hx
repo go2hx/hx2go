@@ -20,8 +20,6 @@ import hx2go.normaliser.ExprCopy;
 
 class ArrayAccessDynamicSet extends CompilerPass {
 
-    public var tmpId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TBinop(OpAssign | OpAssignOp(_), { expr: TArray({ t: t }, _) }, _):
@@ -43,10 +41,10 @@ class ArrayAccessDynamicSet extends CompilerPass {
                 setArrayIndex(e, eidx, right);
 
             case TBinop(OpAssignOp(op), arr = { expr: TArray(e, eidx) }, right):
-                var eTmp = new HxbVar(-1, 'hx_arr_base${tmpId++}', VUser(TVOLocalVariable), 0, [], e.pos, e.t);
+                var eTmp = new HxbVar(-1, 'hx_arr_base${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, e.t);
                 var eTmpLocal = new HxbTypedExpr(TLocal(eTmp), e.t, e.pos);
 
-                var eidxTmp = new HxbVar(-1, 'hx_arr_idx${tmpId++}', VUser(TVOLocalVariable), 0, [], eidx.pos, eidx.t);
+                var eidxTmp = new HxbVar(-1, 'hx_arr_idx${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], eidx.pos, eidx.t);
                 var eidxTmpLocal = new HxbTypedExpr(TLocal(eidxTmp), eidx.t, eidx.pos);
 
                 var arrRead = new HxbTypedExpr(TArray(eTmpLocal, eidxTmpLocal), arr.t, arr.pos);

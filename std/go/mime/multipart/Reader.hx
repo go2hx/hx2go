@@ -9,6 +9,8 @@ package go.mime.multipart;
 @:go.Type({ name: "Reader", instanceName: "multipart.Reader", imports: ["mime/multipart"] })
 extern class Reader {
 
+    function new();
+
     /**
         NextPart returns the next part in the multipart or an error.
         When there are no more parts, the error [io.EOF] is returned.

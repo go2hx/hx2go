@@ -3,9 +3,9 @@ package sys.io;
 import go.os.Exec;
 import go.os.exec.Cmd;
 import go.os.exec.ExitError;
-import go.bytes.Buffer;
+import go.os.File;
 import go.io.WriteCloser;
-import go.Bytes;
+import go.Os;
 import go.Pointer;
 import go.Slice;
 import go.Byte;
@@ -18,8 +18,8 @@ class Process {
     var _exitCode: Int = 0;
     var waited: Bool = false;
 
-    var __out: Pointer<Buffer>;
-    var __err: Pointer<Buffer>;
+    var __out: Pointer<File>;
+    var __err: Pointer<File>;
 
     public var stdout(default, null):haxe.io.Input;
     public var stderr(default, null):haxe.io.Input;
@@ -35,10 +35,12 @@ class Process {
             proc = Exec.command(cmd, ...args);
         }
 
-        __out = Bytes.newBuffer(null);
-        __err = Bytes.newBuffer(null);
-        proc.stdout = cast __out;
-        proc.stderr = cast __err;
+        var outPipe = Os.pipe();
+        var errPipe = Os.pipe();
+        __out = outPipe.r;
+        __err = errPipe.r;
+        proc.stdout = cast outPipe.w;
+        proc.stderr = cast errPipe.w;
         stdout = new ProcessInput(__out);
         stderr = new ProcessInput(__err);
 
@@ -46,6 +48,8 @@ class Process {
         stdin = new ProcessOutput(sin);
 
         proc.start();
+        outPipe.w.close();
+        errPipe.w.close();
     }
 
     public function getPid(): Int {
@@ -71,9 +75,8 @@ class Process {
     }
 
     public function close(): Void {
-        proc.stdout = null;
-        proc.stdin = null;
-        proc.stderr = null;
+        __out.close();
+        __err.close();
         if (proc.process != null)
             proc.process.release();
     }
@@ -87,9 +90,9 @@ class Process {
 
 private class ProcessInput extends haxe.io.Input {
 
-    var __buf: Pointer<Buffer>;
+    var __buf: Pointer<File>;
 
-    public function new(buf: Pointer<Buffer>): Void {
+    public function new(buf: Pointer<File>): Void {
         __buf = buf;
     }
 

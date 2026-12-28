@@ -8,6 +8,8 @@ package go.go.types;
 @:go.Type({ name: "Signature", instanceName: "types.Signature", imports: ["go/types"] })
 extern class Signature {
 
+    function new();
+
     /**
         Params returns the parameters of signature s, or nil.
         See [NewSignatureType] for details of variadic functions.
@@ -30,7 +32,7 @@ extern class Signature {
         Results returns the results of signature s, or nil.
     **/
     @:native("Results") function results(): (go.Pointer<go.go.types.Tuple>);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         TypeParams returns the type parameters of signature s, or nil.
     **/

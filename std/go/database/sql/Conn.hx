@@ -15,6 +15,8 @@ package go.database.sql;
 @:go.Type({ name: "Conn", instanceName: "sql.Conn", imports: ["database/sql"] })
 extern class Conn {
 
+    function new();
+
     /**
         BeginTx starts a transaction.
         

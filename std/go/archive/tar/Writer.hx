@@ -9,6 +9,8 @@ package go.archive.tar;
 @:go.Type({ name: "Writer", instanceName: "tar.Writer", imports: ["archive/tar"] })
 extern class Writer {
 
+    function new();
+
     /**
         AddFS adds the files from fs.FS to the archive.
         It walks the directory tree starting at the root of the filesystem

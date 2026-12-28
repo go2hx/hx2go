@@ -21,6 +21,8 @@ package go.bufio;
 @:go.Type({ name: "Scanner", instanceName: "bufio.Scanner", imports: ["bufio"] })
 extern class Scanner {
 
+    function new();
+
     /**
         Buffer controls memory allocation by the Scanner.
         It sets the initial buffer to use when scanning

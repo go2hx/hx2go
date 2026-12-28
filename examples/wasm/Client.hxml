@@ -1,4 +1,6 @@
 -L hx2go
 --main Client
 --custom-target go=output/client
---cmd haxe --run BuildClient
+-D go-os=wasip1
+-D go-arch=wasm
+-D go-build=output/plugin.wasm

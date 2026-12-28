@@ -8,6 +8,8 @@ package go.debug.pe;
 @:go.Type({ name: "FormatError", instanceName: "pe.FormatError", imports: ["debug/pe"] })
 extern class FormatError {
 
+    function new();
+
     @:native("Error") function error(): (String);
 
 }

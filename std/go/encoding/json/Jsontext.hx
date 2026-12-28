@@ -369,7 +369,7 @@ extern class Jsontext {
         The provided string should contain valid UTF-8, otherwise invalid characters
         may be mangled as the Unicode replacement character.
     **/
-    @:native("String") static function string(s: std.String): (go.encoding.json.jsontext.Token);
+    @:native("String") static function string(s: String): (go.encoding.json.jsontext.Token);
     /**
         Uint constructs a Token representing a JSON number from a uint64.
     **/
@@ -387,7 +387,7 @@ extern class Jsontext {
         This only affects encoding and is ignored when decoding.
         Use of this option implies [Multiline] being set to true.
     **/
-    @:native("WithIndent") static function withIndent(indent: std.String): (go.encoding.json.jsontext.Options);
+    @:native("WithIndent") static function withIndent(indent: String): (go.encoding.json.jsontext.Options);
     /**
         WithIndentPrefix specifies that the encoder should emit multiline output
         where each element in a JSON object or array begins on a new, indented line
@@ -398,6 +398,6 @@ extern class Jsontext {
         This only affects encoding and is ignored when decoding.
         Use of this option implies [Multiline] being set to true.
     **/
-    @:native("WithIndentPrefix") static function withIndentPrefix(prefix: std.String): (go.encoding.json.jsontext.Options);
+    @:native("WithIndentPrefix") static function withIndentPrefix(prefix: String): (go.encoding.json.jsontext.Options);
 
 }

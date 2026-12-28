@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "rwmutex", instanceName: "runtime.rwmutex", imports: ["runtime"] })
 extern class Rwmutex {
 
+    function new();
+
 }

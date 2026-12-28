@@ -4,4 +4,6 @@ package go.testing;
 @:go.Type({ name: "testState", instanceName: "testing.testState", imports: ["testing"] })
 extern class TestState {
 
+    function new();
+
 }

@@ -4,4 +4,6 @@ package go.encoding.xml;
 @:go.Type({ name: "stack", instanceName: "xml.stack", imports: ["encoding/xml"] })
 extern class Stack {
 
+    function new();
+
 }

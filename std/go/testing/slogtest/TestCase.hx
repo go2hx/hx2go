@@ -4,4 +4,6 @@ package go.testing.slogtest;
 @:go.Type({ name: "testCase", instanceName: "slogtest.testCase", imports: ["testing/slogtest"] })
 extern class TestCase {
 
+    function new();
+
 }

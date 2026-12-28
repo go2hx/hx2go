@@ -4,4 +4,6 @@ package go.compress.flate;
 @:go.Type({ name: "huffmanEncoder", instanceName: "flate.huffmanEncoder", imports: ["compress/flate"] })
 extern class HuffmanEncoder {
 
+    function new();
+
 }

@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "errorDesc", instanceName: "types.errorDesc", imports: ["go/types"] })
 extern class ErrorDesc {
 
+    function new();
+
 }

@@ -10,6 +10,8 @@ package go.strings;
 @:go.Type({ name: "Reader", instanceName: "strings.Reader", imports: ["strings"] })
 extern class Reader {
 
+    function new();
+
     /**
         Len returns the number of bytes of the unread portion of the
         string.

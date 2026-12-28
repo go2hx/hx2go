@@ -11,6 +11,8 @@ package go.go.token;
 @:go.Type({ name: "File", instanceName: "token.File", imports: ["go/token"] })
 extern class File {
 
+    function new();
+
     /**
         AddLine adds the line offset for a new line.
         The line offset must be larger than the offset for the previous line
@@ -27,12 +29,12 @@ extern class File {
         AddLineColumnInfo is typically used to register alternative position
         information for line directives such as //line filename:line:column.
     **/
-    @:native("AddLineColumnInfo") function addLineColumnInfo(offset: go.GoInt, filename: std.String, line: go.GoInt, column: go.GoInt): Void;
+    @:native("AddLineColumnInfo") function addLineColumnInfo(offset: go.GoInt, filename: String, line: go.GoInt, column: go.GoInt): Void;
     /**
         AddLineInfo is like [File.AddLineColumnInfo] with a column = 1 argument.
         It is here for backward-compatibility for code prior to Go 1.11.
     **/
-    @:native("AddLineInfo") function addLineInfo(offset: go.GoInt, filename: std.String, line: go.GoInt): Void;
+    @:native("AddLineInfo") function addLineInfo(offset: go.GoInt, filename: String, line: go.GoInt): Void;
     /**
         Base returns the base offset of file f as registered with AddFile.
     **/
@@ -71,7 +73,7 @@ extern class File {
     /**
         Name returns the file name of file f as registered with AddFile.
     **/
-    @:native("Name") function name(): (std.String);
+    @:native("Name") function name(): (String);
     /**
         Offset returns the offset for the given file position p.
         
@@ -133,6 +135,6 @@ extern class File {
     /**
         String returns a brief description of the File.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
 
 }

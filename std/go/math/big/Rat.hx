@@ -15,6 +15,8 @@ package go.math.big;
 @:go.Type({ name: "Rat", instanceName: "big.Rat", imports: ["math/big"] })
 extern class Rat {
 
+    function new();
+
     /**
         Abs sets z to |x| (the absolute value of x) and returns z.
     **/

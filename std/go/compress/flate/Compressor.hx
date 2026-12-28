@@ -4,4 +4,6 @@ package go.compress.flate;
 @:go.Type({ name: "compressor", instanceName: "flate.compressor", imports: ["compress/flate"] })
 extern class Compressor {
 
+    function new();
+
 }

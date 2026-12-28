@@ -4,6 +4,8 @@ package go.golang_org.x.term;
 @:go.Type({ name: "pasteIndicatorError", instanceName: "term.pasteIndicatorError", imports: ["golang.org/x/term"] })
 extern class PasteIndicatorError {
 
+    function new();
+
     @:native("Error") function error(): (String);
 
 }

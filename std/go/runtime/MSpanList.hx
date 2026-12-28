@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "mSpanList", instanceName: "runtime.mSpanList", imports: ["runtime"] })
 extern class MSpanList {
 
+    function new();
+
 }

@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "action", instanceName: "types.action", imports: ["go/types"] })
 extern class Action {
 
+    function new();
+
 }

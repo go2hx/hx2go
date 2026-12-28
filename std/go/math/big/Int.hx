@@ -23,6 +23,8 @@ package go.math.big;
 @:go.Type({ name: "Int", instanceName: "big.Int", imports: ["math/big"] })
 extern class Int {
 
+    function new();
+
     /**
         Abs sets z to |x| (the absolute value of x) and returns z.
     **/

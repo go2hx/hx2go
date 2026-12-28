@@ -20,6 +20,8 @@ package go.golang_org.x.tools.go.types.typeutil;
 @:go.Type({ name: "Map", instanceName: "typeutil.Map", imports: ["golang.org/x/tools/go/types/typeutil"] })
 extern class Map {
 
+    function new();
+
     /**
         At returns the map entry for the given key.
         The result is nil if the entry is not present.

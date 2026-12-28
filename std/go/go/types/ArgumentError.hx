@@ -12,7 +12,7 @@ extern class ArgumentError {
 
     function new(index: go.GoInt=0, err: go.Error=null);
 
-    @:native("Error") function error(): (std.String);
+    @:native("Error") function error(): (String);
     @:native("Unwrap") function unwrap(): (go.Error);
 
 }

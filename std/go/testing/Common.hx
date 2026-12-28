@@ -4,6 +4,8 @@ package go.testing;
 @:go.Type({ name: "common", instanceName: "testing.common", imports: ["testing"] })
 extern class Common {
 
+    function new();
+
     @:native("ArtifactDir") function artifactDir(): (String);
     @:native("Attr") function attr(key: String, value: String): Void;
     @:native("Chdir") function chdir(dir: String): Void;

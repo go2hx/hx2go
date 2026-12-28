@@ -19,6 +19,8 @@ package go.go.types;
 @:go.Type({ name: "Alias", instanceName: "types.Alias", imports: ["go/types"] })
 extern class Alias {
 
+    function new();
+
     /**
         Obj returns the type name for the declaration defining the alias type a.
         For instantiated types, this is same as the type name of the origin type.
@@ -39,7 +41,7 @@ extern class Alias {
         The alias a must not have type arguments.
     **/
     @:native("SetTypeParams") function setTypeParams(tparams: go.Slice<go.Pointer<go.go.types.TypeParam>>): Void;
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         TypeArgs returns the type arguments used to instantiate the Alias type.
         If a is not an instance of a generic alias, the result is nil.

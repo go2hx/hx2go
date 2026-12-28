@@ -8,6 +8,8 @@ package go.io;
 @:go.Type({ name: "SectionReader", instanceName: "io.SectionReader", imports: ["io"] })
 extern class SectionReader {
 
+    function new();
+
     /**
         Outer returns the underlying [ReaderAt] and offsets for the section.
         

@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "specialTinyBlock", instanceName: "runtime.specialTinyBlock", imports: ["runtime"] })
 extern class SpecialTinyBlock {
 
+    function new();
+
 }

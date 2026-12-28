@@ -7,6 +7,8 @@ package go.net.http.cookiejar;
 @:go.Type({ name: "Jar", instanceName: "cookiejar.Jar", imports: ["net/http/cookiejar"] })
 extern class Jar {
 
+    function new();
+
     /**
         Cookies implements the Cookies method of the [http.CookieJar] interface.
         

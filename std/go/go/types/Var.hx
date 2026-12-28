@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Var", instanceName: "types.Var", imports: ["go/types"] })
 extern class Var {
 
+    function new();
+
     /**
         Anonymous reports whether the variable is an embedded field.
         Same as Embedded; only present for backward-compatibility.
@@ -25,7 +27,7 @@ extern class Var {
     /**
         Id is a wrapper for Id(obj.Pkg(), obj.Name()).
     **/
-    @:native("Id") function id(): (std.String);
+    @:native("Id") function id(): (String);
     /**
         IsField reports whether the variable is a struct field.
     **/
@@ -37,7 +39,7 @@ extern class Var {
     /**
         Name returns the object's (package-local, unqualified) name.
     **/
-    @:native("Name") function name(): (std.String);
+    @:native("Name") function name(): (String);
     /**
         Origin returns the canonical Var for its receiver, i.e. the Var object
         recorded in Info.Defs.
@@ -67,7 +69,7 @@ extern class Var {
         It should be used only immediately after [NewVar] or [NewParam].
     **/
     @:native("SetKind") function setKind(kind: go.go.types.VarKind): Void;
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Type returns the object's type.
     **/

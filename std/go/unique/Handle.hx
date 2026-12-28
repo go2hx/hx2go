@@ -11,6 +11,8 @@ package go.unique;
 @:go.Type({ name: "Handle", instanceName: "unique.Handle", imports: ["unique"] })
 extern class Handle<T> {
 
+    function new();
+
     /**
         Value returns a shallow copy of the T value that produced the Handle.
         Value is safe for concurrent use by multiple goroutines.

@@ -4,4 +4,6 @@ package go.crypto.tls;
 @:go.Type({ name: "keySharePrivateKeys", instanceName: "tls.keySharePrivateKeys", imports: ["crypto/tls"] })
 extern class KeySharePrivateKeys {
 
+    function new();
+
 }

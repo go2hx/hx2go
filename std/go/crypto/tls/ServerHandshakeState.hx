@@ -4,4 +4,6 @@ package go.crypto.tls;
 @:go.Type({ name: "serverHandshakeState", instanceName: "tls.serverHandshakeState", imports: ["crypto/tls"] })
 extern class ServerHandshakeState {
 
+    function new();
+
 }

@@ -14,6 +14,8 @@ package go.net.netip;
 @:go.Type({ name: "Addr", instanceName: "netip.Addr", imports: ["net/netip"] })
 extern class Addr {
 
+    function new();
+
     /**
         AppendBinary implements the [encoding.BinaryAppender] interface.
     **/

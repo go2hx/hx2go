@@ -7,6 +7,8 @@ package go.runtime.trace;
 @:go.Type({ name: "Region", instanceName: "trace.Region", imports: ["runtime/trace"] })
 extern class Region {
 
+    function new();
+
     /**
         End marks the end of the traced code region.
     **/

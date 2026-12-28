@@ -142,7 +142,7 @@ extern class Value {
     /**
         String returns the string formatting of v.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         UnmarshalJSON sets v as the JSON encoding of b.
         It stores a copy of the provided raw JSON input without any validation.

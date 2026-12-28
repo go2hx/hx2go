@@ -38,15 +38,15 @@ extern class Binary {
     /**
         BigEndian is the big-endian implementation of [ByteOrder] and [AppendByteOrder].
     **/
-    @:native("BigEndian") static var bigEndian: go.encoding.binary.BigEndian_;
+    @:native("BigEndian") static var bigEndian: go.encoding.binary.BigEndian;
     /**
         LittleEndian is the little-endian implementation of [ByteOrder] and [AppendByteOrder].
     **/
-    @:native("LittleEndian") static var littleEndian: go.encoding.binary.LittleEndian_;
+    @:native("LittleEndian") static var littleEndian: go.encoding.binary.LittleEndian;
     /**
         NativeEndian is the native-endian implementation of [ByteOrder] and [AppendByteOrder].
     **/
-    @:native("NativeEndian") static var nativeEndian: go.encoding.binary.NativeEndian_;
+    @:native("NativeEndian") static var nativeEndian: go.encoding.binary.NativeEndian;
 
     /**
         Append appends the binary representation of data to buf.

@@ -4,6 +4,8 @@ package go.crypto.tls;
 @:go.Type({ name: "echConfigErr", instanceName: "tls.echConfigErr", imports: ["crypto/tls"] })
 extern class EchConfigErr {
 
+    function new();
+
     @:native("Error") function error(): (String);
 
 }

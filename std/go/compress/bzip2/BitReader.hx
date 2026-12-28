@@ -4,6 +4,8 @@ package go.compress.bzip2;
 @:go.Type({ name: "bitReader", instanceName: "bzip2.bitReader", imports: ["compress/bzip2"] })
 extern class BitReader {
 
+    function new();
+
     @:native("Err") function err(): (go.Error);
     @:native("ReadBit") function readBit(): (Bool);
     @:native("ReadBits") function readBits(bits: go.GoUInt): (go.GoInt);

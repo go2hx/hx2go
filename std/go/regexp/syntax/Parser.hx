@@ -4,4 +4,6 @@ package go.regexp.syntax;
 @:go.Type({ name: "parser", instanceName: "syntax.parser", imports: ["regexp/syntax"] })
 extern class Parser {
 
+    function new();
+
 }

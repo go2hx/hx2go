@@ -4,4 +4,6 @@ package go.encoding.csv;
 @:go.Type({ name: "position", instanceName: "csv.position", imports: ["encoding/csv"] })
 extern class Position {
 
+    function new();
+
 }

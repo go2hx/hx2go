@@ -8,6 +8,8 @@ package go.math.rand.v2;
 @:go.Type({ name: "ChaCha8", instanceName: "rand.ChaCha8", imports: ["math/rand/v2"] })
 extern class ChaCha8 {
 
+    function new();
+
     /**
         AppendBinary implements the [encoding.BinaryAppender] interface.
     **/

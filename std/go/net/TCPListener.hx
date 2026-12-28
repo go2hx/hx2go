@@ -8,6 +8,8 @@ package go.net;
 @:go.Type({ name: "TCPListener", instanceName: "net.TCPListener", imports: ["net"] })
 extern class TCPListener {
 
+    function new();
+
     /**
         Accept implements the Accept method in the [Listener] interface; it
         waits for the next call and returns a generic [Conn].

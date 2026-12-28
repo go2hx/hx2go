@@ -34,7 +34,7 @@ class CastArray extends CompilerPass {
                 ExprHelper.createUntyped("{0}.Dyn()", [ExprCopy.copy(e)]).expr;
 
             case TCast(e, _) if (elem(e.t).match(TDynamic(_) | TDynamicAny | TTypeParam(_)) && !elem(expr.t).match(TDynamic(_) | TDynamicAny | TTypeParam(_))):
-                ExprHelper.createUntyped('HxMakeArrayView[${context.getWriter().types.writeHxbType(elem(expr.t))}]({0})', [ExprCopy.copy(e)]).expr;
+                ExprHelper.createUntyped('HxMakeArrayView[${context.goType(elem(expr.t))}]({0})', [ExprCopy.copy(e)]).expr;
 
             case TCast(e, _):
                 ExprCopy.copy(e).expr;

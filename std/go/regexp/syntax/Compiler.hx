@@ -4,4 +4,6 @@ package go.regexp.syntax;
 @:go.Type({ name: "compiler", instanceName: "syntax.compiler", imports: ["regexp/syntax"] })
 extern class Compiler {
 
+    function new();
+
 }

@@ -8,6 +8,8 @@ package go.net;
 @:go.Type({ name: "UnixConn", instanceName: "net.UnixConn", imports: ["net"] })
 extern class UnixConn {
 
+    function new();
+
     /**
         Close closes the connection.
     **/

@@ -12,15 +12,15 @@ extern class Error {
 
     @:native("Fset") var fset: go.Pointer<go.go.token.FileSet>;
     @:native("Pos") var pos: go.go.token.Pos;
-    @:native("Msg") var msg: std.String;
+    @:native("Msg") var msg: String;
     @:native("Soft") var soft: Bool;
 
-    function new(fset: go.Pointer<go.go.token.FileSet>=null, pos: go.go.token.Pos=cast 0, msg: std.String="", soft: Bool=false);
+    function new(fset: go.Pointer<go.go.token.FileSet>=null, pos: go.go.token.Pos=cast 0, msg: String="", soft: Bool=false);
 
     /**
         Error returns an error string formatted as follows:
         filename:line:column: message
     **/
-    @:native("Error") function error(): (std.String);
+    @:native("Error") function error(): (String);
 
 }

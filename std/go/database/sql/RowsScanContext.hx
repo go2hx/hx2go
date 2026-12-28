@@ -4,4 +4,6 @@ package go.database.sql;
 @:go.Type({ name: "rowsScanContext", instanceName: "sql.rowsScanContext", imports: ["database/sql"] })
 extern class RowsScanContext {
 
+    function new();
+
 }

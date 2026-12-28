@@ -9,5 +9,5 @@ function main() {
 	var err = Http.listenAndServe(port, Http.fileServer(dir));
 	trace(err);
 	// NOTE: the server will continue to run until interrupted.
-	// Polite shutdown is beyond the scope of this simple example.
+	// Graceful shutdown is beyond the scope of this simple example.
 }

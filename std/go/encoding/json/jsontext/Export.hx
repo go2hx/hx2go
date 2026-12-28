@@ -4,6 +4,8 @@ package go.encoding.json.jsontext;
 @:go.Type({ name: "export", instanceName: "jsontext.export", imports: ["encoding/json/jsontext"] })
 extern class Export {
 
+    function new();
+
     @:native("Decoder") function decoder(d: go.Pointer<go.encoding.json.jsontext.Decoder>): (go.Pointer<go.encoding.json.jsontext.DecoderState>);
     @:native("Encoder") function encoder(e: go.Pointer<go.encoding.json.jsontext.Encoder>): (go.Pointer<go.encoding.json.jsontext.EncoderState>);
     @:native("GetBufferedDecoder") function getBufferedDecoder(b: go.Slice<go.Byte>, o: haxe.Rest<go.encoding.json.jsontext.Options>): (go.Pointer<go.encoding.json.jsontext.Decoder>);

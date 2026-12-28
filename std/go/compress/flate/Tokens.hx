@@ -4,6 +4,8 @@ package go.compress.flate;
 @:go.Type({ name: "tokens", instanceName: "flate.tokens", imports: ["compress/flate"] })
 extern class Tokens {
 
+    function new();
+
     @:native("AddEOB") function addEOB(): Void;
     @:native("AddLiteral") function addLiteral(lit: go.Byte): Void;
     @:native("AddMatch") function addMatch(xlength: go.UInt32, xoffset: go.UInt32): Void;

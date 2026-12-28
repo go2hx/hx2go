@@ -7,13 +7,13 @@ import hx2go.writers.EnumWriter;
 
 class Writer {
 
-    public var context: Context;
+    public var context: IContext;
     public var classes: ClassWriter;
     public var types: TypeWriter;
     public var exprs: ExprWriter;
     public var enums: EnumWriter;
 
-    public function new(context: Context) {
+    public function new(context: IContext) {
         this.context = context;
 
         // writers

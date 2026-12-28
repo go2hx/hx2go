@@ -4,4 +4,6 @@ package go.reflect;
 @:go.Type({ name: "runtimeSelect", instanceName: "reflect.runtimeSelect", imports: ["reflect"] })
 extern class RuntimeSelect {
 
+    function new();
+
 }

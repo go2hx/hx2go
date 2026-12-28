@@ -4,4 +4,6 @@ package go.regexp;
 @:go.Type({ name: "thread", instanceName: "regexp.thread", imports: ["regexp"] })
 extern class Thread {
 
+    function new();
+
 }

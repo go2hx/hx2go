@@ -4,4 +4,6 @@ package go.time;
 @:go.Type({ name: "zone", instanceName: "time.zone", imports: ["time"] })
 extern class Zone {
 
+    function new();
+
 }

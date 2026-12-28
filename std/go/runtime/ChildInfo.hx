@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "childInfo", instanceName: "runtime.childInfo", imports: ["runtime"] })
 extern class ChildInfo {
 
+    function new();
+
 }

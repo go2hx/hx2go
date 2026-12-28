@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "mSpanStateBox", instanceName: "runtime.mSpanStateBox", imports: ["runtime"] })
 extern class MSpanStateBox {
 
+    function new();
+
 }

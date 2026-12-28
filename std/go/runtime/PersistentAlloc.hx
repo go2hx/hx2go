@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "persistentAlloc", instanceName: "runtime.persistentAlloc", imports: ["runtime"] })
 extern class PersistentAlloc {
 
+    function new();
+
 }

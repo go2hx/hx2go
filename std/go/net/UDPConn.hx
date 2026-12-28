@@ -8,6 +8,8 @@ package go.net;
 @:go.Type({ name: "UDPConn", instanceName: "net.UDPConn", imports: ["net"] })
 extern class UDPConn {
 
+    function new();
+
     /**
         Close closes the connection.
     **/

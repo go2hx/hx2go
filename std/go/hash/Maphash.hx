@@ -48,7 +48,7 @@ extern class Maphash {
         	h.WriteString(s)
         	return h.Sum64()
     **/
-    @:native("String") static function string(seed: go.hash.maphash.Seed, s: std.String): (go.UInt64);
+    @:native("String") static function string(seed: go.hash.maphash.Seed, s: String): (go.UInt64);
     /**
         WriteComparable adds x to the data hashed by h.
     **/

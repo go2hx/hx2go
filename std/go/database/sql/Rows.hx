@@ -8,6 +8,8 @@ package go.database.sql;
 @:go.Type({ name: "Rows", instanceName: "sql.Rows", imports: ["database/sql"] })
 extern class Rows {
 
+    function new();
+
     /**
         Close closes the [Rows], preventing further enumeration. If [Rows.Next] is called
         and returns false and there are no further result sets,

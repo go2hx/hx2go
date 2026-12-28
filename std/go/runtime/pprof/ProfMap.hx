@@ -4,4 +4,6 @@ package go.runtime.pprof;
 @:go.Type({ name: "profMap", instanceName: "pprof.profMap", imports: ["runtime/pprof"] })
 extern class ProfMap {
 
+    function new();
+
 }

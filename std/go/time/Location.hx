@@ -14,6 +14,8 @@ package go.time;
 @:go.Type({ name: "Location", instanceName: "time.Location", imports: ["time"] })
 extern class Location {
 
+    function new();
+
     /**
         String returns a descriptive name for the time zone information,
         corresponding to the name argument to [LoadLocation] or [FixedZone].

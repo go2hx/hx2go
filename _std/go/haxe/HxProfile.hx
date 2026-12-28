@@ -1,12 +1,11 @@
 package go.haxe;
 
+#if go_profile
 import go.Os;
-import go.Runtime;
 import go.runtime.Pprof;
 import go.os.File;
 import go.Pointer;
 
-// enabled with -D go-profile
 @:keep
 @:analyzer(ignore)
 class HxProfile {
@@ -16,17 +15,14 @@ class HxProfile {
     static inline var memPath = "mem.pprof";
 
     public static function start() {
-        #if go_profile
         var res = Os.create(cpuPath).tuple();
         if (res.error == null) {
             cpuFile = res.result;
             Pprof.startCPUProfile(res.result);
         }
-        #end
     }
 
     public static function stop() {
-        #if go_profile
         if (cpuFile != null) {
             Pprof.stopCPUProfile();
             cpuFile.close();
@@ -37,7 +33,6 @@ class HxProfile {
         Sys.println("created cpu profile    : " + haxe.io.Path.join([Sys.getCwd(), cpuPath]));
         Sys.println("created memory profile    : " + haxe.io.Path.join([Sys.getCwd(), "mem.pprof"]));
         Sys.println("");
-        #end
     }
 
     public static function writeHeap(name:String) {
@@ -49,3 +44,11 @@ class HxProfile {
     }
 
 }
+#else
+@:keep
+@:analyzer(ignore)
+class HxProfile {
+    public static function start() {}
+    public static function stop() {}
+}
+#end

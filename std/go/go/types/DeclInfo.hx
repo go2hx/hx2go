@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "declInfo", instanceName: "types.declInfo", imports: ["go/types"] })
 extern class DeclInfo {
 
+    function new();
+
 }

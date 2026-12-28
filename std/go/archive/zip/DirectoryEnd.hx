@@ -4,4 +4,6 @@ package go.archive.zip;
 @:go.Type({ name: "directoryEnd", instanceName: "zip.directoryEnd", imports: ["archive/zip"] })
 extern class DirectoryEnd {
 
+    function new();
+
 }

@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "TypeList", instanceName: "types.TypeList", imports: ["go/types"] })
 extern class TypeList {
 
+    function new();
+
     /**
         At returns the i'th type in the list.
     **/
@@ -16,7 +18,7 @@ extern class TypeList {
         It is safe to call on a nil receiver.
     **/
     @:native("Len") function len(): (go.GoInt);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Types returns a go1.23 iterator over the elements of a list of types.
         

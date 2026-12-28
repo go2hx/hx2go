@@ -9,6 +9,8 @@ package go.crypto.hpke;
 @:go.Type({ name: "Recipient", instanceName: "hpke.Recipient", imports: ["crypto/hpke"] })
 extern class Recipient {
 
+    function new();
+
     /**
         Export produces a secret value derived from the shared key between sender and
         recipient. length must be at most 65,535.

@@ -209,6 +209,6 @@ extern class Scanner {
     /**
         TokenString returns a printable string for a token or Unicode character.
     **/
-    @:native("TokenString") static function tokenString(tok: go.Rune): (std.String);
+    @:native("TokenString") static function tokenString(tok: go.Rune): (String);
 
 }

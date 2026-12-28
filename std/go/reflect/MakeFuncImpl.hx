@@ -4,4 +4,6 @@ package go.reflect;
 @:go.Type({ name: "makeFuncImpl", instanceName: "reflect.makeFuncImpl", imports: ["reflect"] })
 extern class MakeFuncImpl {
 
+    function new();
+
 }

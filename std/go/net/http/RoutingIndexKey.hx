@@ -4,4 +4,6 @@ package go.net.http;
 @:go.Type({ name: "routingIndexKey", instanceName: "http.routingIndexKey", imports: ["net/http"] })
 extern class RoutingIndexKey {
 
+    function new();
+
 }

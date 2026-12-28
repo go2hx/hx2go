@@ -4,4 +4,6 @@ package go.iter;
 @:go.Type({ name: "coro", instanceName: "iter.coro", imports: ["iter"] })
 extern class Coro {
 
+    function new();
+
 }

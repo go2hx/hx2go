@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "monoVertex", instanceName: "types.monoVertex", imports: ["go/types"] })
 extern class MonoVertex {
 
+    function new();
+
 }

@@ -4,4 +4,6 @@ package go.os.signal;
 @:go.Type({ name: "handler", instanceName: "signal.handler", imports: ["os/signal"] })
 extern class Handler {
 
+    function new();
+
 }

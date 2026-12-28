@@ -4,6 +4,8 @@ package go.crypto.tls;
 @:go.Type({ name: "cthWrapper", instanceName: "tls.cthWrapper", imports: ["crypto/tls"] })
 extern class CthWrapper {
 
+    function new();
+
     @:native("BlockSize") function blockSize(): (go.GoInt);
     @:native("Reset") function reset(): Void;
     @:native("Size") function size(): (go.GoInt);

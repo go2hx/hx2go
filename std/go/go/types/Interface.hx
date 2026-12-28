@@ -7,6 +7,8 @@ package go.go.types;
 @:go.Type({ name: "Interface", instanceName: "types.Interface", imports: ["go/types"] })
 extern class Interface {
 
+    function new();
+
     /**
         Complete computes the interface's type set. It must be called by users of
         [NewInterfaceType] and [NewInterface] after the interface's embedded types are
@@ -94,7 +96,7 @@ extern class Interface {
         NumMethods returns the total number of methods of interface t.
     **/
     @:native("NumMethods") function numMethods(): (go.GoInt);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     @:native("Underlying") function underlying(): (go.go.types.Type);
 
 }

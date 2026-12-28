@@ -7,6 +7,8 @@ package go.crypto.x509;
 @:go.Type({ name: "CertPool", instanceName: "x509.CertPool", imports: ["crypto/x509"] })
 extern class CertPool {
 
+    function new();
+
     /**
         AddCert adds a certificate to a pool.
     **/

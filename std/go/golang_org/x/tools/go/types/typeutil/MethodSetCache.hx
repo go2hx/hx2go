@@ -9,6 +9,8 @@ package go.golang_org.x.tools.go.types.typeutil;
 @:go.Type({ name: "MethodSetCache", instanceName: "typeutil.MethodSetCache", imports: ["golang.org/x/tools/go/types/typeutil"] })
 extern class MethodSetCache {
 
+    function new();
+
     /**
         MethodSet returns the method set of type T.  It is thread-safe.
         

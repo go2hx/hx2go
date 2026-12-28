@@ -7,6 +7,8 @@ package go.database.sql;
 @:go.Type({ name: "Row", instanceName: "sql.Row", imports: ["database/sql"] })
 extern class Row {
 
+    function new();
+
     /**
         Err provides a way for wrapping packages to check for
         query errors without calling [Row.Scan].

@@ -7,6 +7,8 @@ package go.runtime.trace;
 @:go.Type({ name: "Task", instanceName: "trace.Task", imports: ["runtime/trace"] })
 extern class Task {
 
+    function new();
+
     /**
         End marks the end of the operation represented by the [Task].
     **/

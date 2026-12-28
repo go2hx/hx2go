@@ -27,6 +27,8 @@ package go.reflect;
 @:go.Type({ name: "Value", instanceName: "reflect.Value", imports: ["reflect"] })
 extern class Value {
 
+    function new();
+
     /**
         Addr returns a pointer value representing the address of v.
         It panics if [Value.CanAddr] returns false.
@@ -186,14 +188,14 @@ extern class Value {
         It returns the zero Value if no field was found.
         It panics if v's Kind is not [Struct].
     **/
-    @:native("FieldByName") function fieldByName(name: std.String): (go.reflect.Value);
+    @:native("FieldByName") function fieldByName(name: String): (go.reflect.Value);
     /**
         FieldByNameFunc returns the struct field with a name
         that satisfies the match function.
         It panics if v's Kind is not [Struct].
         It returns the zero Value if no field was found.
     **/
-    @:native("FieldByNameFunc") function fieldByNameFunc(match: (p0: std.String) -> (Bool)): (go.reflect.Value);
+    @:native("FieldByNameFunc") function fieldByNameFunc(match: (p0: String) -> (Bool)): (go.reflect.Value);
     /**
         Fields returns an iterator over each [StructField] of v along with its [Value].
         
@@ -335,7 +337,7 @@ extern class Value {
         If the linker can't determine the name, it will retain all exported methods.
         This may make the executable binary larger but will not affect execution time.
     **/
-    @:native("MethodByName") function methodByName(name: std.String): (go.reflect.Value);
+    @:native("MethodByName") function methodByName(name: String): (go.reflect.Value);
     /**
         Methods returns an iterator over each [Method] of v along with the corresponding
         method [Value]; this is a function with v bound as the receiver. As such, the
@@ -521,7 +523,7 @@ extern class Value {
         SetString sets v's underlying value to x.
         It panics if v's Kind is not [String] or if [Value.CanSet] returns false.
     **/
-    @:native("SetString") function setString(x: std.String): Void;
+    @:native("SetString") function setString(x: String): Void;
     /**
         SetUint sets v's underlying value to x.
         It panics if v's Kind is not [Uint], [Uintptr], [Uint8], [Uint16], [Uint32], or [Uint64],
@@ -553,7 +555,7 @@ extern class Value {
         The fmt package treats Values specially. It does not call their String
         method implicitly but instead prints the concrete values they hold.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         TryRecv attempts to receive a value from the channel v but will not block.
         It panics if v's Kind is not [Chan].

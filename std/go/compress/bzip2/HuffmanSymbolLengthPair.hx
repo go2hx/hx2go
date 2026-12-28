@@ -4,4 +4,6 @@ package go.compress.bzip2;
 @:go.Type({ name: "huffmanSymbolLengthPair", instanceName: "bzip2.huffmanSymbolLengthPair", imports: ["compress/bzip2"] })
 extern class HuffmanSymbolLengthPair {
 
+    function new();
+
 }

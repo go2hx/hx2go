@@ -4,6 +4,8 @@ package go.os;
 @:go.Type({ name: "fileStat", instanceName: "os.fileStat", imports: ["os"] })
 extern class FileStat {
 
+    function new();
+
     @:native("IsDir") function isDir(): (Bool);
     @:native("ModTime") function modTime(): (go.time.Time);
     @:native("Mode") function mode(): (go.os.FileMode);

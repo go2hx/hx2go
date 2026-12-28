@@ -10,6 +10,8 @@ package go.bufio;
 @:go.Type({ name: "Reader", instanceName: "bufio.Reader", imports: ["bufio"] })
 extern class Reader {
 
+    function new();
+
     /**
         Buffered returns the number of bytes that can be read from the current buffer.
     **/

@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "machTimebaseInfo", instanceName: "runtime.machTimebaseInfo", imports: ["runtime"] })
 extern class MachTimebaseInfo {
 
+    function new();
+
 }

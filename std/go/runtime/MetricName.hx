@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "metricName", instanceName: "runtime.metricName", imports: ["runtime"] })
 extern class MetricName {
 
+    function new();
+
 }

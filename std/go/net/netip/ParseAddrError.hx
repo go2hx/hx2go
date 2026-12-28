@@ -4,6 +4,8 @@ package go.net.netip;
 @:go.Type({ name: "parseAddrError", instanceName: "netip.parseAddrError", imports: ["net/netip"] })
 extern class ParseAddrError {
 
+    function new();
+
     @:native("Error") function error(): (String);
 
 }

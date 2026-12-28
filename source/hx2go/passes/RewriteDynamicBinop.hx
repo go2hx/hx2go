@@ -88,6 +88,18 @@ class RewriteDynamicBinop extends CompilerPass {
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
             case TBinop(op, left, right): {
+                var pre: HxbTypedExpr = null;
+                if (op.match(OpAssignOp(_))) {
+                    switch left.expr {
+                        case TField(obj, fa) if (hx2go.normaliser.Semantics.hasSideEffects(obj)):
+                            var tmp = new hxb.Typed.HxbVar(-1, 'hx_dyn_recv_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], obj.pos, obj.t);
+                            pre = new HxbTypedExpr(TVar(tmp, obj), TVoid, obj.pos);
+                            left.expr = TField(new HxbTypedExpr(TLocal(tmp), obj.t, obj.pos), fa);
+
+                        case _:
+                    }
+                }
+
                 // if assignOp keep lhs
                 var assignTarget = op.match(OpAssignOp(_)) ? hx2go.normaliser.ExprCopy.copy(left) : null;
                 var isBooleanOp = takesBool(op);
@@ -119,6 +131,10 @@ class RewriteDynamicBinop extends CompilerPass {
                     );
 
                     context.submitNode(assignTarget, true);
+                }
+
+                if (pre != null) {
+                    o = new HxbTypedExpr(TBlock([ pre, o ]), o.t, expr.pos);
                 }
 
                 expr.expr = o.expr;

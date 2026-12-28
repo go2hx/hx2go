@@ -4,4 +4,6 @@ package go.encoding.binary;
 @:go.Type({ name: "decoder", instanceName: "binary.decoder", imports: ["encoding/binary"] })
 extern class Decoder {
 
+    function new();
+
 }

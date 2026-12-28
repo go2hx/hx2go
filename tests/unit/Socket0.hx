@@ -3,6 +3,7 @@ package unit;
 import sys.net.Socket;
 import sys.net.Host;
 
+#if !jvm
 function main() {
     // bind & listen
     var s = new Socket();
@@ -61,3 +62,7 @@ function main() {
     c.close();
     s.close();
 }
+#else
+// jvm: Exception in thread "main" Not implemented in sys.net.Socket.select at sys/net/Socket.hx:161
+function main() {}
+#end

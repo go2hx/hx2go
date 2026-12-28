@@ -7,4 +7,6 @@ package go.debug.dwarf;
 @:go.Type({ name: "LineReaderPos", instanceName: "dwarf.LineReaderPos", imports: ["debug/dwarf"] })
 extern class LineReaderPos {
 
+    function new();
+
 }

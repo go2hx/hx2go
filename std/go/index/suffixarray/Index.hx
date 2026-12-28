@@ -7,6 +7,8 @@ package go.index.suffixarray;
 @:go.Type({ name: "Index", instanceName: "suffixarray.Index", imports: ["index/suffixarray"] })
 extern class Index {
 
+    function new();
+
     /**
         Bytes returns the data over which the index was created.
         It must not be modified.

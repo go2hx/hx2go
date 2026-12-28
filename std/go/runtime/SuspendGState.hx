@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "suspendGState", instanceName: "runtime.suspendGState", imports: ["runtime"] })
 extern class SuspendGState {
 
+    function new();
+
 }

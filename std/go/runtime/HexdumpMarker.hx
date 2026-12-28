@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "hexdumpMarker", instanceName: "runtime.hexdumpMarker", imports: ["runtime"] })
 extern class HexdumpMarker {
 
+    function new();
+
 }

@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "traceEventWriter", instanceName: "runtime.traceEventWriter", imports: ["runtime"] })
 extern class TraceEventWriter {
 
+    function new();
+
 }

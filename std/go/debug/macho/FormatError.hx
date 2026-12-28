@@ -8,6 +8,8 @@ package go.debug.macho;
 @:go.Type({ name: "FormatError", instanceName: "macho.FormatError", imports: ["debug/macho"] })
 extern class FormatError {
 
+    function new();
+
     @:native("Error") function error(): (String);
 
 }

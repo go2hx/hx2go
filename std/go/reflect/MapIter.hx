@@ -8,6 +8,8 @@ package go.reflect;
 @:go.Type({ name: "MapIter", instanceName: "reflect.MapIter", imports: ["reflect"] })
 extern class MapIter {
 
+    function new();
+
     /**
         Key returns the key of iter's current map entry.
     **/

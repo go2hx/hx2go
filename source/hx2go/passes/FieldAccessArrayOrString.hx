@@ -99,8 +99,7 @@ class FieldAccessArrayOrString extends CompilerPass {
                     unifyFieldParams(field.type, funType, clsSubst, TPSType);
 
                     var declared = clsSubst.get(0);
-                    var types = context.getWriter().types;
-                    if (declared != null && types.writeHxbType(declared).toString() != types.writeHxbType(params[0]).toString()) {
+                    if (declared != null && context.goType(declared) != context.goType(params[0])) {
                         params = [declared];
                     }
                 }
@@ -114,16 +113,16 @@ class FieldAccessArrayOrString extends CompilerPass {
 
                 var name = '$className${isString ? cf.name : StringConversions.toPascalCase(cf.name)}';
                 var staticArgs = [e].concat(args);
-                var neededParams = params.map(p -> context.getWriter().types.writeHxbType(p));
+                var neededParams = params.map(p -> context.goType(p));
 
                 var recvElemGo = switch e.t {
-                    case TInst({ name: "Array" }, [el]): context.getWriter().types.writeHxbType(el).toString();
+                    case TInst({ name: "Array" }, [el]): context.goType(el);
                     case _: null;
                 }
-                var elemGo = !isString && params.length > 0 ? context.getWriter().types.writeHxbType(params[0]).toString() : null;
+                var elemGo = !isString && params.length > 0 ? context.goType(params[0]) : null;
 
                 if (recvElemGo != null && elemGo != null && recvElemGo != elemGo) {
-                    var elemGo = context.getWriter().types.writeHxbType(params[0]).toString();
+                    var elemGo = context.goType(params[0]);
                     var viewed = ExprHelper.createUntyped('HxMakeArrayView[$elemGo]({0})', [ExprCopy.copy(staticArgs[0])]);
                     viewed.t = TInst({ name: "Array", moduleName: "Array", pack: [] }, [params[0]]);
                     staticArgs[0] = viewed;
@@ -136,7 +135,7 @@ class FieldAccessArrayOrString extends CompilerPass {
                     for (i in 0...field.params.length) {
                         var t = subst.get(i);
                         if (t != null) {
-                            neededParams.push(context.getWriter().types.writeHxbType(t));
+                            neededParams.push(context.goType(t));
                         }
                     }
                 }

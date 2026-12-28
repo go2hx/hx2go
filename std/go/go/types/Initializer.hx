@@ -14,6 +14,6 @@ extern class Initializer {
 
     function new(lhs: go.Slice<go.Pointer<go.go.types.Var>>=null, rhs: go.go.ast.Expr=null);
 
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
 
 }

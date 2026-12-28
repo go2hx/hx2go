@@ -4,4 +4,6 @@ package go.crypto.tls;
 @:go.Type({ name: "finishedMsg", instanceName: "tls.finishedMsg", imports: ["crypto/tls"] })
 extern class FinishedMsg {
 
+    function new();
+
 }

@@ -8,6 +8,8 @@ package go.debug.dwarf;
 @:go.Type({ name: "Data", instanceName: "dwarf.Data", imports: ["debug/dwarf"] })
 extern class Data {
 
+    function new();
+
     /**
         AddSection adds another DWARF section by name. The name should be a
         DWARF section name such as ".debug_addr", ".debug_str_offsets", and

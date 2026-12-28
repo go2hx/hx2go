@@ -37,7 +37,7 @@ extern typedef Level = haxe.extern.EitherType<go.GoInt, {
         	LevelWarn.String() => "WARN"
         	(LevelInfo+2).String() => "INFO+2"
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         UnmarshalJSON implements [encoding/json.Unmarshaler]
         It accepts any string produced by [Level.MarshalJSON],

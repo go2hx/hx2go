@@ -4,4 +4,6 @@ package go.strings;
 @:go.Type({ name: "stringFinder", instanceName: "strings.stringFinder", imports: ["strings"] })
 extern class StringFinder {
 
+    function new();
+
 }

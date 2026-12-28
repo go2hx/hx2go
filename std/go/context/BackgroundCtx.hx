@@ -4,6 +4,8 @@ package go.context;
 @:go.Type({ name: "backgroundCtx", instanceName: "context.backgroundCtx", imports: ["context"] })
 extern class BackgroundCtx {
 
+    function new();
+
     @:go.Tuple("deadline", "ok") @:native("Deadline") function deadline(): (go.Tuple<{ deadline: go.time.Time, ok: Bool }>);
     @:native("Done") function done(): (go.Chan<Dynamic>);
     @:native("Err") function err(): (go.Error);

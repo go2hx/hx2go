@@ -19,6 +19,8 @@ package go.sync;
 @:go.Type({ name: "Mutex", instanceName: "sync.Mutex", imports: ["sync"] })
 extern class Mutex {
 
+    function new();
+
     /**
         Lock locks m.
         If the lock is already in use, the calling goroutine

@@ -11,6 +11,8 @@ package go.log.slog;
 @:go.Type({ name: "LevelVar", instanceName: "slog.LevelVar", imports: ["log/slog"] })
 extern class LevelVar {
 
+    function new();
+
     /**
         AppendText implements [encoding.TextAppender]
         by calling [Level.AppendText].
@@ -29,7 +31,7 @@ extern class LevelVar {
         Set sets v's level to l.
     **/
     @:native("Set") function set(l: go.log.slog.Level): Void;
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         UnmarshalText implements [encoding.TextUnmarshaler]
         by calling [Level.UnmarshalText].

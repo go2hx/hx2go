@@ -4,6 +4,8 @@ package go.net.http;
 @:go.Type({ name: "contextKey", instanceName: "http.contextKey", imports: ["net/http"] })
 extern class ContextKey {
 
+    function new();
+
     @:native("String") function string(): (String);
 
 }

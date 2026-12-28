@@ -11,11 +11,9 @@ import hxb.Ast.HxbBinop;
 
 class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecrement
 
-    private static var unopId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
-            case TUnop(OpIncrement | OpDecrement, _, { t: TDynamic(_) | TDynamicAny }): true;
+            case TUnop(OpIncrement | OpDecrement, _, _): true;
             case _: false;
         }
     }
@@ -29,9 +27,23 @@ class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecr
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
+        var wantedType = expr.t;
+        var castBack = false;
+
+        switch expr.expr {
+            case TUnop(_, _, { t: TDynamic(_) | TDynamicAny }):
+                // skip
+
+            case TUnop(op, postFix, { expr: TCast(inner = { t: TDynamic(_) | TDynamicAny }, null) }):
+                expr.expr = TUnop(op, postFix, inner);
+                castBack = wantedType != null && !wantedType.match(TDynamic(_) | TDynamicAny);
+
+            case _: return;
+        }
+
         var tmp = new HxbVar(
             -1,
-            'hx_dyn_unop_${unopId++}',
+            'hx_dyn_unop_${context.nextTempId()}',
             VUser(TVOLocalVariable),
             0,
             [],
@@ -56,6 +68,10 @@ class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecr
                 assign_op(hx2go.normaliser.ExprCopy.copy(e), op);
 
             case _: return;
+        }
+
+        if (castBack) {
+            o = new HxbTypedExpr(TCast(o, null), wantedType, expr.pos);
         }
 
         expr.expr = o.expr;

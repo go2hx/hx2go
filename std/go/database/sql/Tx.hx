@@ -16,6 +16,8 @@ package go.database.sql;
 @:go.Type({ name: "Tx", instanceName: "sql.Tx", imports: ["database/sql"] })
 extern class Tx {
 
+    function new();
+
     /**
         Commit commits the transaction.
     **/

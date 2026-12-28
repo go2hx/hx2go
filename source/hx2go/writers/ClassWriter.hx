@@ -69,6 +69,7 @@ class ClassWriter extends WriterImpl {
         }
 
         var fields: Map<String, HxbClassField> = [];
+        var fieldOrder: Array<String> = [];
         var vtables: Array<String> = [];
         var current: HxbClass = cls;
         var hasInterfaces: Map<String, Bool> = [];
@@ -101,6 +102,7 @@ class ClassWriter extends WriterImpl {
                     dynMethods.push({ inst: current, field: f });
                 }
 
+                fieldOrder.push(f.name);
                 fields.set(f.name, f);
             }
 
@@ -188,7 +190,10 @@ class ClassWriter extends WriterImpl {
                     switch mod {
                         case MClass(x):
                             for (f in x.fields) {
-                                if (f.kind.match(KMethod(_)) && !fields.exists(f.name)) fields.set(f.name, f);
+                                if (f.kind.match(KMethod(_)) && !fields.exists(f.name)) {
+                                    fieldOrder.push(f.name);
+                                    fields.set(f.name, f);
+                                }
                             }
                             queue = queue.concat(x.interfaces);
                         case _:
@@ -196,7 +201,8 @@ class ClassWriter extends WriterImpl {
                 }
             }
 
-            for (f in fields) {
+            for (name in fieldOrder) {
+                var f = fields[name];
                 if (f.flags & (HxbClassFieldFlag.CfExtern | HxbClassFieldFlag.CfGeneric) != 0 || externFields.exists(f.name)) {
                     continue;
                 }
@@ -266,14 +272,15 @@ class ClassWriter extends WriterImpl {
                     }
                 }
             }
-            buf.add('VTable ${StringConversions.typePathClassVTableName(cls.path)} `json:"-" xml:"-" yaml:"-" gorm:"-:all"`$tag', 1);
+            buf.add('VTable ${StringConversions.typePathClassVTableName(cls.path)} `json:"-" xml:"-" yaml:"-" gorm:"-:all"$tag`', 1);
         }
 
         for (f in cls.fields) {
             var fRes: { name: String, type: HxbType } = switch f.kind {
                 case _ if (!shouldGenVar(f)): continue;
                 case KVar(_): { name: StringConversions.nameToFieldName(f.name), type: f.type };
-                case KMethod(MethDynamic): { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: f.type };
+                case KMethod(MethDynamic) if (!ancestorHasDynamic(cls, f.name)): 
+                    { name: StringConversions.nameToFieldName(f.name) + "_Dyn", type: f.type };
                 case _: continue;
             }
 
@@ -481,6 +488,24 @@ class ClassWriter extends WriterImpl {
         return buf;
     }
 
+    function ancestorHasDynamic(cls: HxbClass, name: String): Bool {
+        var sup = cls.superClass;
+        while (sup != null) {
+            var supCls = switch writer.context.resolve(sup.t) {
+                case MClass(c): c;
+                case _: return false;
+            }
+
+            if (supCls.fields.filter(f -> f.name == name && f.kind.match(KMethod(MethDynamic))).length != 0) {
+                return true;
+            }
+
+            sup = supCls.superClass;
+        }
+
+        return false;
+    }
+
     public function writeStaticFieldPtrClosure(cls: HxbClass): OutputBuffer {
         var buf = new OutputBuffer();
         var isExternCls = cls.flags & HxbClassFlag.CExtern != 0;
@@ -589,7 +614,7 @@ class ClassWriter extends WriterImpl {
 
 		switch type {
 			case TFun(args, returnType):
-				var blankParam = Context.sanitiseString("_");
+				var blankParam = hx2go.util.ReservedNames.sanitise("_");
 				for (idx in 0...args.length) {
 					var arg = args[idx];
 					var v = (tfArgs != null && tfArgs[idx] != null) ? tfArgs[idx].v : null;
@@ -811,6 +836,8 @@ class ClassWriter extends WriterImpl {
             buf.add('');
             buf.addInline('func Hx_Init_$sfName() $t ');
             buf.addBufferInline(writer.exprs.writeExpr(initExpr, true));
+        } else if (t.toString() == "string") {
+            buf.addInline(' = HxDefault[$t]()');
         }
 
         return buf;

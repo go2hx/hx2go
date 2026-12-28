@@ -4,6 +4,8 @@ package go.crypto.hpke;
 @:go.Type({ name: "hybridKEM", instanceName: "hpke.hybridKEM", imports: ["crypto/hpke"] })
 extern class HybridKEM {
 
+    function new();
+
     @:native("DeriveKeyPair") function deriveKeyPair(ikm: go.Slice<go.Byte>): (go.Result<go.crypto.hpke.PrivateKey>);
     @:native("GenerateKey") function generateKey(): (go.Result<go.crypto.hpke.PrivateKey>);
     @:native("ID") function ID(): (go.UInt16);

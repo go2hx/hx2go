@@ -53,6 +53,8 @@ package go.weak;
 @:go.Type({ name: "Pointer", instanceName: "weak.Pointer", imports: ["weak"] })
 extern class Pointer<T> {
 
+    function new();
+
     /**
         Value returns the original pointer used to create the weak pointer.
         It returns nil if the value pointed to by the original pointer was reclaimed by

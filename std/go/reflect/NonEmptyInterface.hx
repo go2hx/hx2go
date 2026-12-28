@@ -4,4 +4,6 @@ package go.reflect;
 @:go.Type({ name: "nonEmptyInterface", instanceName: "reflect.nonEmptyInterface", imports: ["reflect"] })
 extern class NonEmptyInterface {
 
+    function new();
+
 }

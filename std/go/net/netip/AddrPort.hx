@@ -7,6 +7,8 @@ package go.net.netip;
 @:go.Type({ name: "AddrPort", instanceName: "netip.AddrPort", imports: ["net/netip"] })
 extern class AddrPort {
 
+    function new();
+
     /**
         Addr returns p's IP address.
     **/

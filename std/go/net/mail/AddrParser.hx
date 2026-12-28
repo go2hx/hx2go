@@ -4,4 +4,6 @@ package go.net.mail;
 @:go.Type({ name: "addrParser", instanceName: "mail.addrParser", imports: ["net/mail"] })
 extern class AddrParser {
 
+    function new();
+
 }

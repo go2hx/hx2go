@@ -53,12 +53,25 @@ class Semantics {
         }
     }
 
+    static var snippetCache: Map<String, Bool> = new Map();
+
     static function isGoExpressionSnippet(params: Array<HxbTypedExpr>): Bool {
         var template = switch (params[0] != null ? params[0].expr : null) {
             case TConst(TString(s)): s;
             case _: return false;
         }
 
+        var cached = snippetCache.get(template);
+        if (cached != null) {
+            return cached;
+        }
+
+        var result = isExpressionTemplate(template);
+        snippetCache.set(template, result);
+        return result;
+    }
+
+    static function isExpressionTemplate(template: String): Bool {
         var t = StringTools.trim(template);
         if (t.indexOf(" = ") != -1 || t.indexOf(":=") != -1 || t.indexOf("<-") != -1) {
             return false;
@@ -212,18 +225,21 @@ class Semantics {
 
             case _: // f(x, y) -> z = x; w = y; f(z, w);
                 var ca: Ancestor = { up: ancestor, node: parent, scope: scope };
-                // normalize before the args, in case of inlined function, or recv
-                switch parent.expr {
-                    case TCall(callee, _) if (callee != null && callee.expr != null):
-                        preprocessor.processExpr(callee, scope, ca);
-                    case _:
-                }
-
                 var lastImpure = -1;
                 for (i in 0...children.length) {
                     if (children[i].expr != null && impure[i]) {
                         lastImpure = i;
                     }
+                }
+
+                switch parent.expr {
+                    case TCall(callee, _) if (callee != null && callee.expr != null):
+                        preprocessor.processExpr(callee, scope, ca);
+                        if (lastImpure != -1 && isReassignableCallee(callee, preprocessor.context)) {
+                            callee.expr = scope.temp(parent, ExprCopy.copy(callee), preprocessor, scope, ca).expr;
+                        }
+
+                    case _:
                 }
 
                 for (i in 0...children.length) {
@@ -236,6 +252,23 @@ class Semantics {
                     else if (i < lastImpure && !isConstant(child)) child.expr = scope.temp(parent, ExprCopy.copy(child), preprocessor, scope, ca).expr;
                     else preprocessor.processExpr(child, scope, ca);
                 }
+        }
+    }
+
+    static function isReassignableCallee(callee: HxbTypedExpr, context: IContext): Bool {
+        return switch callee.expr {
+            case TField(_, FStatic(tp, cf)) if (cf.name != null):
+                switch context.resolve(tp) {
+                    case MClass(c):
+                        var f = c.statics.filter(f -> f.name == cf.name)[0];
+                        f != null && f.kind.match(KMethod(MethDynamic) | KVar(_, _));
+
+                    case _: false;
+                }
+
+            case TField(_, FInstance(_, _, cf)) if (cf.name != null): StringTools.endsWith(cf.name, "_Dyn");
+            case TParenthesis(e) | TMeta(_, e): isReassignableCallee(e, context);
+            case _: false;
         }
     }
 
@@ -261,26 +294,26 @@ class Semantics {
         }
     }
 
-    public static function canBypassNull(context: Context, n: HxbType): Bool {
+    public static function canBypassNull(context: IContext, n: HxbType): Bool {
         var t = context.normalize(TypeHelper.follow(context, n));
         return !isBoolType(context, t) && !isIntegerType(context, t) && !isFloatType(context, t) && !isStringType(context, t);
     }
 
-    public static function isFloatType(context:Context, t: HxbType): Bool {
+    public static function isFloatType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "Float" }, _) | TAbstract({ pack: ["go"], name: "Float32" | "Float64" }, _) | TFloat: true;
             case _: false;
         }
     }
 
-    public static function isBoolType(context:Context, t: HxbType): Bool {
+    public static function isBoolType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "Bool" }, _) | TBool: true;
             case _: false;
         }
     }
     
-    public static function isInt64Type(context:Context, t: HxbType): Bool {
+    public static function isInt64Type(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: ["go"], name: "Int64" | "UInt64" }, _): true;
             case TAbstract({ pack: ["haxe"], name:  "Int64" | "UInt64" }, _): true;
@@ -288,7 +321,7 @@ class Semantics {
         }
     }
 
-    public static function isIntegerType(context:Context, t: HxbType): Bool {
+    public static function isIntegerType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "Int" | "UInt" }, _) | TAbstract({ pack: ["go"], name: "GoInt" | "GoUInt" | "Int8" | "UInt8" | "Int16" | "UInt16" | "Int32" | "UInt32" | "Int64" | "UInt64" | "Rune" |  "Byte" }, _) | TInt: true;
             case TAbstract({ pack: ["haxe"], name: "Int32" | "Int64" | "UInt32" | "UInt64" }, _): true;
@@ -296,28 +329,28 @@ class Semantics {
         }
     }
     
-    public static function isStringType(context:Context, t: HxbType): Bool {
+    public static function isStringType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
             case TAbstract({ pack: [], name: "String" }, _) | TString: true;
             case _: false;
         }
     }
 
-    public static function isNullableType(context:Context, t: HxbType): Bool {
+    public static function isNullableType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t, false) {
             case TAbstract({ pack: [], name: "Null" }, _): true;
             case _: false;
         }
     }
 
-    public static function getNullableType(context:Context, t: HxbType): HxbType {
+    public static function getNullableType(context:IContext, t: HxbType): HxbType {
         return switch TypeHelper.follow(context, t, false) {
             case TAbstract({ pack: [], name: "Null" }, p): p[0];
             case _: null;
         }
     }
 
-    public static function isNullableExpr(context:Context, e:HxbTypedExpr):Bool {
+    public static function isNullableExpr(context:IContext, e:HxbTypedExpr):Bool {
         if (e == null) {
             return false;
         }

@@ -23,6 +23,8 @@ package go.net.textproto;
 @:go.Type({ name: "Pipeline", instanceName: "textproto.Pipeline", imports: ["net/textproto"] })
 extern class Pipeline {
 
+    function new();
+
     /**
         EndRequest notifies p that the request with the given id has been sent
         (or, if this is a server, received).

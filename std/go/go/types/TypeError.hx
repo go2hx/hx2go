@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "typeError", instanceName: "types.typeError", imports: ["go/types"] })
 extern class TypeError {
 
+    function new();
+
 }

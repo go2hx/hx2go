@@ -30,6 +30,8 @@ package go.encoding.json.jsontext;
 @:go.Type({ name: "Token", instanceName: "jsontext.Token", imports: ["encoding/json/jsontext"] })
 extern class Token {
 
+    function new();
+
     /**
         Bool returns the value for a JSON boolean.
         It panics if the token kind is not a JSON boolean.
@@ -103,7 +105,7 @@ extern class Token {
         String returns the unescaped string value for a JSON string.
         For other JSON kinds, this returns the raw JSON representation.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Uint returns the unsigned integer value for a JSON number.
         

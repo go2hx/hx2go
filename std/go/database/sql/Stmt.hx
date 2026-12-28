@@ -15,6 +15,8 @@ package go.database.sql;
 @:go.Type({ name: "Stmt", instanceName: "sql.Stmt", imports: ["database/sql"] })
 extern class Stmt {
 
+    function new();
+
     /**
         Close closes the statement.
     **/

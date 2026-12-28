@@ -4,4 +4,6 @@ package go.crypto.x509;
 @:go.Type({ name: "potentialParent", instanceName: "x509.potentialParent", imports: ["crypto/x509"] })
 extern class PotentialParent {
 
+    function new();
+
 }

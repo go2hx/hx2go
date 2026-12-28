@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "pcvalueCacheEnt", instanceName: "runtime.pcvalueCacheEnt", imports: ["runtime"] })
 extern class PcvalueCacheEnt {
 
+    function new();
+
 }

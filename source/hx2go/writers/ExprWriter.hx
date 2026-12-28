@@ -345,7 +345,8 @@ class ExprWriter extends WriterImpl {
         if (ifaceName != null) {
             return 'Hx_Field_go_haxe_hxdynamic_toClass($valueVar, "$ifaceName").($goType)';
         }
-        return '$valueVar.($goType)';
+
+        return 'HxCastAny[$goType]($valueVar)';
     }
 
     function interfaceInstanceName(t: HxbType): Null<String> {
@@ -704,15 +705,19 @@ class ExprWriter extends WriterImpl {
 
         buf.add('defer func() {', 1);
         buf.add('if _hx_ex := Hx_Field_haxe__exception_exception_fields__checkException(recover()); _hx_ex != nil {', 2, true);
+
         for (i in 0...catches.length) {
             var c = catches[i];
-            var catchName = Context.sanitiseString(c.v.name);
+            var catchName = hx2go.util.ReservedNames.sanitise(c.v.name);
             var goType = c.v.type == null ? "any" : writer.types.writeHxbType(c.v.type).toString();
             var prefix = i == 0 ? '' : '} else ';
-            buf.add('${prefix}if $catchName, _hx_ok := Hx_Field_haxe_exception_catchValue(_hx_ex, "$goType").($goType); _hx_ok {', 2, true);
+            var assertion = goType == "any" ? ', true' : '.($goType)';
+
+            buf.add('${prefix}if $catchName, _hx_ok := Hx_Field_haxe_exception_catchValue(_hx_ex, "$goType")$assertion; _hx_ok {', 2, true);
             buf.add('_ = $catchName');
             buf.addBuffer(writeExpr(c.expr), 2);
         }
+
         buf.add('} else { panic(_hx_ex) }', 1, true); // not ours, let an outer catch have it
         buf.add('}', 1, true);
         buf.add('}()', 1, false);
@@ -1026,8 +1031,14 @@ class ExprWriter extends WriterImpl {
             case _: "";
         }
 
+        // switch to NUL character
+        // replaced code doesn't collide with {index} replacement
         for (idx in 0...args.length) {
-            tmpstr = tmpstr.replace('{$idx}', writeExpr(args[idx]).toString());
+            tmpstr = tmpstr.replace('{$idx}', '\x00$idx\x00');
+        }
+
+        for (idx in 0...args.length) {
+            tmpstr = tmpstr.replace('\x00$idx\x00', writeExpr(args[idx]).toString());
         }
 
         return new OutputBuffer(tmpstr);

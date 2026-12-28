@@ -4,6 +4,8 @@ package go.archive.zip;
 @:go.Type({ name: "headerFileInfo", instanceName: "zip.headerFileInfo", imports: ["archive/zip"] })
 extern class HeaderFileInfo {
 
+    function new();
+
     @:native("Info") function info(): (go.Result<go.io.fs.FileInfo>);
     @:native("IsDir") function isDir(): (Bool);
     @:native("ModTime") function modTime(): (go.time.Time);

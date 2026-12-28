@@ -15,7 +15,7 @@ class CastString extends CompilerPass {
 
         return switch [expr.expr, expr.t] {
             case [
-                TCast(_, _),
+                TCast(_, null),
                 TString | TAbstract({ name: "String", pack: [] }, _)
             ]: true;
 
@@ -43,7 +43,7 @@ class CastString extends CompilerPass {
         if (t == null) {
             return false;
         }
-        return context.getWriter().types.writeHxbType(t).toString() == "string";
+        return context.goType(t) == "string";
     }
 
 }

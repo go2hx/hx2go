@@ -7,8 +7,10 @@ package go.go.types;
 @:go.Type({ name: "Union", instanceName: "types.Union", imports: ["go/types"] })
 extern class Union {
 
+    function new();
+
     @:native("Len") function len(): (go.GoInt);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     @:native("Term") function term(i: go.GoInt): (go.Pointer<go.go.types.Term>);
     /**
         Terms returns a go1.23 iterator over the terms of a union.

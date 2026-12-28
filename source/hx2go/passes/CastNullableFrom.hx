@@ -15,15 +15,13 @@ import hxb.Typed.HxbVarKind;
 
 class CastNullableFrom extends CompilerPass {
 
-    private static var nullableId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         if (expr.t == null) {
             return false;
         }
 
         return switch expr.expr {
-            case TCast(e, _) if (Semantics.isNullableExpr(context, e)): true;
+            case TCast(e, null) if (Semantics.isNullableExpr(context, e)): true;
             case _: false;
         }
     }
@@ -47,7 +45,7 @@ class CastNullableFrom extends CompilerPass {
                 if (expr.t.match(TDynamic(_) | TDynamicAny) || isString) {
                     var tmp = new HxbVar(
                         -1,
-                        'hx_nullable_f${nullableId++}',
+                        'hx_nullable_f${context.nextTempId()}',
                         VUser(TVOLocalVariable),
                         0,
                         [],

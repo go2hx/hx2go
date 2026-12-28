@@ -14,8 +14,6 @@ import haxe.runtime.Copy;
 
 class CastNullableTo extends CompilerPass {
 
-    public static var nullableId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         if (expr.t == null) {
             return false;
@@ -54,7 +52,7 @@ class CastNullableTo extends CompilerPass {
                 case TAbstract({ name: "Null", pack: [] }, _): {
                     var tmp = new HxbVar(
                         -1,
-                        'hx_nullable_t${nullableId++}',
+                        'hx_nullable_t${context.nextTempId()}',
                         VUser(TVOLocalVariable),
                         0,
                         [],
@@ -73,14 +71,14 @@ class CastNullableTo extends CompilerPass {
 
                     new HxbTypedExpr(TBlock([
                         new HxbTypedExpr(TVar(tmp, e), TVoid, e.pos),
-                        ExprHelper.createUntyped('${context.getWriter().types.writeHxbType(expr.t)}{ Value: {0}, Valid: ({1}).Valid }', [o, tmp_ident])
+                        ExprHelper.createUntyped('${context.goType(expr.t)}{ Value: {0}, Valid: ({1}).Valid }', [o, tmp_ident])
                     ]), expr.t, expr.pos);
                 }
 
                 case TDynamic(_) | TDynamicAny: {
                     var tmp = new HxbVar(
                         -1,
-                        'hx_nullable_t${nullableId++}',
+                        'hx_nullable_t${context.nextTempId()}',
                         VUser(TVOLocalVariable),
                         0,
                         [],
@@ -109,20 +107,20 @@ class CastNullableTo extends CompilerPass {
                                 new HxbTypedExpr(TConst(TNull), expr.t, expr.pos)
                             ), TBool, expr.pos),
                             ExprHelper.createNullNullable(context, expr.t),
-                            ExprHelper.createUntyped('${context.getWriter().types.writeHxbType(expr.t)}{ Value: {0}, Valid: true }', [o])
+                            ExprHelper.createUntyped('${context.goType(expr.t)}{ Value: {0}, Valid: true }', [o])
                         ), expr.t, expr.pos)
                     ]), expr.t, expr.pos);
                 }
 
                 case _ if (e.expr.match(TArray(_, _)) && TypeHelper.compare(e.t, ot)): {
-                    var nullType = context.getWriter().types.writeHxbType(expr.t);
+                    var nullType = context.goType(expr.t);
                     switch e.expr {
                         case TArray(arr, idx): {
                             context.submitNode(arr, true);
                             context.submitNode(idx, true);
 
-                            var arrTmp = new HxbVar(-1, 'hx_nullable_a${nullableId++}', VUser(TVOLocalVariable), 0, [], e.pos, arr.t);
-                            var idxTmp = new HxbVar(-1, 'hx_nullable_i${nullableId++}', VUser(TVOLocalVariable), 0, [], e.pos, idx.t);
+                            var arrTmp = new HxbVar(-1, 'hx_nullable_a${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, arr.t);
+                            var idxTmp = new HxbVar(-1, 'hx_nullable_i${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, idx.t);
 
                             var arrIdent = new HxbTypedExpr(TLocal(arrTmp), arrTmp.type, e.pos);
                             var idxIdent = new HxbTypedExpr(TLocal(idxTmp), idxTmp.type, e.pos);
@@ -152,7 +150,7 @@ class CastNullableTo extends CompilerPass {
                     if (Semantics.isStringType(context, ot)) {
                         ExprHelper.createUntyped('HxNullableString({0})', [o]);
                     } else {
-                        ExprHelper.createUntyped('${context.getWriter().types.writeHxbType(expr.t)}{ Value: {0}, Valid: true }', [o]);
+                        ExprHelper.createUntyped('${context.goType(expr.t)}{ Value: {0}, Valid: true }', [o]);
                     }
                 }
             }

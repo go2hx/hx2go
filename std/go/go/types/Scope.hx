@@ -10,6 +10,8 @@ package go.go.types;
 @:go.Type({ name: "Scope", instanceName: "types.Scope", imports: ["go/types"] })
 extern class Scope {
 
+    function new();
+
     /**
         Child returns the i'th child scope for 0 <= i < NumChildren().
     **/
@@ -51,7 +53,7 @@ extern class Scope {
         Lookup returns the object in scope s with the given name if such an
         object exists; otherwise the result is nil.
     **/
-    @:native("Lookup") function lookup(name: std.String): (go.go.types.Object);
+    @:native("Lookup") function lookup(name: String): (go.go.types.Object);
     /**
         LookupParent follows the parent chain of scopes starting with s until
         it finds a scope where Lookup(name) returns a non-nil object, and then
@@ -66,11 +68,11 @@ extern class Scope {
         time (see Insert). This can only happen for dot-imported objects
         whose parent is the scope of the package that exported them.
     **/
-    @:go.Tuple("p0", "p1") @:native("LookupParent") function lookupParent(name: std.String, pos: go.go.token.Pos): (go.Tuple<{ p0: go.Pointer<go.go.types.Scope>, p1: go.go.types.Object }>);
+    @:go.Tuple("p0", "p1") @:native("LookupParent") function lookupParent(name: String, pos: go.go.token.Pos): (go.Tuple<{ p0: go.Pointer<go.go.types.Scope>, p1: go.go.types.Object }>);
     /**
         Names returns the scope's element names in sorted order.
     **/
-    @:native("Names") function names(): (go.Slice<std.String>);
+    @:native("Names") function names(): (go.Slice<String>);
     /**
         NumChildren returns the number of scopes nested in s.
     **/
@@ -89,7 +91,7 @@ extern class Scope {
     /**
         String returns a string representation of the scope, for debugging.
     **/
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         WriteTo writes a string representation of the scope to w,
         with the scope elements sorted by name.

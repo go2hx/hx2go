@@ -7,6 +7,8 @@ package go.log.syslog;
 @:go.Type({ name: "Writer", instanceName: "syslog.Writer", imports: ["log/syslog"] })
 extern class Writer {
 
+    function new();
+
     /**
         Alert logs a message with severity [LOG_ALERT], ignoring the severity
         passed to New.

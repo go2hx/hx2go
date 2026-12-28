@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "slice", instanceName: "runtime.slice", imports: ["runtime"] })
 extern class Slice {
 
+    function new();
+
 }

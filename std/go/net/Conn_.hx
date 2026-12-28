@@ -4,6 +4,8 @@ package go.net;
 @:go.Type({ name: "conn", instanceName: "net.conn", imports: ["net"] })
 extern class Conn_ {
 
+    function new();
+
     @:native("Close") function close(): (go.Error);
     @:native("File") function file(): (go.Result<go.Pointer<go.os.File>>);
     @:native("LocalAddr") function localAddr(): (go.net.Addr);

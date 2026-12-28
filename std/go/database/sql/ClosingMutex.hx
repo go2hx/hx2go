@@ -4,6 +4,8 @@ package go.database.sql;
 @:go.Type({ name: "closingMutex", instanceName: "sql.closingMutex", imports: ["database/sql"] })
 extern class ClosingMutex {
 
+    function new();
+
     @:native("Lock") function lock(): Void;
     @:native("RLock") function rLock(): Void;
     @:native("RUnlock") function rUnlock(): Void;

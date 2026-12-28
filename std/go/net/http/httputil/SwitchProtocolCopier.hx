@@ -4,4 +4,6 @@ package go.net.http.httputil;
 @:go.Type({ name: "switchProtocolCopier", instanceName: "httputil.switchProtocolCopier", imports: ["net/http/httputil"] })
 extern class SwitchProtocolCopier {
 
+    function new();
+
 }

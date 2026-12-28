@@ -10,6 +10,8 @@ package go.crypto.tls;
 @:go.Type({ name: "QUICConn", instanceName: "tls.QUICConn", imports: ["crypto/tls"] })
 extern class QUICConn {
 
+    function new();
+
     /**
         Close closes the connection and stops any in-progress handshake.
     **/

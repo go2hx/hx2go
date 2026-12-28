@@ -8,6 +8,8 @@ package go.math.big;
 @:go.Type({ name: "ErrNaN", instanceName: "big.ErrNaN", imports: ["math/big"] })
 extern class ErrNaN {
 
+    function new();
+
     @:native("Error") function error(): (String);
 
 }

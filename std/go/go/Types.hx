@@ -220,18 +220,18 @@ extern class Types {
         be parsed successfully, or the resulting expr AST cannot be
         type-checked.
     **/
-    @:native("Eval") static function eval(fset: go.Pointer<go.go.token.FileSet>, pkg: go.Pointer<go.go.types.Package>, pos: go.go.token.Pos, expr: std.String): (go.Result<go.go.types.TypeAndValue>);
+    @:native("Eval") static function eval(fset: go.Pointer<go.go.token.FileSet>, pkg: go.Pointer<go.go.types.Package>, pos: go.go.token.Pos, expr: String): (go.Result<go.go.types.TypeAndValue>);
     /**
         ExprString returns the (possibly shortened) string representation for x.
         Shortened representations are suitable for user interfaces but may not
         necessarily follow Go syntax.
     **/
-    @:native("ExprString") static function exprString(x: go.go.ast.Expr): (std.String);
+    @:native("ExprString") static function exprString(x: go.go.ast.Expr): (String);
     /**
         Id returns name if it is exported, otherwise it
         returns the name qualified with the package path.
     **/
-    @:native("Id") static function id(pkg: go.Pointer<go.go.types.Package>, name: std.String): (std.String);
+    @:native("Id") static function id(pkg: go.Pointer<go.go.types.Package>, name: String): (String);
     /**
         Identical reports whether x and y are identical types.
         Receivers of [Signature] types are ignored.
@@ -325,7 +325,7 @@ extern class Types {
         
         See also [LookupSelection], which returns the result as a [Selection].
     **/
-    @:go.Tuple("obj", "index", "indirect") @:native("LookupFieldOrMethod") static function lookupFieldOrMethod(T: go.go.types.Type, addressable: Bool, pkg: go.Pointer<go.go.types.Package>, name: std.String): (go.Tuple<{ obj: go.go.types.Object, index: go.Slice<go.GoInt>, indirect: Bool }>);
+    @:go.Tuple("obj", "index", "indirect") @:native("LookupFieldOrMethod") static function lookupFieldOrMethod(T: go.go.types.Type, addressable: Bool, pkg: go.Pointer<go.go.types.Package>, name: String): (go.Tuple<{ obj: go.go.types.Object, index: go.Slice<go.GoInt>, indirect: Bool }>);
     /**
         LookupSelection selects the field or method whose ID is Id(pkg,
         name), on a value of type T. If addressable is set, T is the type
@@ -351,7 +351,7 @@ extern class Types {
         
         See also [LookupFieldOrMethod], which returns the components separately.
     **/
-    @:go.Tuple("p0", "p1") @:native("LookupSelection") static function lookupSelection(T: go.go.types.Type, addressable: Bool, pkg: go.Pointer<go.go.types.Package>, name: std.String): (go.Tuple<{ p0: go.go.types.Selection, p1: Bool }>);
+    @:go.Tuple("p0", "p1") @:native("LookupSelection") static function lookupSelection(T: go.go.types.Type, addressable: Bool, pkg: go.Pointer<go.go.types.Package>, name: String): (go.Tuple<{ p0: go.go.types.Selection, p1: Bool }>);
     /**
         MissingMethod returns (nil, false) if V implements T, otherwise it
         returns a missing method required by T and whether it is missing or
@@ -387,7 +387,7 @@ extern class Types {
         NewConst returns a new constant with value val.
         The remaining arguments set the attributes found with all Objects.
     **/
-    @:native("NewConst") static function newConst(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String, typ: go.go.types.Type, val: go.go.constant.Value): (go.Pointer<go.go.types.Const>);
+    @:native("NewConst") static function newConst(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String, typ: go.go.types.Type, val: go.go.constant.Value): (go.Pointer<go.go.types.Const>);
     /**
         NewContext creates a new Context.
     **/
@@ -397,12 +397,12 @@ extern class Types {
         For embedded fields, the name is the unqualified type name
         under which the field is accessible.
     **/
-    @:native("NewField") static function newField(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String, typ: go.go.types.Type, embedded: Bool): (go.Pointer<go.go.types.Var>);
+    @:native("NewField") static function newField(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String, typ: go.go.types.Type, embedded: Bool): (go.Pointer<go.go.types.Var>);
     /**
         NewFunc returns a new function with the given signature, representing
         the function's type.
     **/
-    @:native("NewFunc") static function newFunc(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String, sig: go.Pointer<go.go.types.Signature>): (go.Pointer<go.go.types.Func>);
+    @:native("NewFunc") static function newFunc(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String, sig: go.Pointer<go.go.types.Signature>): (go.Pointer<go.go.types.Func>);
     /**
         NewInterface returns a new interface for the given methods and embedded types.
         NewInterface takes ownership of the provided methods and may modify their types
@@ -423,7 +423,7 @@ extern class Types {
     /**
         NewLabel returns a new label.
     **/
-    @:native("NewLabel") static function newLabel(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String): (go.Pointer<go.go.types.Label>);
+    @:native("NewLabel") static function newLabel(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String): (go.Pointer<go.go.types.Label>);
     /**
         NewMap returns a new map for the given key and element types.
     **/
@@ -443,19 +443,19 @@ extern class Types {
         NewPackage returns a new Package for the given package path and name.
         The package is not complete and contains no explicit imports.
     **/
-    @:native("NewPackage") static function newPackage(path: std.String, name: std.String): (go.Pointer<go.go.types.Package>);
+    @:native("NewPackage") static function newPackage(path: String, name: String): (go.Pointer<go.go.types.Package>);
     /**
         NewParam returns a new variable representing a function parameter.
         
         The caller must subsequently call [Var.SetKind] if the desired Var
         is not of kind [ParamVar]: for example, [RecvVar] or [ResultVar].
     **/
-    @:native("NewParam") static function newParam(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String, typ: go.go.types.Type): (go.Pointer<go.go.types.Var>);
+    @:native("NewParam") static function newParam(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String, typ: go.go.types.Type): (go.Pointer<go.go.types.Var>);
     /**
         NewPkgName returns a new PkgName object representing an imported package.
         The remaining arguments set the attributes found with all Objects.
     **/
-    @:native("NewPkgName") static function newPkgName(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String, imported: go.Pointer<go.go.types.Package>): (go.Pointer<go.go.types.PkgName>);
+    @:native("NewPkgName") static function newPkgName(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String, imported: go.Pointer<go.go.types.Package>): (go.Pointer<go.go.types.PkgName>);
     /**
         NewPointer returns a new pointer type for the given element (base) type.
     **/
@@ -464,7 +464,7 @@ extern class Types {
         NewScope returns a new, empty scope contained in the given parent
         scope, if any. The comment is for debugging only.
     **/
-    @:native("NewScope") static function newScope(parent: go.Pointer<go.go.types.Scope>, pos: go.go.token.Pos, end: go.go.token.Pos, comment: std.String): (go.Pointer<go.go.types.Scope>);
+    @:native("NewScope") static function newScope(parent: go.Pointer<go.go.types.Scope>, pos: go.go.token.Pos, end: go.go.token.Pos, comment: String): (go.Pointer<go.go.types.Scope>);
     /**
         NewSignature returns a new function type for the given receiver, parameters,
         and results, either of which may be nil. If variadic is set, the function
@@ -501,7 +501,7 @@ extern class Types {
         only as long as required to hold the tag with the largest index i. Consequently,
         if no field has a tag, tags may be nil.
     **/
-    @:native("NewStruct") static function newStruct(fields: go.Slice<go.Pointer<go.go.types.Var>>, tags: go.Slice<std.String>): (go.Pointer<go.go.types.Struct>);
+    @:native("NewStruct") static function newStruct(fields: go.Slice<go.Pointer<go.go.types.Var>>, tags: go.Slice<String>): (go.Pointer<go.go.types.Struct>);
     /**
         NewTerm returns a new union term.
     **/
@@ -519,7 +519,7 @@ extern class Types {
         argument for NewNamed, which will set the TypeName's type as a side-
         effect.
     **/
-    @:native("NewTypeName") static function newTypeName(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String, typ: go.go.types.Type): (go.Pointer<go.go.types.TypeName>);
+    @:native("NewTypeName") static function newTypeName(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String, typ: go.go.types.Type): (go.Pointer<go.go.types.TypeName>);
     /**
         NewTypeParam returns a new TypeParam. Type parameters may be set on a Named
         type by calling SetTypeParams. Setting a type parameter on more than one type
@@ -541,13 +541,13 @@ extern class Types {
         The caller must subsequently call [Var.SetKind]
         if the desired Var is not of kind [PackageVar].
     **/
-    @:native("NewVar") static function newVar(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: std.String, typ: go.go.types.Type): (go.Pointer<go.go.types.Var>);
+    @:native("NewVar") static function newVar(pos: go.go.token.Pos, pkg: go.Pointer<go.go.types.Package>, name: String, typ: go.go.types.Type): (go.Pointer<go.go.types.Var>);
     /**
         ObjectString returns the string form of obj.
         The Qualifier controls the printing of
         package-level objects, and may be nil.
     **/
-    @:native("ObjectString") static function objectString(obj: go.go.types.Object, qf: go.go.types.Qualifier): (std.String);
+    @:native("ObjectString") static function objectString(obj: go.go.types.Object, qf: go.go.types.Qualifier): (String);
     /**
         RelativeTo returns a [Qualifier] that fully qualifies members of
         all packages other than pkg.
@@ -571,7 +571,7 @@ extern class Types {
         	"method (T) f(X) Y"
         	"method expr (T) f(X) Y"
     **/
-    @:native("SelectionString") static function selectionString(s: go.Pointer<go.go.types.Selection>, qf: go.go.types.Qualifier): (std.String);
+    @:native("SelectionString") static function selectionString(s: go.Pointer<go.go.types.Selection>, qf: go.go.types.Qualifier): (String);
     /**
         SizesFor returns the Sizes used by a compiler for an architecture.
         The result is nil if a compiler/architecture pair is not known.
@@ -580,13 +580,13 @@ extern class Types {
         "386", "amd64", "amd64p32", "arm", "arm64", "loong64", "mips", "mipsle",
         "mips64", "mips64le", "ppc64", "ppc64le", "riscv64", "s390x", "sparc64", "wasm".
     **/
-    @:native("SizesFor") static function sizesFor(compiler: std.String, arch: std.String): (go.go.types.Sizes);
+    @:native("SizesFor") static function sizesFor(compiler: String, arch: String): (go.go.types.Sizes);
     /**
         TypeString returns the string representation of typ.
         The [Qualifier] controls the printing of
         package-level objects, and may be nil.
     **/
-    @:native("TypeString") static function typeString(typ: go.go.types.Type, qf: go.go.types.Qualifier): (std.String);
+    @:native("TypeString") static function typeString(typ: go.go.types.Type, qf: go.go.types.Qualifier): (String);
     /**
         Unalias returns t if it is not an alias type;
         otherwise it follows t's alias chain until it

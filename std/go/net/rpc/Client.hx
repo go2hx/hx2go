@@ -10,6 +10,8 @@ package go.net.rpc;
 @:go.Type({ name: "Client", instanceName: "rpc.Client", imports: ["net/rpc"] })
 extern class Client {
 
+    function new();
+
     /**
         Call invokes the named function, waits for it to complete, and returns its error status.
     **/

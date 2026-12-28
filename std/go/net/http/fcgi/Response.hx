@@ -4,6 +4,8 @@ package go.net.http.fcgi;
 @:go.Type({ name: "response", instanceName: "fcgi.response", imports: ["net/http/fcgi"] })
 extern class Response {
 
+    function new();
+
     @:native("Close") function close(): (go.Error);
     @:native("Flush") function flush(): Void;
     @:native("Header") function header(): (go.net.http.Header);

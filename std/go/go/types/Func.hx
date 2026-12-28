@@ -9,6 +9,8 @@ package go.go.types;
 @:go.Type({ name: "Func", instanceName: "types.Func", imports: ["go/types"] })
 extern class Func {
 
+    function new();
+
     /**
         Exported reports whether the object is exported (starts with a capital letter).
         It doesn't take into account whether the object is in a local (function) scope
@@ -19,15 +21,15 @@ extern class Func {
         FullName returns the package- or receiver-type-qualified name of
         function or method obj.
     **/
-    @:native("FullName") function fullName(): (std.String);
+    @:native("FullName") function fullName(): (String);
     /**
         Id is a wrapper for Id(obj.Pkg(), obj.Name()).
     **/
-    @:native("Id") function id(): (std.String);
+    @:native("Id") function id(): (String);
     /**
         Name returns the object's (package-local, unqualified) name.
     **/
-    @:native("Name") function name(): (std.String);
+    @:native("Name") function name(): (String);
     /**
         Origin returns the canonical Func for its receiver, i.e. the Func object
         recorded in Info.Defs.
@@ -64,7 +66,7 @@ extern class Func {
         Signature returns the signature (type) of the function or method.
     **/
     @:native("Signature") function signature(): (go.Pointer<go.go.types.Signature>);
-    @:native("String") function string(): (std.String);
+    @:native("String") function string(): (String);
     /**
         Type returns the object's type.
     **/

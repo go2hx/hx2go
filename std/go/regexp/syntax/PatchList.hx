@@ -4,4 +4,6 @@ package go.regexp.syntax;
 @:go.Type({ name: "patchList", instanceName: "syntax.patchList", imports: ["regexp/syntax"] })
 extern class PatchList {
 
+    function new();
+
 }

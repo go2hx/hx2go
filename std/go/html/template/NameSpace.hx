@@ -4,4 +4,6 @@ package go.html.template;
 @:go.Type({ name: "nameSpace", instanceName: "template.nameSpace", imports: ["html/template"] })
 extern class NameSpace {
 
+    function new();
+
 }

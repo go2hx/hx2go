@@ -4,6 +4,8 @@ package go.net.http;
 @:go.Type({ name: "http2ServerConfig", instanceName: "http.http2ServerConfig", imports: ["net/http"] })
 extern class Http2ServerConfig {
 
+    function new();
+
     @:native("ConnState") function connState(c: go.net.Conn, st: Dynamic): Void;
     @:native("DisableClientPriority") function disableClientPriority(): (Bool);
     @:native("DoKeepAlives") function doKeepAlives(): (Bool);

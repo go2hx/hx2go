@@ -4,4 +4,6 @@ package go.image.jpeg;
 @:go.Type({ name: "huffman", instanceName: "jpeg.huffman", imports: ["image/jpeg"] })
 extern class Huffman {
 
+    function new();
+
 }

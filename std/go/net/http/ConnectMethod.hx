@@ -4,4 +4,6 @@ package go.net.http;
 @:go.Type({ name: "connectMethod", instanceName: "http.connectMethod", imports: ["net/http"] })
 extern class ConnectMethod {
 
+    function new();
+
 }

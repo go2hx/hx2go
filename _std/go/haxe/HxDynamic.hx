@@ -201,6 +201,13 @@ class HxDynamic {
 
         var aK = aV.kind();
         var bK = bV.kind();
+        var aI: Dynamic = aV.canInterface() ? aV._interface() : null;
+        var bI: Dynamic = bV.canInterface() ? bV._interface() : null;
+
+        // array cmp
+        if (tryDynamicArray(aI) != null || tryDynamicArray(bI) != null) {
+            return Syntax.code("HxArrayRootEq({0}, {1})", aI, bI);
+        }
 
         // Bool == special case
         // Note: not promoting bool to int
@@ -580,6 +587,14 @@ class HxDynamic {
         });
     }
 
+    static function isArrayParam(t: Type): Bool {
+        if (t.kind() == Reflect.slice) {
+            return true;
+        }
+
+        return t.kind() == Reflect._interface && t._implements(Reflect.typeOf(( null : Pointer<HxDynamicArray> )).elem());
+    }
+
     public static function call(fn: Dynamic, args: Array<Dynamic>): Dynamic {
         var fV = ensureConcreteValue(fn);
         if (isNull(fn) || !fV.isValid()) {
@@ -594,7 +609,7 @@ class HxDynamic {
         var numIn = fType.numIn();
         var isVariadic = fType.isVariadic();
         var argVals: Array<Value> = [];
-        var actingVariadic = numIn >= 1 && args.length > numIn; // if more args than params, it is probably a varray acting as haxe.Rest
+        var actingVariadic = numIn >= 1 && args.length > numIn && isArrayParam(fType._in(numIn - 1)); // if more args than params, it is probably a varray acting as haxe.Rest
 
         if (isVariadic) {
             for (i in 0...numIn) {
@@ -863,6 +878,27 @@ class HxDynamic {
         return ok;
     }
 
+    public static function safeCast(v: Dynamic, target: String): Dynamic {
+        if (isNull(v)) {
+            return v;
+        }
+
+        var value = unwrapNullable(ensureValue(v));
+        var ok = switch target {
+            case 'Int': value.canInt() || value.canUint() || Std.isOfType(v, Int);
+            case 'Float': value.canInt() || value.canUint() || value.canFloat();
+            case 'Bool': value.kind() == Reflect.bool;
+            case 'String': value.kind() == Reflect.string;
+            case _: false;
+        }
+
+        if (!ok) {
+            throw "Class cast error";
+        }
+
+        return v;
+    }
+
     // Disambiguate a Dynamic that a `Dynamic -> Class<T>` cast must resolve: it
     // may already hold the RTTI type-object (from a type-ref stored in a
     // container/field/return) or a class INSTANCE. For the former return it as-is;
@@ -1072,6 +1108,11 @@ class HxDynamic {
 
         if (kind == Reflect.struct) {
             var field = value.fieldByName(formatField(fieldName));
+
+            if (!field.isValid()) {
+                field = value.fieldByName(formatField(fieldName) + "_Dyn");
+            }
+
             if (!field.isValid()) {
                 throw 'runtime.HxDynamic.setField field "$fieldName" not present on "$value"';
             }
@@ -1223,6 +1264,10 @@ class HxDynamic {
 
     public static function valueToAssign(v: Dynamic, t: Type): Value {
         if (isNull(v)) {
+            if (t.kind() == Reflect.string) {
+                return Reflect.valueOf(Syntax.code("HxStringNull")).convert(t);
+            }
+
             return Reflect.zero(t);
         }
 

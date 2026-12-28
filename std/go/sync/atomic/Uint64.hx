@@ -9,6 +9,8 @@ package go.sync.atomic;
 @:go.Type({ name: "Uint64", instanceName: "atomic.Uint64", imports: ["sync/atomic"] })
 extern class Uint64 {
 
+    function new();
+
     /**
         Add atomically adds delta to x and returns the new value.
     **/

@@ -6,17 +6,22 @@ import sys.io.File;
 import sys.io.Process;
 
 class Version {
-    public static function gitVersion(path:String) {
-        var cwd = Sys.getCwd();
-        Sys.setCwd(path);
-        var proc = new Process('git', ['rev-parse', 'HEAD']);
-        if (proc.exitCode() != 0) {
-            var message = proc.stderr.readAll().toString();
-            trace("cannot execute `git rev-arse HEAD` " + message);
-            return "";
+    public static function gitVersion(path: String): String {
+        var stamped = Path.join([ path, '.repo-version' ]);
+        if (FileSystem.exists(stamped)) {
+            return StringTools.trim(File.getContent(stamped));
         }
-        Sys.setCwd(cwd);
-        return proc.stdout.readLine();
+
+        try {
+            var proc = new Process('git', [ '-C', path, 'rev-parse', 'HEAD' ]);
+            if (proc.exitCode() != 0) {
+                trace('cannot execute `git rev-parse HEAD` ' + proc.stderr.readAll().toString());
+                return '';
+            }
+            return proc.stdout.readLine();
+        } catch (e: Dynamic) {
+            return '';
+        }
     }
 
     public static function stale(path:String, change:Bool=true):Bool {

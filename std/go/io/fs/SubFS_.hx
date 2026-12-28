@@ -4,6 +4,8 @@ package go.io.fs;
 @:go.Type({ name: "subFS", instanceName: "fs.subFS", imports: ["io/fs"] })
 extern class SubFS_ {
 
+    function new();
+
     @:native("Glob") function glob(pattern: String): (go.Result<go.Slice<String>>);
     @:native("Lstat") function lstat(name: String): (go.Result<go.io.fs.FileInfo>);
     @:native("Open") function open(name: String): (go.Result<go.io.fs.File>);

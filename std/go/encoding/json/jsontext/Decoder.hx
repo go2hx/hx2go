@@ -35,6 +35,8 @@ package go.encoding.json.jsontext;
 @:go.Type({ name: "Decoder", instanceName: "jsontext.Decoder", imports: ["encoding/json/jsontext"] })
 extern class Decoder {
 
+    function new();
+
     /**
         InputOffset returns the current input byte offset. It gives the location
         of the next byte immediately after the most recently returned token or value.

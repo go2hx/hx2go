@@ -4,6 +4,8 @@ package go.net.http;
 @:go.Type({ name: "transportConfig", instanceName: "http.transportConfig", imports: ["net/http"] })
 extern class TransportConfig {
 
+    function new();
+
     @:native("DisableCompression") function disableCompression(): (Bool);
     @:native("DisableKeepAlives") function disableKeepAlives(): (Bool);
     @:native("ExpectContinueTimeout") function expectContinueTimeout(): (go.time.Duration);

@@ -7,6 +7,8 @@ package go.archive.zip;
 @:go.Type({ name: "Writer", instanceName: "zip.Writer", imports: ["archive/zip"] })
 extern class Writer {
 
+    function new();
+
     /**
         AddFS adds the files from fs.FS to the archive.
         It walks the directory tree starting at the root of the filesystem

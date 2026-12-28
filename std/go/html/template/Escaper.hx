@@ -4,4 +4,6 @@ package go.html.template;
 @:go.Type({ name: "escaper", instanceName: "template.escaper", imports: ["html/template"] })
 extern class Escaper {
 
+    function new();
+
 }

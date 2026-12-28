@@ -4,6 +4,8 @@ package go.embed;
 @:go.Type({ name: "file", instanceName: "embed.file", imports: ["embed"] })
 extern class File {
 
+    function new();
+
     @:native("Info") function info(): (go.Result<go.io.fs.FileInfo>);
     @:native("IsDir") function isDir(): (Bool);
     @:native("ModTime") function modTime(): (go.time.Time);

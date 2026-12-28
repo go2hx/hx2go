@@ -12,11 +12,11 @@ package go.log.slog;
 extern class Record {
 
     @:native("Time") var time: go.time.Time;
-    @:native("Message") var message: std.String;
+    @:native("Message") var message: String;
     @:native("Level") var level: go.log.slog.Level;
     @:native("PC") var PC: go.UIntPtr;
 
-    function new(time: go.time.Time, message: std.String="", level: go.log.slog.Level=cast 0, PC: go.UIntPtr=0);
+    function new(time: go.time.Time, message: String="", level: go.log.slog.Level=cast 0, PC: go.UIntPtr=0);
 
     /**
         Add converts the args to Attrs as described in [Logger.Log],

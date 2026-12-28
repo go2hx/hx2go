@@ -8,6 +8,8 @@ package go.golang_org.x.tools.go.types.objectpath;
 @:go.Type({ name: "Encoder", instanceName: "objectpath.Encoder", imports: ["golang.org/x/tools/go/types/objectpath"] })
 extern class Encoder {
 
+    function new();
+
     /**
         For returns the path to an object relative to its package,
         or an error if the object is not accessible from the package's Scope.

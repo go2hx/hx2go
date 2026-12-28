@@ -11,6 +11,8 @@ package go.crypto.ecdh;
 @:go.Type({ name: "PublicKey", instanceName: "ecdh.PublicKey", imports: ["crypto/ecdh"] })
 extern class PublicKey {
 
+    function new();
+
     /**
         Bytes returns a copy of the encoding of the public key.
     **/

@@ -7,6 +7,8 @@ package go.database.sql;
 @:go.Type({ name: "ColumnType", instanceName: "sql.ColumnType", imports: ["database/sql"] })
 extern class ColumnType {
 
+    function new();
+
     /**
         DatabaseTypeName returns the database system name of the column type. If an empty
         string is returned, then the driver type name is not supported.

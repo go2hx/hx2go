@@ -4,4 +4,6 @@ package go.regexp;
 @:go.Type({ name: "inputs", instanceName: "regexp.inputs", imports: ["regexp"] })
 extern class Inputs {
 
+    function new();
+
 }

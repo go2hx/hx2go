@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "instanceLookup", instanceName: "types.instanceLookup", imports: ["go/types"] })
 extern class InstanceLookup {
 
+    function new();
+
 }

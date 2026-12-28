@@ -4,4 +4,6 @@ package go.regexp;
 @:go.Type({ name: "onePassMachine", instanceName: "regexp.onePassMachine", imports: ["regexp"] })
 extern class OnePassMachine {
 
+    function new();
+
 }

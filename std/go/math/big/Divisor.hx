@@ -4,4 +4,6 @@ package go.math.big;
 @:go.Type({ name: "divisor", instanceName: "big.divisor", imports: ["math/big"] })
 extern class Divisor {
 
+    function new();
+
 }

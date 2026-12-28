@@ -11,6 +11,7 @@ import sys.FileSystem;
 import sys.io.File;
 import hxb.Typed.HxbTypedExpr;
 import hx2go.util.OutputBuffer;
+import hx2go.util.ReservedNames;
 import hxb.HxbModuleType;
 import hxb.tools.TypedExprTools;
 import hxb.TypePath;
@@ -34,27 +35,8 @@ import hx2go.passes.RewriteDynamicBinop;
 // import go.Map;
 // #end
 
-class Context {
+class Context implements IContext {
 
-    private static final _reservedWords: Array<String> = [
-        "_",
-        "break", "default", "func", "interface", "select",
-        "case", "defer", "go", "map", "struct",
-        "chan", "else", "goto", "package", "switch",
-        "const", "fallthrough", "if", "range", "type",
-        "continue", "for", "import", "return", "var",
-        "any", "bool", "byte", "comparable",
-        "complex64", "complex128", "error", "float32", "float64",
-        "int", "int8", "int16", "int32", "int64",
-        "rune", "string",
-        "uint", "uint8", "uint16", "uint32", "uint64", "uintptr",
-        "true", "false", "iota", "nil",
-        "append", "cap", "close", "complex", "copy",
-        "delete", "imag", "len", "make", "new",
-        "panic", "print", "println", "real", "recover",
-    ];
-
-    private static final _reserved: Map<String, Bool> = new Map();
     private var types: Map<String, HxbModuleType>;
     private var moduleCache: Map<String, HxbModule> = new Map();
     private var archive: HxbArchive;
@@ -81,8 +63,16 @@ class Context {
     private var recursiveAbstracts: Map<String, Bool> = [];
     private var initOrder: Map<String, Int> = [];
     private var noEntry:Bool = false;
+    
+    public static inline final STD_PACKAGE = "hxstd";
+    private var stdImport:Null<String>;
+    private var rootModules:Map<String, Bool> = [];
+    private var decodedModules:Map<String, HxbModule> = [];
+    private var classPaths:Array<String> = [];
+    private var tempIds:Map<String, Int> = [];
 
-    public function new(archive: HxbArchive, outputDirectory: String, sourcelineComments:Bool, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool, sourcemaps:Bool = true, ?goPackage:String, noEntry:Bool = false) {
+    public function new(archive: HxbArchive, outputDirectory: String, sourcelineComments:Bool, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool, sourcemaps:Bool = true, ?goPackage:String, noEntry:Bool = false, ?stdImport:String, profileEnabled:Bool = false) {
+        this.stdImport = stdImport;
         this.sourcelineComments = sourcelineComments;
         this.sourcemaps = sourcemaps;
         this.times = times;
@@ -99,10 +89,6 @@ class Context {
         this.archive = archive;
         this.codegenVersion = codegenVersion;
         this.disableIncrementalCache = disableIncrementalCache;
-
-        for (word in _reservedWords) {
-            _reserved.set(word, true);
-        }
     }
 
     private function createPasses(): Array<ICompilerPass> {
@@ -143,6 +129,7 @@ class Context {
             new hx2go.passes.SuperCtor(this),
             new hx2go.passes.CallCastClosure(this),
             new hx2go.passes.CastClosure(this),
+            new hx2go.passes.CastSafe(this),
             new hx2go.passes.CastNullableTo(this),
             new hx2go.passes.CastNullableFrom(this),
             new hx2go.passes.CastString(this),
@@ -186,12 +173,12 @@ class Context {
         ];
     }
 
-    public function getWriter(): Writer {
-        return writer;
+    public function goType(t: HxbType): String {
+        return writer.types.writeHxbType(t).toString();
     }
 
-    public static function sanitiseString(v: String): String {
-        return _reserved.exists(v) ? '_hx_reserved_$v' : v;
+    public function goModuleType(tp: TypePath, params: Array<HxbType>): String {
+        return writer.types.writeModuleType(tp, params);
     }
 
     public function isGenericTemplate(def: hxb.HxbModuleType.HxbClass): Bool {
@@ -252,7 +239,7 @@ class Context {
         types.set(typePath, t);
     }
     public var res:haxe.ds.Map<String, Bytes> = [];
-    public function build(mainClass: String, singleFile:Bool, res:haxe.ds.Map<String, Bytes>): Void {
+    public function build(mainClass: String, singleFile:Bool, profileEnabled:Bool, res:haxe.ds.Map<String, Bytes>): Void {
         typesByModule = new Map();
         typeQueue = [];
         this.res = res;
@@ -264,11 +251,19 @@ class Context {
             for (i in 0...lines.length) initOrder.set(lines[i], i);
             res.remove('__hx2go_init_order__');
         }
+        final classPathBytes: Null<Bytes> = res['__hx2go_class_paths__'];
+        if (classPathBytes != null) {
+            classPaths = classPathBytes.toString().split('\n');
+            res.remove('__hx2go_class_paths__');
+        }
 
 
-        this.cache = new Cache(!singleFile && codegenVersion != "" && !disableIncrementalCache, outputDirectory, res, sourcemaps, sourcelineComments);
+        this.cache = new Cache(!singleFile && codegenVersion != "" && !disableIncrementalCache, outputDirectory, res, sourcemaps, sourcelineComments, profileEnabled);
 
-        var mod = resolveModule(StringConversions.pathToLossyTypePath(mainClass));
+        var mainPath = StringConversions.pathToLossyTypePath(mainClass);
+        if (stdImport != null) findRootModules(mainPath.moduleDotPath());
+
+        var mod = resolveModule(mainPath);
         var cls = mod.classes();
         for (cl in cls) {
             if (cl.path.name.endsWith("_Fields_")) {
@@ -279,6 +274,12 @@ class Context {
 
         var profileType: TypePath = { name: "HxProfile", moduleName: "HxProfile", pack: ["go", "haxe"] };
         resolve(profileType);
+
+
+        for (name in ["HxClass", "HxDynamic", "HxEnum", "HxEnumValue", "HxString"]) {
+            resolve({ name: name, moduleName: name, pack: ["go", "haxe"] });
+        }
+        resolve({ name: "Exception", moduleName: "Exception", pack: ["haxe"] });
 
         var loopType: TypePath = { name: "EventLoop", moduleName: "EventLoop", pack: ["haxe"] };
         var hasLoop = resolve(loopType) != null;
@@ -317,16 +318,12 @@ class Context {
 
             var imports = imports.exists(path) ? imports[path] : [];
 
-            if (!singleFile) {
-                header.add('package $topLevelPackage');
-            }
-
             if (imports.length > 0) {
                 header.add("");
             }
 
             for (imp in imports) {
-                _reserved[imp] = true;
+                ReservedNames.reserve(imp);
                 if (singleFile) {
                     if (!importList.contains(imp))
                         importList.push(imp);
@@ -341,11 +338,13 @@ class Context {
             if (singleFile) {
                 buf.add(header.toString());
             }else{
-                writeFile("/", StringConversions.stringPathGetFileName(module[0].module), header.toString());
+                var isStd = isStdModule(path);
+                writeFile(moduleDirectory(path), StringConversions.stringPathGetFileName(path), packageHeader(isStd) + header.toString() + packageHxStdFooter(isStd));
             }
         }
+
         if (!singleFile) {
-            buf.add('package ${topLevelPackage}');
+            buf.add(packageHeader(false));
         }
         buf.add('');
         var profileStart = StringConversions.typePathStaticFieldName("start", profileType);
@@ -354,10 +353,12 @@ class Context {
             buf.add('func main() {');
             buf.add('Hx_Boot()', 1);
             // profileStart must run after Hx_Boot, whose class inits reset HxProfile's static state
-            buf.add('$profileStart()', 1);
+            if (profileEnabled)
+                buf.add('$profileStart()', 1);
             buf.add('${StringConversions.typePathStaticFieldName("main", StringConversions.pathToLossyTypePath(mainClass))}()', 1);
             buf.add('Hx_Loop()', 1);
-            buf.add('$profileStop()', 1);
+            if (profileEnabled)
+                buf.add('$profileStop()', 1);
             buf.add('}');
         } else {
             buf.add('func init() {');
@@ -393,7 +394,7 @@ class Context {
             prefix.add(')');
         }
 
-        writeFile("", "Main", prefix + buf.toString());
+        writeFile("", "Main", prefix + buf.toString() + (singleFile ? "" : packageHxStdFooter(false)));
 
         var closeFinalize = times.start("finalize");
         var closePrune = times.start("finalize.cache.prune");
@@ -443,7 +444,7 @@ class Context {
             var haveModule = FileSystem.exists("go.mod") && FileSystem.exists("go.sum");
             var prev = FileSystem.exists(libCachePath) ? File.getContent(libCachePath) : null;
             if (!(haveModule && prev == libCache)) {
-                var args = ["get"].concat(deps);
+                var args = ["list", "-mod=mod", "-f", "{{if false}}{{end}}", "./..."].concat(deps);
                 var code = Sys.command("go", args);
                 if (code != 0) {
                     Sys.println("command failed: go " + args.join(" "));
@@ -453,7 +454,7 @@ class Context {
             }
         }
 
-        Sys.setCwd(previousCwd);
+        Sys.setCwd(Path.removeTrailingSlashes(previousCwd));
     }
 
     public function omitVTable(cls: HxbClass): Bool {
@@ -488,7 +489,7 @@ class Context {
         }
 
         var closeArcDecode = times.start("archive.decode");
-        var mod = archive.decode(res);
+        var mod = decodedModules[key] ?? archive.decode(res);
         closeArcDecode();
         moduleCache.set(key, mod);
 
@@ -503,7 +504,7 @@ class Context {
         var hit = false;
         if (!disableIncrementalCache) {
             var closeHit = times.start("cache.isHit");
-            hit = cache.isHit(codegenVersion, archive, mod);
+            hit = cache.isHit('$codegenVersion ${moduleDirectory(key)}', archive, mod);
             closeHit();
         }
         if (hit) {
@@ -586,20 +587,28 @@ class Context {
 
         for (key in cache.keys()) {
             var fileName = StringConversions.stringPathGetFileName(key);
-            var kept = Path.normalize(Path.join([ outputDirectory, '$fileName.go' ]));
+            var kept = Path.normalize(Path.join([ outputDirectory, moduleDirectory(key), '$fileName.go' ]));
             writtenFiles.set(kept, true);
         }
 
-        for (entry in FileSystem.readDirectory(outputDirectory)) {
-            if (!entry.endsWith(".go")) continue;
-            if (!entry.startsWith("Hx_") && entry != "Main.go") continue;
-
-            var fullPath = Path.normalize(Path.join([ outputDirectory, entry ]));
-            if (writtenFiles.exists(fullPath) || FileSystem.isDirectory(fullPath)) {
+        for (directory in ["", STD_PACKAGE]) {
+            var root = Path.join([ outputDirectory, directory ]);
+            if (!FileSystem.exists(root)) 
                 continue;
-            }
+            
+            for (entry in FileSystem.readDirectory(root)) {
+                if (!entry.endsWith(".go")) continue;
+                if (directory == "" && !entry.startsWith("Hx_") && entry != "Main.go") {
+                    continue;
+                }
 
-            FileSystem.deleteFile(fullPath);
+                var fullPath = Path.normalize(Path.join([ root, entry ]));
+                if (writtenFiles.exists(fullPath) || FileSystem.isDirectory(fullPath)) {
+                    continue;
+                }
+
+                FileSystem.deleteFile(fullPath);
+            }
         }
     }
 
@@ -783,7 +792,7 @@ class Context {
 
             case TFun(args, ret):
                 TFun(args.map(a -> new HxbFunArg(
-                sanitiseString(a.name),
+                ReservedNames.sanitise(a.name),
                 a.opt,
                 normalize(a.t)
                 )), normalize(ret));
@@ -836,7 +845,7 @@ class Context {
             }
 
             case TVar(v, _) | TLocal(v):
-                v.name = sanitiseString(v.name);
+                v.name = ReservedNames.sanitise(v.name);
                 if (v.type != null) {
                     v.type = normalize(v.type);
                 }
@@ -1074,6 +1083,13 @@ class Context {
             case _: TypedExprTools.map(e, fillBareReturns);
         }
     }
+    
+    public function nextTempId(): Int {
+        var key = contextStack[contextStack.length - 1].moduleKey;
+        var id = tempIds[key] ?? 0;
+        tempIds[key] = id + 1;
+        return id;
+    }
 
     private function transformBodies(type: HxbModuleType, moduleKey: String, roots: Array<HxbClassField>): Void {
         var old = writer.types.importTarget;
@@ -1141,16 +1157,16 @@ class Context {
         #end
 
         var runtimePath = Path.join([ libPath, 'runtime' ]);
-        var runtimeFiles = FileSystem.readDirectory(runtimePath);
-
-        for (entry in runtimeFiles) {
-            var src = Path.join([ runtimePath, entry ]);
-            var dst = Path.join([ outputDirectory, entry ]);
-            var content = File.getContent(src);
-            if (StringTools.startsWith(content, "package main\n")) {
-                content = 'package $topLevelPackage\n' + content.substr("package main\n".length);
+        for (entry in FileSystem.readDirectory(runtimePath)) {
+            var content = File.getContent(Path.join([ runtimePath, entry ])).replace("\r\n", "\n").substr("package main\n".length);
+            var rootFile = Path.join([ outputDirectory, entry ]);
+            if (stdImport == null) {
+                File.saveContent(rootFile, 'package $topLevelPackage\n$content');
+            } else {
+                // left over from a single package build
+                if (FileSystem.exists(rootFile)) FileSystem.deleteFile(rootFile);
+                File.saveContent(Path.join([ outputDirectory, STD_PACKAGE, entry ]), 'package $STD_PACKAGE\n$content');
             }
-            File.saveContent(dst, content);
         }
     }
 
@@ -1186,6 +1202,77 @@ class Context {
         if (!localImports.contains(goImport)) {
             localImports.push(goImport);
         }
+    }
+
+    private function findRootModules(mainModule: String): Void {
+        function refs(mod: HxbModule): Array<String> {
+            return [for (types in [mod.classRefs, mod.enumRefs, mod.abstractRefs, mod.typedefRefs]) for (type in types) type.moduleDotPath()];
+        }
+
+        var runtimeModules = ["Std", "haxe.Exception", "haxe.iterators.ArrayIterator", "haxe.iterators.ArrayKeyValueIterator"]
+            .concat([for (name in ["HxArray", "HxClass", "HxDynamic", "HxEnum", "HxEnumValue", "HxString"]) 'go.haxe.$name']);
+
+        var queue = [mainModule, "go.haxe.HxProfile", "haxe.EventLoop"].concat(runtimeModules);
+        while (queue.length > 0) {
+            var key = queue.pop();
+            var ref = archive.findModule(key, "go");
+            if (ref == null || decodedModules.exists(key)) continue;
+            var mod = archive.decode(ref);
+            decodedModules.set(key, mod);
+            queue = queue.concat(refs(mod));
+        }
+
+        var std: Map<String, Bool> = [];
+        queue = runtimeModules;
+        while (queue.length > 0) {
+            var key = queue.pop();
+            if (std.exists(key) || !decodedModules.exists(key)) continue;
+            std.set(key, true);
+            queue = queue.concat(refs(decodedModules[key]));
+        }
+
+        var users: Map<String, Array<String>> = [];
+        for (key => mod in decodedModules) {
+            if (std.exists(key)) continue;
+            if (!isLibraryFile(mod.file)) queue.push(key);
+            for (ref in refs(mod)) {
+                if (!users.exists(ref)) users.set(ref, []);
+                users[ref].push(key);
+            }
+        }
+
+        // std can't import the root
+        // libs that import root get added to root
+        while (queue.length > 0) {
+            var key = queue.pop();
+            if (rootModules.exists(key)) continue;
+            rootModules.set(key, true);
+            if (users.exists(key)) queue = queue.concat(users[key]);
+        }
+    }
+
+    private function isLibraryFile(file: String): Bool {
+        if (!file.endsWith(".hx")) return true;
+        var path = Path.normalize(file).toLowerCase();
+        for (classPath in classPaths) if (path.startsWith(classPath.substr(1))) return classPath.charAt(0) == "-";
+        return false;
+    }
+
+    private function isStdModule(key: String): Bool {
+        return stdImport != null && !rootModules.exists(key);
+    }
+
+    private function moduleDirectory(key: String): String {
+        return isStdModule(key) ? STD_PACKAGE : "";
+    }
+
+    private function packageHeader(isStd: Bool): String {
+        if (isStd) return 'package $STD_PACKAGE\n';
+        return 'package $topLevelPackage\n' + (stdImport == null ? "" : 'import . "$stdImport"\n');
+    }
+
+    private function packageHxStdFooter(isStd: Bool): String {
+        return isStd || stdImport == null ? "" : "\nconst _ = HxStd\n";
     }
 
 }

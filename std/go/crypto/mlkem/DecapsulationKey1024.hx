@@ -8,6 +8,8 @@ package go.crypto.mlkem;
 @:go.Type({ name: "DecapsulationKey1024", instanceName: "mlkem.DecapsulationKey1024", imports: ["crypto/mlkem"] })
 extern class DecapsulationKey1024 {
 
+    function new();
+
     /**
         Bytes returns the decapsulation key as a 64-byte seed in the "d || z" form.
         

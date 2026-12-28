@@ -10,6 +10,8 @@ package go.net.netip;
 @:go.Type({ name: "Prefix", instanceName: "netip.Prefix", imports: ["net/netip"] })
 extern class Prefix {
 
+    function new();
+
     /**
         Addr returns p's IP address.
     **/

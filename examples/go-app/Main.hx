@@ -10,6 +10,7 @@ class HelloComponent extends Compo {
     public var name: String;
 
     public function new() {
+        super();
         this.name = "";
     }
 

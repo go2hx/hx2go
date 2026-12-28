@@ -4,4 +4,6 @@ package go.go.ast;
 @:go.Type({ name: "commentListReader", instanceName: "ast.commentListReader", imports: ["go/ast"] })
 extern class CommentListReader {
 
+    function new();
+
 }

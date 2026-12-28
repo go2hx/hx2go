@@ -11,6 +11,8 @@ package go.crypto.ecdh;
 @:go.Type({ name: "PrivateKey", instanceName: "ecdh.PrivateKey", imports: ["crypto/ecdh"] })
 extern class PrivateKey {
 
+    function new();
+
     /**
         Bytes returns a copy of the encoding of the private key.
     **/

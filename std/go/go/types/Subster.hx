@@ -4,4 +4,6 @@ package go.go.types;
 @:go.Type({ name: "subster", instanceName: "types.subster", imports: ["go/types"] })
 extern class Subster {
 
+    function new();
+
 }

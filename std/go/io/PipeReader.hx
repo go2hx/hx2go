@@ -7,6 +7,8 @@ package go.io;
 @:go.Type({ name: "PipeReader", instanceName: "io.PipeReader", imports: ["io"] })
 extern class PipeReader {
 
+    function new();
+
     /**
         Close closes the reader; subsequent writes to the
         write half of the pipe will return the error [ErrClosedPipe].

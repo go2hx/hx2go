@@ -11,8 +11,6 @@ import hx2go.util.TypeHelper;
 
 class CastClosure extends CompilerPass {
 
-    static var _closureSrcId: Int = 0;
-
     public function match(expr: HxbTypedExpr): Bool {
         if (expr.t == null) {
             return false;
@@ -45,7 +43,7 @@ class CastClosure extends CompilerPass {
                 var args: Array<HxbTypedExpr> = [];
                 var new_params: Array<HxbVar> = [];
 
-                var name = '_hx_closure_src_${_closureSrcId++}';
+                var name = '_hx_closure_src_${context.nextTempId()}';
                 var srcVar = new HxbVar(-1, name, VUser(TVOLocalVariable), 0, [], null, e.t);
                 var callee = new HxbTypedExpr(TLocal(srcVar), e.t, null);
 
@@ -53,7 +51,7 @@ class CastClosure extends CompilerPass {
                     var new_p = params[i];
                     var old_p = e_params[i];
 
-                    new_p.name = (new_p.name == null || new_p.name == "") ? '_hx_carg$i' : Context.sanitiseString(new_p.name);
+                    new_p.name = (new_p.name == null || new_p.name == "") ? '_hx_carg$i' : hx2go.util.ReservedNames.sanitise(new_p.name);
 
                     var v: HxbVar = new HxbVar(
                         -1,
@@ -114,14 +112,17 @@ class CastClosure extends CompilerPass {
                 }), to, null);
 
                 var decl = new HxbTypedExpr(TVar(srcVar, e), null, null);
+                var nilGuard = ExprHelper.createUntyped('if {0} == nil { return nil }', [ new HxbTypedExpr(TLocal(srcVar), e.t, null) ]);
                 var iife = new HxbTypedExpr(TFunction({
                     args: [],
                     expr: new HxbTypedExpr(TBlock([
                         decl,
+                        nilGuard,
                         new HxbTypedExpr(TReturn(closure), null, null)
                     ]), null, null),
                     t: expr.t,
                 }), TFun([], expr.t), null);
+
                 expr.expr = TCall(iife, []);
                 context.submitNode(decl, true);
             }
@@ -134,7 +135,7 @@ class CastClosure extends CompilerPass {
                 }
                 */
 
-                var name = '_hx_closure_src_${_closureSrcId++}';
+                var name = '_hx_closure_src_${context.nextTempId()}';
                 var srcVar = new HxbVar(-1, name, VUser(TVOLocalVariable), 0, [], null, e.t);
                 var srcLocal = new HxbTypedExpr(TLocal(srcVar), e.t, null);
 
@@ -143,7 +144,7 @@ class CastClosure extends CompilerPass {
 
                 for (i in 0...params.length) {
                     var p = params[i];
-                    var pname = (p.name == null || p.name == "") ? '_hx_carg$i' : Context.sanitiseString(p.name);
+                    var pname = (p.name == null || p.name == "") ? '_hx_carg$i' : hx2go.util.ReservedNames.sanitise(p.name);
                     p.name = pname;
 
                     var v = new HxbVar(-1, pname, VUser(TVOArgument), 0, [], null, p.t);

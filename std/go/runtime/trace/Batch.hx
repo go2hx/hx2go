@@ -4,4 +4,6 @@ package go.runtime.trace;
 @:go.Type({ name: "batch", instanceName: "trace.batch", imports: ["runtime/trace"] })
 extern class Batch {
 
+    function new();
+
 }

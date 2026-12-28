@@ -7,6 +7,8 @@ package go.runtime;
 @:go.Type({ name: "Func", instanceName: "runtime.Func", imports: ["runtime"] })
 extern class Func {
 
+    function new();
+
     /**
         Entry returns the entry address of the function.
     **/

@@ -4,4 +4,6 @@ package go.fmt;
 @:go.Type({ name: "fmtFlags", instanceName: "fmt.fmtFlags", imports: ["fmt"] })
 extern class FmtFlags {
 
+    function new();
+
 }

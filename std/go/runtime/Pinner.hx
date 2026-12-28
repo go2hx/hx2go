@@ -27,6 +27,8 @@ package go.runtime;
 @:go.Type({ name: "Pinner", instanceName: "runtime.Pinner", imports: ["runtime"] })
 extern class Pinner {
 
+    function new();
+
     /**
         Pin pins a Go object, preventing it from being moved or freed by the garbage
         collector until the [Pinner.Unpin] method has been called.

@@ -9,6 +9,8 @@ package go.sync.atomic;
 @:go.Type({ name: "Pointer", instanceName: "atomic.Pointer", imports: ["sync/atomic"] })
 extern class Pointer<T> {
 
+    function new();
+
     /**
         CompareAndSwap executes the compare-and-swap operation for x.
     **/

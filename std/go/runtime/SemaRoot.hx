@@ -4,4 +4,6 @@ package go.runtime;
 @:go.Type({ name: "semaRoot", instanceName: "runtime.semaRoot", imports: ["runtime"] })
 extern class SemaRoot {
 
+    function new();
+
 }

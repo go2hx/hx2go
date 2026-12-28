@@ -7,6 +7,8 @@ package go.net.rpc;
 @:go.Type({ name: "Server", instanceName: "rpc.Server", imports: ["net/rpc"] })
 extern class Server {
 
+    function new();
+
     /**
         Accept accepts connections on the listener and serves requests
         for each incoming connection. Accept blocks until the listener

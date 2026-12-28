@@ -4,4 +4,6 @@ package go.runtime.trace;
 @:go.Type({ name: "rawGeneration", instanceName: "trace.rawGeneration", imports: ["runtime/trace"] })
 extern class RawGeneration {
 
+    function new();
+
 }

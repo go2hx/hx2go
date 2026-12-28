@@ -4,4 +4,6 @@ package go.encoding.gob;
 @:go.Type({ name: "gobError", instanceName: "gob.gobError", imports: ["encoding/gob"] })
 extern class GobError {
 
+    function new();
+
 }

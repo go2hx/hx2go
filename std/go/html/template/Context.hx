@@ -4,6 +4,8 @@ package go.html.template;
 @:go.Type({ name: "context", instanceName: "template.context", imports: ["html/template"] })
 extern class Context {
 
+    function new();
+
     @:native("String") function string(): (String);
 
 }

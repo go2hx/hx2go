@@ -4,4 +4,6 @@ package go.net.http;
 @:go.Type({ name: "connOrError", instanceName: "http.connOrError", imports: ["net/http"] })
 extern class ConnOrError {
 
+    function new();
+
 }

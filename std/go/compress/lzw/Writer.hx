@@ -8,6 +8,8 @@ package go.compress.lzw;
 @:go.Type({ name: "Writer", instanceName: "lzw.Writer", imports: ["compress/lzw"] })
 extern class Writer {
 
+    function new();
+
     /**
         Close closes the [Writer], flushing any pending output. It does not close
         w's underlying writer.

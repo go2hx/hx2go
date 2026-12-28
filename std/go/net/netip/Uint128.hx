@@ -4,4 +4,6 @@ package go.net.netip;
 @:go.Type({ name: "uint128", instanceName: "netip.uint128", imports: ["net/netip"] })
 extern class Uint128 {
 
+    function new();
+
 }

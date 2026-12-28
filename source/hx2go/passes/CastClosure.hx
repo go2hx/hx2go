@@ -139,12 +139,15 @@ class CastClosure extends CompilerPass {
 
                 var decl = new HxbTypedExpr(TVar(srcVar, e), null, null);
                 var nilGuard = ExprHelper.createUntyped('if {0} == nil { return nil }', [ new HxbTypedExpr(TLocal(srcVar), e.t, null) ]);
+                var wrapped = ExprHelper.createUntyped('HxFuncWrap({0}, {1})', [new HxbTypedExpr(TLocal(srcVar), e.t, null), closure]);
+                wrapped.t = to;
+
                 var iife = new HxbTypedExpr(TFunction({
                     args: [],
                     expr: new HxbTypedExpr(TBlock([
                         decl,
                         nilGuard,
-                        new HxbTypedExpr(TReturn(closure), null, null)
+                        new HxbTypedExpr(TReturn(wrapped), null, null)
                     ]), null, null),
                     t: expr.t,
                 }), TFun([], expr.t), null);
@@ -216,7 +219,7 @@ class CastClosure extends CompilerPass {
                     t: ret,
                 }), to, null);
 
-                var unwrapped = ExprHelper.createUntyped('HxFuncAs({0}, {1})', [new HxbTypedExpr(TLocal(srcVar), e.t, null), closure]);
+                var unwrapped = ExprHelper.createUntyped('HxFuncAs({0}, HxFuncWrap({0}, {1}))', [new HxbTypedExpr(TLocal(srcVar), e.t, null), closure]);
                 unwrapped.t = to;
 
                 var decl = new HxbTypedExpr(TVar(srcVar, e), null, null);

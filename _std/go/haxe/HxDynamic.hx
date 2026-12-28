@@ -220,6 +220,15 @@ class HxDynamic {
         }
 
         if (aK == Reflect.func && bK == Reflect.func) {
+            var aCast = false;
+            var bCast = false;
+            Syntax.code("{0}, {1} = HxFuncSource({0})", aI, aCast);
+            Syntax.code("{0}, {1} = HxFuncSource({0})", bI, bCast);
+
+            if (aCast || bCast) {
+                return Syntax.code("HxFuncMaybeSame({0}, {1})", aI, bI) && equals(aI, bI);
+            }
+
             if (aV.pointer() != bV.pointer()) {
                 return false;
             }

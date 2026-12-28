@@ -1,133 +1,93 @@
 package main
 
 import (
-	"maps"
 	"reflect"
 	"runtime"
-	"slices"
 	"strings"
-	"sync/atomic"
+	"sync"
 	"unsafe"
 )
 
-const HxWordSize = unsafe.Sizeof(uintptr(0))
+// how go lays out a closure that captures only src.
+type HxClosure[S any] struct {
+	Code uintptr
+	Src  S
+}
 
-type HxFuncUnwrap func(captured unsafe.Pointer) any
+type HxFuncUnwrap func(closure unsafe.Pointer) any
 
-var HxFuncWrappers atomic.Pointer[map[uintptr]HxFuncUnwrap]
+// code pointer of each cast wrapper -> HxFuncUnwrap, nil when its source can't be read.
+var HxFuncWrappers sync.Map
 
 // checks that v holds a func, a typed nil func counts too.
 func HxIsFunc(v any) bool {
-	return v != nil && reflect.TypeOf(v).Kind() == reflect.Func
+	return reflect.ValueOf(v).Kind() == reflect.Func
 }
 
-// returns the closure block fn points to: its code pointer, followed by what it captured.
-// fn must be a func, the result is nil for a nil func.
+// checks that fn is a method value like obj.onMove, go names those "<method>-fm".
+// two instances of a method value can be equal, two instances of a lambda never are.
+func HxIsMethodValue(fn any) bool {
+	return strings.HasSuffix(runtime.FuncForPC(reflect.ValueOf(fn).Pointer()).Name(), "-fm")
+}
+
+// returns the address of the closure itself, which is different for every instance.
 //
 //go:nocheckptr
 func HxFuncPointer(fn any) unsafe.Pointer {
 	return (*[2]unsafe.Pointer)(unsafe.Pointer(&fn))[1]
 }
 
-// returns the code pointer, which is the same for every closure made by the same func literal.
+// checks that the closure really stores src where HxClosure expects it.
+// compares the raw bytes since funcs can't be compared.
 //
 //go:nocheckptr
-func HxFuncCode(funcval unsafe.Pointer) uintptr {
-	return *(*uintptr)(funcval)
+func HxFuncCaptures[S any](closure unsafe.Pointer, src S) bool {
+	captured := unsafe.String((*byte)(unsafe.Pointer(&(*HxClosure[S])(closure).Src)), unsafe.Sizeof(src))
+	expected := unsafe.String((*byte)(unsafe.Pointer(&src)), unsafe.Sizeof(src))
+
+	return captured == expected
 }
 
-// returns the address of the first captured variable, right after the code pointer.
-//
-//go:nocheckptr
-func HxFuncCaptured(funcval unsafe.Pointer) unsafe.Pointer {
-	return unsafe.Add(funcval, HxWordSize)
-}
-
-// checks that the closure stores src, by value, as its first captured variable.
-// compares word by word since funcs can't be compared: 1 word for a func, 2 for any.
-//
-//go:nocheckptr
-func HxFuncCaptures[S any](funcval unsafe.Pointer, src S) bool {
-	words := unsafe.Sizeof(src) / HxWordSize
-	captured := unsafe.Slice((*uintptr)(HxFuncCaptured(funcval)), words)
-	expected := unsafe.Slice((*uintptr)(unsafe.Pointer(&src)), words)
-
-	return slices.Equal(captured, expected)
-}
-
-// checks that the func is a method value like obj.onMove, go names those "<method>-fm".
-// two instances of a method value can be equal, two instances of a lambda never are.
-func HxIsMethodValue(funcval unsafe.Pointer) bool {
-	return strings.HasSuffix(runtime.FuncForPC(HxFuncCode(funcval)).Name(), "-fm")
-}
-
+// marks wrapper as a cast of src, src must be the only variable it captures.
 func HxFuncWrap[S any, F any](src S, wrapper F) F {
 	if runtime.Compiler != "gc" { // so that TinyGo doesn't break
 		return wrapper
 	}
 
-	funcval := HxFuncPointer(wrapper)
-	code := HxFuncCode(funcval)
-
-	if known := HxFuncWrappers.Load(); known != nil {
-		if _, ok := (*known)[code]; ok {
-			return wrapper
-		}
+	code := reflect.ValueOf(wrapper).Pointer()
+	if _, known := HxFuncWrappers.Load(code); known {
+		return wrapper
 	}
 
 	var unwrap HxFuncUnwrap
-	if HxFuncCaptures(funcval, src) {
-		unwrap = func(captured unsafe.Pointer) any { return *(*S)(captured) }
+	if HxFuncCaptures(HxFuncPointer(wrapper), src) {
+		unwrap = func(closure unsafe.Pointer) any { return (*HxClosure[S])(closure).Src }
 	}
 
-	HxRegisterFuncWrapper(code, unwrap)
+	HxFuncWrappers.Store(code, unwrap)
 	return wrapper
 }
 
-func HxRegisterFuncWrapper(code uintptr, unwrap HxFuncUnwrap) {
-	for {
-		old := HxFuncWrappers.Load()
-		next := map[uintptr]HxFuncUnwrap{}
-		if old != nil {
-			next = maps.Clone(*old)
-		}
-
-		next[code] = unwrap
-		if HxFuncWrappers.CompareAndSwap(old, &next) {
-			return
-		}
-	}
-}
-
+// returns the function that was cast, ok is false when fn is not a cast wrapper.
 func HxFuncSource(fn any) (src any, ok bool) {
-	known := HxFuncWrappers.Load()
-	for known != nil && HxIsFunc(fn) {
-		funcval := HxFuncPointer(fn)
-		if funcval == nil {
-			break
-		}
-
-		unwrap := (*known)[HxFuncCode(funcval)]
+	for HxIsFunc(fn) {
+		entry, _ := HxFuncWrappers.Load(reflect.ValueOf(fn).Pointer())
+		unwrap, _ := entry.(HxFuncUnwrap)
 		if unwrap == nil {
 			break
 		}
 
-		fn, ok = unwrap(HxFuncCaptured(funcval)), true
+		fn, ok = unwrap(HxFuncPointer(fn)), true
 	}
 
 	return fn, ok
 }
 
+// checks if a and b can still be equal, HxDynamic.equals then compares the method and receiver.
 func HxFuncMaybeSame(a any, b any) bool {
 	if !HxIsFunc(a) || !HxIsFunc(b) {
 		return true
 	}
 
-	aFuncval := HxFuncPointer(a)
-	bFuncval := HxFuncPointer(b)
-	if aFuncval == bFuncval || aFuncval == nil || bFuncval == nil {
-		return true
-	}
-
-	return HxIsMethodValue(aFuncval)
+	return HxFuncPointer(a) == HxFuncPointer(b) || HxIsMethodValue(a)
 }

@@ -20,26 +20,53 @@ import hx2go.normaliser.Semantics;
 class SwitchDefault extends CompilerPass {
 
     public function match(expr: HxbTypedExpr): Bool {
-        return switch expr.expr {
-            case TSwitch(subject, cases, edef) if (edef == null): true;
-            case _: false;
-        }
+        return expr.expr.match(TFunction(_));
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
-        var p = Semantics.allPathsReturn(expr);
-
-        if (!(p.allPathsReturn && !p.isVoidType)) {
-            return;
+        switch expr.expr {
+            case TFunction(tf) if (!tf.t.match(TVoid)): addDefault(tf.expr);
+            case _: null;
         }
+    }
 
-        var o = new HxbTypedExpr(TThrow(ExprHelper.createUntyped('"unreachable"', [])), TVoid, null);
+    function addDefault(expr: HxbTypedExpr): Void {
+        switch expr.expr {
+            case TBlock(exprs) if (exprs.length > 0):
+                addDefault(exprs[exprs.length - 1]);
 
-        context.submitNode(o, true);
+            case TReturn(e) if (e != null):
+                addDefault(e);
 
-        expr.expr = switch expr.expr {
-            case TSwitch(subject, cases, edef): TSwitch(subject, cases, o);
-            case _: expr.expr;
+            case TParenthesis(e) | TMeta(_, e):
+                addDefault(e);
+
+            case TIf(_, eif, eelse) if (eelse != null):
+                addDefault(eif);
+                addDefault(eelse);
+
+            case TTry(e, catches):
+                addDefault(e);
+                for (c in catches) addDefault(c.expr);
+
+            case TSwitch(subject, cases, edef):
+                for (c in cases) addDefault(c.expr);
+
+                if (edef != null) {
+                    addDefault(edef);
+                    return;
+                }
+
+                var paths = [for (c in cases) Semantics.allPathsReturn(c.expr)];
+                if (paths.length == 0 || paths.filter(p -> !p.allPathsReturn).length != 0 || paths.filter(p -> !p.isVoidType).length == 0) {
+                    return;
+                }
+
+                var o = new HxbTypedExpr(TThrow(ExprHelper.createUntyped('"unreachable"', [])), TVoid, null);
+                context.submitNode(o, true);
+                expr.expr = TSwitch(subject, cases, o);
+
+            case _: null;
         }
     }
 

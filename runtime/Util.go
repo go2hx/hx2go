@@ -18,6 +18,36 @@ func HxOptionalArg[T any](v any) HxNullable[T] {
 	return HxConvert[HxNullable[T]](v)
 }
 
+func HxFillStringNull[T any](s []T) []T {
+	if strs, ok := any(s).([]string); ok {
+		for i := range strs {
+			strs[i] = HxStringNull
+		}
+	}
+
+	return s
+}
+
+func hxWrapInterface(obj any, tt reflect.Type) (any, bool) {
+	if tt.Elem().Kind() != reflect.Struct {
+		return nil, false
+	}
+
+	f, ok := tt.Elem().FieldByName("VTable")
+	if !ok || len(f.Index) != 1 || f.Type.Kind() != reflect.Interface || !reflect.TypeOf(obj).Implements(f.Type) {
+		return nil, false
+	}
+
+	if _, isClass := tt.MethodByName("Hx_As_" + tt.Elem().Name()); isClass {
+		return nil, false
+	}
+
+	box := reflect.New(tt.Elem())
+	box.Elem().FieldByIndex(f.Index).Set(reflect.ValueOf(obj))
+
+	return box.Interface(), true
+}
+
 func HxDefault[T any]() T {
 	var v T
 	switch any(v).(type) {
@@ -100,6 +130,10 @@ func HxConvert[T any](from any) T {
 				if r, ok := m.Call(nil)[0].Interface().(T); ok {
 					return r
 				}
+			}
+
+			if r, ok := hxWrapInterface(obj, tt); ok {
+				return r.(T)
 			}
 		}
 	}

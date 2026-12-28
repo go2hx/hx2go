@@ -9,6 +9,8 @@ private typedef VectorData<T> = Array<T>;
 abstract Vector<T>(VectorData<T>) {
 	extern overload public inline function new(length:Int) {
 		var x = new go.Slice(length);
+		x = Syntax.code("HxFillStringNull({0})", x);
+
 		this = x.toArray();
 	}
 

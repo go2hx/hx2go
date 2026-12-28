@@ -26,6 +26,7 @@ class Scope {
     public var activeLoopLabel: Null<String> = null;
     // pass by ref across scope copies
     public var tmpId: Array<Int> = [0];
+    public var activeTryFlow: { breaks: Bool, continues: Bool } = null;
 
     public function temp(before: HxbTypedExpr, expr: HxbTypedExpr, preprocessor: Normaliser, scope: Scope, ancestor: Ancestor, ?explicitType: HxbType): HxbTypedExpr {
         var varInfo: HxbVar = {
@@ -134,6 +135,7 @@ class Scope {
             activeSwitchAllPathsReturn: activeSwitchAllPathsReturn,
             activeTry: activeTry,
             activeTryOwnsBreak: activeTryOwnsBreak,
+            activeTryFlow: activeTryFlow,
             activeLoopLabel: activeLoopLabel,
             tmpId: tmpId
         };

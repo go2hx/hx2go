@@ -111,7 +111,7 @@ jobs:
         run: haxelib git utest https://github.com/PXshadow/utest go-target
 
       - name: Install hxcoro
-        run: haxelib git hxcoro https://github.com/HaxeFoundation/hxcoro master
+        run: haxelib git hxcoro https://github.com/go2hx/hxcoro master
 
       - name: Run bootstrap
         run: haxe Bootstrap.hxml

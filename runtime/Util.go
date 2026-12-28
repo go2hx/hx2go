@@ -28,7 +28,7 @@ func HxFillStringNull[T any](s []T) []T {
 	return s
 }
 
-func hxWrapInterface(obj any, tt reflect.Type) (any, bool) {
+func HxWrapInterface(obj any, tt reflect.Type) (any, bool) {
 	if tt.Elem().Kind() != reflect.Struct {
 		return nil, false
 	}
@@ -132,7 +132,7 @@ func HxConvert[T any](from any) T {
 				}
 			}
 
-			if r, ok := hxWrapInterface(obj, tt); ok {
+			if r, ok := HxWrapInterface(obj, tt); ok {
 				return r.(T)
 			}
 		}

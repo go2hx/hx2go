@@ -53,12 +53,25 @@ class Semantics {
         }
     }
 
+    static var snippetCache: Map<String, Bool> = new Map();
+
     static function isGoExpressionSnippet(params: Array<HxbTypedExpr>): Bool {
         var template = switch (params[0] != null ? params[0].expr : null) {
             case TConst(TString(s)): s;
             case _: return false;
         }
 
+        var cached = snippetCache.get(template);
+        if (cached != null) {
+            return cached;
+        }
+
+        var result = isExpressionTemplate(template);
+        snippetCache.set(template, result);
+        return result;
+    }
+
+    static function isExpressionTemplate(template: String): Bool {
         var t = StringTools.trim(template);
         if (t.indexOf(" = ") != -1 || t.indexOf(":=") != -1 || t.indexOf("<-") != -1) {
             return false;

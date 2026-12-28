@@ -1,5 +1,8 @@
 package go;
 
+import go.Syntax.Select;
+import go.Syntax;
+
 @:coreType
 @:runtimeValue
 abstract Chan<T> {

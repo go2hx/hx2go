@@ -16,6 +16,18 @@ class MetaWriter {
 		return entries.filter(m -> m.name.length > 0 && m.name.charAt(0) != ":");
 	}
 
+	public static function nativeName(meta: Array<HxbMetaEntry>): Null<String> {
+		for (m in meta) {
+			if (m.name != ":native" || m.params.length == 0) continue;
+			switch m.params[0].expr {
+				case EConst(CString(s, _)): return s;
+				case _:
+			}
+		}
+
+		return null;
+	}
+
 	static function metaArgs(entry: HxbMetaEntry): HxbTypedExpr {
 		if (entry.params.length == 0) {
 			return node(TConst(TNull), TDynamicAny);

@@ -17,8 +17,12 @@ import hxb.HxbType;
 import haxe.runtime.Copy;
 import hx2go.util.TypeHelper;
 import hxb.tools.TypedExprTools;
+import hxb.Typed.HxbTFunc;
 
 class TypeNormaliserReturn extends CompilerPass {
+
+    var returnsFrame: Null<ContextFrame> = null;
+    var returnFunctions: haxe.ds.ObjectMap<HxbTypedExpr, Null<HxbTFunc>> = new haxe.ds.ObjectMap();
 
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
@@ -34,6 +38,7 @@ class TypeNormaliserReturn extends CompilerPass {
                 if (want != null && want != TVoid && !TypeHelper.compare(e.t, want)) {
                     var o = ExprHelper.createCast(e, want);
                     expr.expr = TReturn(o);
+                    forgetReturns(e);
                     context.submitNode(expr, true, 1);
                 }
 
@@ -52,34 +57,34 @@ class TypeNormaliserReturn extends CompilerPass {
             return fieldRet;
         }
 
-        var foundRet: Null<HxbType> = null;
-        TypedExprTools.iter(root, c -> {
-            if (foundRet == null) {
-                foundRet = searchForRet(c, fieldRet, target);
-            }
-        });
-
-        return foundRet ?? fieldRet;
-    }
-
-    function searchForRet(node: HxbTypedExpr, scopeRet: Null<HxbType>, target: HxbTypedExpr): Null<HxbType> {
-        if (node == target) {
-            return scopeRet;
+        if (frame != returnsFrame) {
+            returnsFrame = frame;
+            returnFunctions = new haxe.ds.ObjectMap();
+            TypedExprTools.iter(root, c -> collectReturns(c, null));
         }
 
-        var childScope = switch node.expr {
-            case TFunction(fn): fn.t;
-            case _: scopeRet;
+        if (!returnFunctions.exists(target)) {
+            return fieldRet;
+        }
+
+        return returnFunctions.get(target)?.t ?? fieldRet;
+    }
+
+    function forgetReturns(node: HxbTypedExpr): Void {
+        if (node.expr.match(TReturn(_))) returnFunctions.remove(node);
+        TypedExprTools.iter(node, forgetReturns);
+    }
+
+    function collectReturns(node: HxbTypedExpr, enclosing: Null<HxbTFunc>): Void {
+        var inner = switch node.expr {
+            case TReturn(_):
+                if (!returnFunctions.exists(node)) returnFunctions.set(node, enclosing);
+                enclosing;
+            case TFunction(fn): fn;
+            case _: enclosing;
         };
 
-        var found: Null<HxbType> = null;
-        TypedExprTools.iter(node, c -> {
-            if (found == null) {
-                found = searchForRet(c, childScope, target);
-            }
-        });
-
-        return found;
+        TypedExprTools.iter(node, c -> collectReturns(c, inner));
     }
 
 }

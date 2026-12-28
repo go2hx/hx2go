@@ -1,3 +1,4 @@
 -cp scripts
 -m RunHaxeUnitTests
---interp
+-L hx2go
+-D go-run

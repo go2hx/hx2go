@@ -5,9 +5,11 @@ import haxe.io.Path;
 var HAXE_COMMIT = "166a035d17b2453453ef3d7c7ea5932cf6d0c055";
 
 function main() {
-    if (!FileSystem.exists("haxe")) {
-        Sys.command("git clone https://github.com/haxefoundation/haxe");
+    if (FileSystem.exists("haxe")) {
+        go.Os.removeAll("haxe").sure();
     }
+    Sys.command("git clone --depth 1 https://github.com/haxefoundation/haxe");
+
     Sys.setCwd("haxe");
     Sys.command("git checkout development");
     // -D haxe-latest

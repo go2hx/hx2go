@@ -1,5 +1,8 @@
 package go;
 
+import go.Syntax.Select;
+import go.Syntax;
+
 @:coreType
 @:runtimeValue
 abstract Chan<T> {
@@ -11,6 +14,15 @@ abstract Chan<T> {
 
     public extern inline function send(value: T) {
        Syntax.code("{0} <- {1}", (this : Chan<T>), (value : T));
+    }
+
+    public extern inline function trySend(value: T):Bool {
+        var sent = false;
+        Syntax.select(
+            Select.send((this : Chan<T>), value, () -> sent = true),
+            Select.defaultCase(() -> {}),
+        );
+        return sent;
     }
 
     public extern inline function receive(): T {

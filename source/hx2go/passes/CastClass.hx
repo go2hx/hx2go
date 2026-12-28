@@ -74,25 +74,11 @@ class CastClass extends CompilerPass {
                     var name = StringConversions.typePathClassInstanceName(cls.path);
 
                     if (cls.flags & HxbClassFlag.CInterface != 0) {
-                        var callExpr = ExprHelper.createCallStatic(context, {
-                            name: "HxDynamic",
-                            moduleName: "HxDynamic",
-                            pack: ["go", "haxe"]
-                        }, "castClass", [e, new HxbTypedExpr(TConst(TString(name)), TString, null)]);
-
-                        var tmp = new HxbVar(-1, 'hx_dyncast_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, callExpr.t);
-                        var tmp_local = new HxbTypedExpr(TLocal(tmp), callExpr.t, e.pos);
-                        var castedVal = ExprHelper.createUntyped('{0}.(*$name)', [tmp_local]);
-                        castedVal.t = expr.t;
-
-                        expr.expr = new HxbTypedExpr(TBlock([
-                            new HxbTypedExpr(TVar(tmp, callExpr), callExpr.t, expr.pos),
-                            new HxbTypedExpr(TIf(
-                                ExprHelper.createUntyped('{0} != nil', [tmp_local]),
-                                castedVal,
-                                new HxbTypedExpr(TConst(TNull), expr.t, expr.pos)
-                            ), expr.t, expr.pos)
-                        ]), expr.t, expr.pos).expr;
+                        var castHelper = StringConversions.typePathStaticFieldName("castClass", { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] });
+                        var src = '_hx_dsrc_${context.nextTempId()}';
+                        expr.expr = ExprHelper.createUntyped(
+                            '(func() *$name { $src := $castHelper({0}, "$name"); if $src == nil { return nil }; return $src.(*$name) })()',
+                            [e]).expr;
                     } else {
                         var castHelper = StringConversions.typePathStaticFieldName("castClass", { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] });
                         var src = '_hx_dsrc_${context.nextTempId()}';

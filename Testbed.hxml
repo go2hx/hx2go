@@ -1,4 +1,5 @@
 -L hx2go
+-L hxcoro
 -cp testbed
 -D go-pcre2
 --macro AddTest.init()

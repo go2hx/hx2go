@@ -5,10 +5,24 @@ import go.Syntax;
 
 private typedef VectorData<T> = Array<T>;
 
+private class VectorTools {
+
+	public static function fillStringNull(x: Dynamic): Void {
+		Syntax.typeSwitch(x,
+			go.Syntax.TypeSwitch.typeCase((s: Slice<String>) -> {
+				for (i in 0...s.length) s[i] = null;
+			})
+		);
+	}
+
+}
+
 @:go.AbstractNoGenericErasure
 abstract Vector<T>(VectorData<T>) {
 	extern overload public inline function new(length:Int) {
 		var x = new go.Slice(length);
+		VectorTools.fillStringNull(x);
+
 		this = x.toArray();
 	}
 

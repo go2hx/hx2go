@@ -64,7 +64,7 @@ class RewriteMethodAssign extends CompilerPass {
                     OpAssign,
                     new HxbTypedExpr(
                         TField(
-                            hx2go.normaliser.ExprCopy.copy(e),
+                            e,
                             FInstance(tp, p, {
                                 owner: cf.owner,
                                 kind: cf.kind,

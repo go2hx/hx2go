@@ -276,6 +276,7 @@ class Normaliser {
 
                 local.activeTry = expr;
                 local.activeTryOwnsBreak = true;
+                local.activeTryFlow = { breaks: false, continues: false };
 
                 var allPathsReturn = local.activeSwitchAllPathsReturn ? local.activeSwitchAllPathsReturn : Semantics.allPathsReturn(expr).allPathsReturn;
                 local.activeSwitchAllPathsReturn = Semantics.allPathsReturn(expr).allPathsReturn;
@@ -314,8 +315,12 @@ class Normaliser {
                     }
                 }
 
-                if (scope.activeLoop != null) {
-                    returnHandlerStringBuf.add('\nif hx_try_state == 2 {\n\tbreak\n}\nif hx_try_state == 3 {\n\tcontinue\n}');
+                if (scope.activeLoop != null && local.activeTryFlow.breaks) {
+                    returnHandlerStringBuf.add('\nif hx_try_state == 2 {\n\tbreak\n}');
+                }
+
+                if (scope.activeLoop != null && local.activeTryFlow.continues) {
+                    returnHandlerStringBuf.add('\nif hx_try_state == 3 {\n\tcontinue\n}');
                 }
 
                 var returnHandler = ExprHelper.createUntyped(returnHandlerStringBuf.toString(), []);
@@ -343,12 +348,14 @@ class Normaliser {
             case TReturn(e) if (scope.activeTry != null):
                 expr.expr = e == null
                 ? ExprHelper.createUntyped('hx_try_state = 1; return', []).expr
-                : ExprHelper.createUntyped('hx_try_state = 1; hx_try_return = {0}; return', [ExprCopy.copy(e)]).expr;
+                : ExprHelper.createUntyped('hx_try_return = {0}; hx_try_state = 1; return', [ExprCopy.copy(e)]).expr;
 
             case TBreak if (scope.activeTryOwnsBreak):
+                scope.activeTryFlow.breaks = true;
                 expr.expr = ExprHelper.createUntyped('hx_try_state = 2; return', []).expr;
 
             case TContinue if (scope.activeTryOwnsBreak):
+                scope.activeTryFlow.continues = true;
                 expr.expr = ExprHelper.createUntyped('hx_try_state = 3; return', []).expr;
 
             case _: null;

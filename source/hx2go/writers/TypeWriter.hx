@@ -269,7 +269,7 @@ class TypeWriter extends WriterImpl {
             case TAnon(anon): 'any'; // TODO: anon.stauts, aka openness?
             case TAbstract(tp, params) | TInst(tp, params) | TType(tp, params) | TEnum(tp, params): writeModuleType(tp, params, asValue);
             case TFun(params, ret): {
-                var funcArgInfo = new ClassWriter(writer).writeFunctionArgs(type, null);
+                var funcArgInfo = new ClassWriter(writer).writeFunctionArgs(norm, null);
                 params = funcArgInfo.args;
                 var displayArgs = params.map(arg -> '${arg.name} ${writer.types.writeHxbType(arg.t).toString()}').join(', ');
                 'func(${displayArgs})${ret == TVoid ? '' : ' ${writeHxbType(ret)}'}';

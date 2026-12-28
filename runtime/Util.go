@@ -18,16 +18,6 @@ func HxOptionalArg[T any](v any) HxNullable[T] {
 	return HxConvert[HxNullable[T]](v)
 }
 
-func HxFillStringNull[T any](s []T) []T {
-	if strs, ok := any(s).([]string); ok {
-		for i := range strs {
-			strs[i] = HxStringNull
-		}
-	}
-
-	return s
-}
-
 func HxWrapInterface(obj any, tt reflect.Type) (any, bool) {
 	if tt.Elem().Kind() != reflect.Struct {
 		return nil, false

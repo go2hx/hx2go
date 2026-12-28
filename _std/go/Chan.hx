@@ -13,6 +13,15 @@ abstract Chan<T> {
        Syntax.code("{0} <- {1}", (this : Chan<T>), (value : T));
     }
 
+    public extern inline function trySend(value: T):Bool {
+        var sent = false;
+        Syntax.select(
+            Select.send((this : Chan<T>), value, () -> sent = true),
+            Select.defaultCase(() -> {}),
+        );
+        return sent;
+    }
+
     public extern inline function receive(): T {
         return Syntax.code("<- {0}", (this : Chan<T>));
     }

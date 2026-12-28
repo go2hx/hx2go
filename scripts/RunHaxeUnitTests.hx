@@ -40,7 +40,11 @@ function applyPatches(dir:String) {
     for (patch in patches) {
         var target = patch.substr(dir.length + 1);
         target = target.substr(0, target.length - ".patch".length);
-        if (Sys.command('git checkout -- "$target" 2>/dev/null') != 0 && FileSystem.exists(target))
+        var p = new sys.io.Process("git", ["checkout", "--", target]);
+        Sys.println(p.stderr.readAll());
+        var code = p.exitCode();
+        p.close();
+        if (code != 0 && FileSystem.exists(target))
             FileSystem.deleteFile(target);
         if (Sys.command('git apply --check "$patch"') != 0)
             throw 'Patch no longer applies (upstream touched these lines): $patch';
@@ -79,7 +83,7 @@ function runTestSuite(args:Array<String>, run:Bool=true) {
         if (key.indexOf("target") != -1)
             continue;
         switch key {
-            case "eval", "true", "sys", "haxe-ver", "haxe_ver", "haxe":
+            case "eval", "true", "sys", "haxe-ver", "haxe_ver", "haxe", "interp":
                 continue;
         }
         args.push("-D");

@@ -23,6 +23,21 @@ class CastClosure extends CompilerPass {
         }
     }
 
+    function isSameGoType(from: HxbType, to: HxbType): Bool {
+        return switch [from, to] {
+            case [TFun(fromArgs, fromRet), TFun(toArgs, toRet)] if (fromArgs.length == toArgs.length):
+                for (i in 0...fromArgs.length) {
+                    if (fromArgs[i].opt || toArgs[i].opt || context.goType(fromArgs[i].t) != context.goType(toArgs[i].t)) {
+                        return false;
+                    }
+                }
+
+                context.goType(fromRet) == context.goType(toRet);
+
+            case _: false;
+        }
+    }
+
     static function isNullConst(e: HxbTypedExpr): Bool {
         return switch e.expr {
             case TConst(TNull): true;
@@ -37,6 +52,17 @@ class CastClosure extends CompilerPass {
         var from = TypeHelper.follow(context, source.t);
         var to = TypeHelper.follow(context, expr.t);
         if (TypeHelper.compare(from, to)) return;
+
+        if (isSameGoType(from, to)) {
+            if (expr.t.match(TType(_, _))) {
+                expr.expr = ExprHelper.createUntyped('${context.goType(expr.t)}({0})', [source]).expr;
+            } else {
+                expr.expr = ExprHelper.createUntyped('{0}', [source]).expr;
+                expr.t = source.t;
+            }
+
+            return;
+        }
 
         switch [expr.expr, from, to] {
             case [TCast(e, _), TFun(e_params, e_ret), TFun(params, ret)]: {

@@ -172,6 +172,8 @@ class Semantics {
             case TUnop(_, _, e1): hasSideEffects(e1);
             case TField(e1, _): hasSideEffects(e1); // TODO: check; getters/setters
             case TArray(a, b): hasSideEffects(a) || hasSideEffects(b); // TODO: check; arrayAccess meta
+            case TObjectDecl(fields): Lambda.exists(fields, f -> hasSideEffects(f.expr));
+            case TArrayDecl(values): Lambda.exists(values, hasSideEffects);
             case _: true; // conservative assumption
         };
     }

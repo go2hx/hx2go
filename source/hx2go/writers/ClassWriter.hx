@@ -49,8 +49,8 @@ class ClassWriter extends WriterImpl {
             // write RTTI
             buf.add('');
             buf.add('var ${StringConversions.typePathClassInstanceName(cls.path)}_RTTI = Hx_Obj_go_haxe_hxclass_CreateInstance(');
-            buf.add('"${cls.path.dotPath()}",', 1);
-            buf.add('HxMakeArray[string](${cls.statics.map(f -> '"${f.name}"').join(", ")}),', 1);
+            buf.add('"${MetaWriter.nativeName(cls.meta) ?? cls.path.dotPath()}",', 1);
+            buf.add('HxMakeArray[string](${cls.statics.filter(shouldGenVar).map(f -> '"${nativeName(f) ?? f.name}"').join(", ")}),', 1);
             buf.add('HxMakeArray[string](),', 1);
             buf.add('nil,', 1);
             buf.add('HxMakeArray[*Hx_Obj_go_haxe_hxclass](),', 1);
@@ -459,8 +459,8 @@ class ClassWriter extends WriterImpl {
         } else {
             buf.add('');
             buf.add('var ${StringConversions.typePathClassInstanceName(cls.path)}_RTTI = Hx_Obj_go_haxe_hxclass_CreateInstance(');
-            buf.add('"${cls.path.dotPath()}",', 1);
-            buf.add('HxMakeArray[string](${cls.statics.filter(shouldGenVar).map(f -> '"${f.name}"').join(", ")}),', 1);
+            buf.add('"${MetaWriter.nativeName(cls.meta) ?? cls.path.dotPath()}",', 1);
+            buf.add('HxMakeArray[string](${cls.statics.filter(shouldGenVar).map(f -> '"${nativeName(f) ?? f.name}"').join(", ")}),', 1);
             buf.add('HxMakeArray[string](${fieldNames.map(f -> '"${f}"').join(", ")}),', 1);
             buf.add('nil,', 1);
             buf.add('HxMakeArray[*Hx_Obj_go_haxe_hxclass](${cls.interfaces.map(i -> '${writer.context.resolvedInstanceName(i.t)}_RTTI').join(", ")}),', 1);
@@ -525,11 +525,11 @@ class ClassWriter extends WriterImpl {
                     case KVar(_, _):
                         if (!shouldGenVar(f)) continue;
                         // package var exists -> return its address (settable)
-                        cases.push({ name: f.name, expr: '&$sfName' });
+                        cases.push({ name: nativeName(f) ?? f.name, expr: '&$sfName' });
                     case KMethod(_):
                         if (f.expr == null) continue; // abstract, no func emitted
                         // return the func value directly
-                        cases.push({ name: f.name, expr: sfName });
+                        cases.push({ name: nativeName(f) ?? f.name, expr: sfName });
                 }
             }
 
@@ -877,6 +877,18 @@ class ClassWriter extends WriterImpl {
             else buf.addInline("{}");
         }
 
+        var native = nativeName(field);
+        if (externName == null && native != null && native != field.name && ~/^[A-Za-z_][A-Za-z0-9_]*$/.match(native)) {
+            var isVoid = fTypes.returnType == TVoid;
+            buf.add("");
+            buf.add("");
+            buf.addInline('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) ${StringConversions.nameToFieldName(native)}(');
+            buf.addBufferInline(fTypes.buf);
+            buf.addInline(') ');
+            if (!isVoid) buf.addBufferInline(writer.types.writeHxbType(fTypes.returnType));
+            buf.addInline(' { ${isVoid ? "" : "return "}this.VTable.${StringConversions.nameToFieldName(field.name)}(${fTypes.args.map(a -> a.name).join(", ")}) }');
+        }
+
         if (field.meta.filter(m -> m.name == ":go.Export").length != 0) {
             var bbuf = new OutputBuffer();
 
@@ -943,8 +955,7 @@ class ClassWriter extends WriterImpl {
     }
 
     function nativeName(field: HxbClassField): Null<String> {
-        var m = metaStrings(field, ":native");
-        return m == null || m.length == 0 ? null : m[0];
+        return MetaWriter.nativeName(field.meta);
     }
 
     public function writeMemberClassVar(field: HxbClassField, read: HxbVarAccess, write: HxbVarAccess, cls: HxbClass): OutputBuffer {

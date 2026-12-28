@@ -1005,12 +1005,13 @@ class HxDynamic {
             } else {
                 var vtable = value.fieldByName("VTable");
                 if (vtable.isValid()) {
-                    f = vtable.methodByName(formatField(fieldName));
-                    if (f.isValid()) {
-                        found = true;
-                    } else if (hop && vtable.kind() == Reflect._interface && !vtable.isNil()) {
+                    if (vtable.kind() == Reflect._interface && !vtable.isNil()) {
                         var self = vtable.elem();
-                        if (self.isValid() && self.canInterface()) {
+                        f = self.methodByName(formatField(fieldName));
+
+                        if (f.isValid()) {
+                            found = true;
+                        } else if (hop && self.canInterface()) {
                             return getFieldFrom(self._interface(), fieldName, false);
                         }
                     }

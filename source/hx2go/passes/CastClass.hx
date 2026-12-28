@@ -20,6 +20,14 @@ class CastClass extends CompilerPass {
         return context.normalize(TypeHelper.follow(context, type, false));
     }
 
+    function isNonNull(e: HxbTypedExpr): Bool {
+        return switch e.expr {
+            case TConst(TThis) | TNew(_, _, _): true;
+            case TLocal({ name: "_hx_continuation", kind: VGenerated }): true;
+            case _: false;
+        }
+    }
+
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TCast(e, _) if (e.t != null && expr.t != null):
@@ -105,11 +113,18 @@ class CastClass extends CompilerPass {
                         var vtableName = StringConversions.typePathClassVTableName(cls.path);
                         var castHelper = StringConversions.typePathStaticFieldName("castClass", { name: "HxDynamic", moduleName: "HxDynamic", pack: ["go", "haxe"] });
                         var src = '_hx_icast_${context.nextTempId()}';
-                        expr.expr = ExprHelper.createUntyped(
+                        var isStatic = srcPath != null && ExprHelper.isBaseOf(context, context.resolvedInstanceName(cls.path), srcPath);
+
+                        expr.expr = if (isStatic && isNonNull(e)) ExprHelper.createUntyped('(&$name{ VTable: {0}.VTable })', [e]).expr;
+                        else if (isStatic) ExprHelper.createUntyped(
+                            '(func() *$name { $src := {0}; if $src == nil { return nil }; return &$name{ VTable: $src.VTable } })()',
+                            [e]).expr;
+                        else ExprHelper.createUntyped(
                             '(func() *$name { $src := {0}; if $src == nil { return nil }; $castHelper($src, "$name"); return &$name{ VTable: $src.VTable.($vtableName) } })()',
                             [e]).expr;
                     } else if (srcPath != null && ExprHelper.isBaseOf(context, context.resolvedInstanceName(cls.path), srcPath)) {
-                        expr.expr = ExprHelper.createUntyped(
+                        expr.expr = if (isNonNull(e)) ExprHelper.createUntyped('(&{0}.$name)', [e]).expr;
+                        else ExprHelper.createUntyped(
                             '(func() *$name { _hx_up := {0}; if _hx_up != nil { return &_hx_up.$name }; return nil })()',
                             [e]).expr;
                     } else {

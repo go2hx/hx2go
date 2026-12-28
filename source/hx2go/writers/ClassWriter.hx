@@ -431,11 +431,13 @@ class ClassWriter extends WriterImpl {
             // defered init for getStaticFieldPtr
             buf.add('nil,', 1);
             buf.addInline(')\n');
-            buf.add('func init() {');
-            buf.addInline('\t${StringConversions.typePathClassInstanceName(cls.path)}_RTTI.Hx_Field_getStaticFieldPtr = ');
-            buf.addBuffer(writeStaticFieldPtrClosure(cls), 1, false);
-            buf.addInline('\n');
-            buf.add('}');
+            if (cls.statics.length > 0) {
+                buf.add('func init() {');
+                buf.addInline('\t${StringConversions.typePathClassInstanceName(cls.path)}_RTTI.Hx_Field_getStaticFieldPtr = ');
+                buf.addBuffer(writeStaticFieldPtrClosure(cls), 1, false);
+                buf.addInline('\n');
+                buf.add('}');
+            }
 
             buf.add('');
             buf.add('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) Hx_Field__RTTI() *Hx_Obj_go_haxe_hxclass {');

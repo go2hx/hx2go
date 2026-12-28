@@ -57,7 +57,7 @@ class Context implements IContext {
     private var codegenVersion:String;
     private var disableIncrementalCache:Bool = false;
     private var cache:Cache;
-    private var classInits: Array<{ name: String, path: TypePath, index: Int, def: hxb.HxbModuleType.HxbClass }> = [];
+    private var classInits: Array<ClassInit> = [];
     private var normalizingTypedefs: Map<String, Bool> = [];
     private var normalizingAbstracts: Array<String> = [];
     private var recursiveAbstracts: Map<String, Bool> = [];
@@ -217,12 +217,7 @@ class Context implements IContext {
 
         switch t {
             case MClass(def) if (def.flags & HxbClassFlag.CExtern == 0):
-                classInits.push({
-                    name: StringConversions.typePathClassVTableName(def.path),
-                    path: def.path,
-                    index: classInits.length,
-                    def: def
-                });
+                classInits.push(new ClassInit(StringConversions.typePathClassVTableName(def.path), classInits.length, def));
 
             case _: null;
         }
@@ -366,11 +361,11 @@ class Context implements IContext {
             buf.add('}');
         }
 
-        classInits.sort((a, b) -> {
-            final oa: Int = initOrder[a.path.dotPath()] ?? 9999999;
-            final ob: Int = initOrder[b.path.dotPath()] ?? 9999999;
-            return oa != ob ? (oa < ob ? -1 : 1) : a.index - b.index;
-        });
+        for (ci in classInits) {
+            ci.order = initOrder[ci.def.path.dotPath()] ?? 9999999;
+        }
+
+        classInits.sort((a, b) -> a.order != b.order ? (a.order < b.order ? -1 : 1) : a.index - b.index);
 
         buf.add('func Hx_Boot() {');
         for (ci in classInits) if (!isGenericTemplate(ci.def)) buf.add('Hx_ClassInit_${ci.name}()', 1);
@@ -1299,6 +1294,21 @@ class Context implements IContext {
 
     private function packageHxStdFooter(isStd: Bool): String {
         return isStd || stdImport == null ? "" : "\nconst _ = HxStd\n";
+    }
+
+}
+
+private class ClassInit {
+
+    public var name: String;
+    public var index: Int;
+    public var order: Int = 0;
+    public var def: HxbClass;
+
+    public function new(name: String, index: Int, def: HxbClass) {
+        this.name = name;
+        this.index = index;
+        this.def = def;
     }
 
 }

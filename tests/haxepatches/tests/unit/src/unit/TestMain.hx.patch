@@ -31,19 +31,18 @@ index 299cecfdb..5d7747450 100644
  @:access(unit.Test)
  function main() {
  	#if js
-@@ -104,14 +119,17 @@ function main() {
+@@ -104,15 +119,17 @@ function main() {
  		new TestConstrainedMonomorphs(),
  		new TestDefaultTypeParameters(),
- 		#if (!flash && !hl && !cppia)
+ 		#if (!flash && !hl)
 -		new TestCoroutines(),
 +		// new TestCoroutines(),
  		#end
+ 		new TestRedefinition(),
  		// new TestUnspecified(),
  	];
--
-+	
+ 
  	TestIssues.addTestClasses("src/unit/teststd", "unit.teststd");
-+	
 +	#if testissues
  	TestIssues.addIssueClasses("src/unit/issues", "unit.issues");
 -	TestIssues.addIssueClasses("src/unit/hxcpp_issues", "unit.hxcpp_issues");

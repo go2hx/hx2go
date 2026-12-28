@@ -76,8 +76,11 @@ class EnumWriter extends WriterImpl {
 
         var counts: Map<String, Int> = new Map();
         var types: Map<String, Array<HxbType>> = new Map();
+        var natives: Map<String, Null<String>> = new Map();
 
         for (cs in e.constructors) {
+            natives[cs.name] = MetaWriter.nativeName(cs.meta);
+
             var ctorName = '${StringConversions.typePathEnumName(e.path)}_${cs.name}';
             var ctorArgCount = 0;
             var ctorArgVars: Array<String> = [];
@@ -124,8 +127,8 @@ class EnumWriter extends WriterImpl {
 
         buf.add('');
         buf.add('var ${StringConversions.typePathEnumName(e.path)}_RTTI = Hx_Obj_go_haxe_hxenum_CreateInstance(');
-        buf.add('"${e.path.toString()}",', 1);
-        buf.add('HxMakeArray[string]( ${e.names.map(n -> '"$n"').join(", ")} ),', 1);
+        buf.add('"${MetaWriter.nativeName(e.meta) ?? e.path.toString()}",', 1);
+        buf.add('HxMakeArray[string]( ${e.names.map(n -> '"${natives[n] ?? n}"').join(", ")} ),', 1);
         buf.add('HxMakeArray[int32]( ${e.names.map(n -> counts[n]).join(", ") } ),', 1);
         buf.add('func (index int32, params HxArray[any]) Hx_Obj_VTable_go_haxe__hxenumvalue__hxenumvalue {', 1);
         buf.add('switch index {', 2);

@@ -851,6 +851,10 @@ class Context implements IContext {
                     v.type = normalize(v.type);
                 }
 
+                if (expr.expr.match(TLocal(_)) && expr.t != null && Semantics.isNullableType(this, v.type) && !Semantics.isNullableType(this, expr.t)) {
+                    expr.t = v.type;
+                }
+
             case TConst(TThis) if (expr.t == null || expr.t.match(TMono(_))): // 'this' can apparently be TMono... kinda stupid...
                 var frame = contextStack[contextStack.length - 1];
                 switch frame?.type {

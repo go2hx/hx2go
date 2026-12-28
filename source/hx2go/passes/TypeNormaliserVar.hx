@@ -20,15 +20,11 @@ class TypeNormaliserVar extends CompilerPass {
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
             case TVar(v, e): {
-                if (!Semantics.isNullableType(context, v.type) && isErasedNull(e)) {
-                    e.expr = ExprHelper.createUntyped('({0}).Value', [hx2go.normaliser.ExprCopy.copy(e)]).expr;
-                    return;
-                }
-
                 var emitted = switch e.expr {
                     case TLocal(lv) if (lv.type != null): lv.type;
                     case _: e.t;
                 }
+
                 var castExpr = TypeHelper.reconcile(v.type, e, emitted);
                 if (castExpr != null) {
                     e.expr = castExpr.expr;

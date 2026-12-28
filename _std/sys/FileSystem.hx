@@ -47,12 +47,20 @@ class FileSystem {
     }
 
     public static function deleteFile(path: String): Void {
+        if (Os.lstat(path).sure().isDir()) {
+            throw '$path is a directory';
+        }
+
         Os.remove(path).sure();
     }
 
     public static function deleteDirectory(path: String): Void {
         path = sanitizePath(path);
-        Os.removeAll(path).sure();
+        if (!Os.lstat(path).sure().isDir()) {
+            throw '$path is not a directory';
+        }
+
+        Os.remove(path).sure();
     }
 
     public static function rename(path: String, newPath: String): Void {

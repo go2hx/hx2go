@@ -444,7 +444,7 @@ class Context implements IContext {
             var haveModule = FileSystem.exists("go.mod") && FileSystem.exists("go.sum");
             var prev = FileSystem.exists(libCachePath) ? File.getContent(libCachePath) : null;
             if (!(haveModule && prev == libCache)) {
-                var args = ["list", "-mod=mod", "-deps", "-f", "{{if false}}{{end}}"].concat(deps);
+                var args = ["list", "-mod=mod", "-f", "{{if false}}{{end}}", "./..."].concat(deps);
                 var code = Sys.command("go", args);
                 if (code != 0) {
                     Sys.println("command failed: go " + args.join(" "));

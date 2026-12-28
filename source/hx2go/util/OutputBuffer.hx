@@ -9,27 +9,29 @@ class OutputBuffer {
     private var content: StringBuf;
     #end
     private var indentLevel: Int;
+    private var hasContent: Bool = false;
+    private var endsWithBrace: Bool = false;
+
+    private static var pads: Array<String> = [""];
+    private static var newlinePads: Array<String> = ["\n"];
+
+    private static function padFor(by: Int): String {
+        while (pads.length <= by) {
+            var pad = pads[pads.length - 1] + "    ";
+            pads.push(pad);
+            newlinePads.push("\n" + pad);
+        }
+
+        return pads[by];
+    }
 
     private static function indent(str: String, by: Int): String {
         if (by <= 0) return str;
-        var pad = StringTools.rpad("", "    ", by * 4);
-        var parts = str.split("\n");
+        var pad = padFor(by);
         #if go
-        var sb: go.strings.Builder = null;
-        for (i in 0...parts.length) {
-            if (i > 0) sb.writeString("\n");
-            sb.writeString(pad);
-            sb.writeString(parts[i]);
-        }
-        return sb.string();
+        return pad + go.Strings.replaceAll(str, "\n", newlinePads[by]);
         #else
-        var sb = new StringBuf();
-        for (i in 0...parts.length) {
-            if (i > 0) sb.add("\n");
-            sb.add(pad);
-            sb.add(parts[i]);
-        }
-        return sb.toString();
+        return pad + StringTools.replace(str, "\n", newlinePads[by]);
         #end
     }
 
@@ -41,6 +43,40 @@ class OutputBuffer {
         this.content.add(content);
         #end
         this.indentLevel = indentLevel;
+        track(content);
+    }
+
+    private inline function write(text: String): Void {
+        #if go
+        content.writeString(text);
+        #else
+        content.add(text);
+        #end
+    }
+
+    private function track(text: String): Void {
+        #if go
+        var trimmed = go.Strings.trimRight(text, " \t\n\r\x0B\x0C");
+        if (trimmed == "") return;
+        hasContent = true;
+        endsWithBrace = go.Strings.hasSuffix(trimmed, "}");
+        #else
+        var i = text.length - 1;
+        while (i >= 0) {
+            var c = StringTools.fastCodeAt(text, i);
+            if ((c < 9 || c > 13) && c != 32) break;
+            i--;
+        }
+        if (i < 0) return;
+        hasContent = true;
+        endsWithBrace = StringTools.fastCodeAt(text, i) == "}".code;
+        #end
+    }
+
+    private function trackBuffer(buffer: OutputBuffer): Void {
+        if (!buffer.hasContent) return;
+        hasContent = true;
+        endsWithBrace = buffer.endsWithBrace;
     }
 
     public function setIndentLevel(indentLevel: Int): Void {
@@ -56,46 +92,34 @@ class OutputBuffer {
     }
 
     public function add(line: String, indentLevelOffset: Int = 0, ?newLine: Bool): Void {
-        var text = indent(line, indentLevel + indentLevelOffset) + ((newLine ?? true) ? "\n" : "");
-        #if go
-        content.writeString(text);
-        #else
-        content.add(text);
-        #end
+        write(indent(line, indentLevel + indentLevelOffset));
+        if (newLine ?? true) write("\n");
+        track(line);
     }
 
     public function addInline(line: String): Void {
-        #if go
-        content.writeString(line);
-        #else
-        content.add(line);
-        #end
+        write(line);
+        track(line);
     }
 
     // TODO switch back to default value args, once supported
     public function addBuffer(buffer: OutputBuffer, indentLevelOffset: Int = 0, ?newLine: Bool): Void {
-        var text = indent(buffer.toString(), indentLevel + indentLevelOffset) + ((newLine ?? true) ? "\n" : "");
-        #if go
-        content.writeString(text);
-        #else
-        content.add(text);
-        #end
+        write(indent(buffer.toString(), indentLevel + indentLevelOffset));
+        if (newLine ?? true) write("\n");
+        trackBuffer(buffer);
     }
 
     public function addBufferInline(buffer: OutputBuffer): Void {
-        #if go
-        content.writeString(buffer.toString());
-        #else
-        content.add(buffer.toString());
-        #end
+        write(buffer.toString());
+        trackBuffer(buffer);
     }
 
     public function endedWithBlock(): Bool {
-        return toString().trim().endsWith("}");
+        return endsWithBrace;
     }
 
     public function isEmpty(): Bool {
-        return toString().trim() == "";
+        return !hasContent;
     }
 
     public function clear(): Void {
@@ -104,6 +128,8 @@ class OutputBuffer {
         #else
         content = new StringBuf();
         #end
+        hasContent = false;
+        endsWithBrace = false;
     }
 
     public function toString(): String {

@@ -14,6 +14,13 @@ type HxClosure[S any] struct {
 	Src  S
 }
 
+// how go lays out a method value like obj.onMove, methods are always read through the VTable interface.
+type HxMethodValue struct {
+	Code uintptr
+	Itab uintptr
+	Recv uintptr
+}
+
 type HxFuncUnwrap func(closure unsafe.Pointer) any
 
 // code pointer of each cast wrapper -> HxFuncUnwrap, nil when its source can't be read.
@@ -31,10 +38,18 @@ func HxIsMethodValue(fn any) bool {
 }
 
 // returns the address of the closure itself, which is different for every instance.
+// reflect can't do this, its Pointer() returns the code pointer that all instances share.
 //
 //go:nocheckptr
 func HxFuncPointer(fn any) unsafe.Pointer {
 	return (*[2]unsafe.Pointer)(unsafe.Pointer(&fn))[1]
+}
+
+// returns the object a method value was read from.
+//
+//go:nocheckptr
+func HxFuncReceiver(fn any) uintptr {
+	return (*HxMethodValue)(HxFuncPointer(fn)).Recv
 }
 
 // checks that the closure really stores src where HxClosure expects it.
@@ -83,11 +98,21 @@ func HxFuncSource(fn any) (src any, ok bool) {
 	return fn, ok
 }
 
-// checks if a and b can still be equal, HxDynamic.equals then compares the method and receiver.
-func HxFuncMaybeSame(a any, b any) bool {
-	if !HxIsFunc(a) || !HxIsFunc(b) {
+// checks that a and b are the same function, looking through casts.
+func HxFuncEquals(a any, b any) bool {
+	a, aCast := HxFuncSource(a)
+	b, bCast := HxFuncSource(b)
+	if HxFuncPointer(a) == HxFuncPointer(b) {
 		return true
 	}
 
-	return HxFuncPointer(a) == HxFuncPointer(b) || HxIsMethodValue(a)
+	if !HxIsFunc(a) || !HxIsFunc(b) || reflect.ValueOf(a).Pointer() != reflect.ValueOf(b).Pointer() {
+		return false
+	}
+
+	if (aCast || bCast) && !HxIsMethodValue(a) {
+		return false
+	}
+
+	return HxFuncReceiver(a) == HxFuncReceiver(b)
 }

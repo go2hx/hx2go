@@ -4,6 +4,7 @@ package go.haxe;
 class HxClass {
 
     private static var _registry: go.Map<String, HxClass>;
+    private static var _goNames: go.Map<String, String>;
 
     public var name: String;
     public var staticFields: Array<String>;
@@ -28,9 +29,15 @@ class HxClass {
 
         if (_registry == null) {
             _registry = new go.Map<String, HxClass>();
+            _goNames = new go.Map<String, String>();
         }
 
         _registry.set(name, this);
+        _goNames.set(StringTools.replace(name.toLowerCase(), ".", "_"), name);
+    }
+
+    public static function fromGoName(goName: String): Null<String> {
+        return _goNames.exists(goName) ? _goNames.get(goName) : null;
     }
 
     public static function getClass(name: String): Null<HxClass> {

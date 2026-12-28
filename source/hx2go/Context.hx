@@ -761,6 +761,12 @@ class Context implements IContext {
                     TType(path, params.map(normalize));
                 }
 
+            case TAbstract({ name: "Coroutine", pack: ["haxe", "coro"] }, [inner]):
+                switch TypeHelper.follow(this, inner, false) {
+                    case TFun(args, ret): normalize(TypeHelper.expandCoroutine(args, ret));
+                    case _: TDynamicAny;
+                }
+
             case TAbstract(path, params):
                 var mt = resolve(path);
                 if (mt == null) {
@@ -769,7 +775,7 @@ class Context implements IContext {
 
                 switch mt {
                     case MAbstract({ meta: meta }) if (meta.filter(m -> m.name == ':coreApi' || m.name == ':coreType' || m.name == ":go.AbstractNoGenericErasure").length != 0): t;
-                    case MAbstract({ isExtern: true }): t;
+                    case MAbstract({ isExtern: true, meta: meta }) if (path.pack[0] == "go" || meta.filter(m -> m.name == ":go.Type").length != 0): t;
                     case MAbstract({ underlyingThis: TAbstract(uPath, _) }) if (TypeHelper.comparePath(path, uPath)): TAbstract(path, params.map(normalize));
                     case MAbstract(a):
                         var key = path.dotPath();
@@ -792,9 +798,9 @@ class Context implements IContext {
 
             case TFun(args, ret):
                 TFun(args.map(a -> new HxbFunArg(
-                ReservedNames.sanitise(a.name),
-                a.opt,
-                normalize(a.t)
+                    a.name == "_" ? "" : ReservedNames.sanitise(a.name),
+                    a.opt,
+                    normalize(a.t)
                 )), normalize(ret));
 
             case _:
@@ -976,10 +982,12 @@ class Context implements IContext {
         writer.types.importTarget = moduleKey;
 
         for (f in roots) {
+            f.type = lowerCoroutineField(f);
+
             switch [f.type, f.expr?.expr?.expr] {
                 case [TFun(fArgs, _), TFunction(tf)] if (f.kind.match(KMethod(_)) && fArgs.length == tf.args.length):
                     f.type = TFun([for (i in 0...fArgs.length) {
-                        name: fArgs[i].name,
+                        name: f.name == "new" ? argName(tf.args[i].v) : fArgs[i].name,
                         opt: fArgs[i].opt,
                         t: tf.args[i].v.type
                     }], tf.t);
@@ -988,12 +996,13 @@ class Context implements IContext {
 
             if (baseInstFields.exists(f.name)) {
                 var base = baseInstFields.get(f.name);
+                var baseType = lowerCoroutineField(base);
                 var assign: Array<HxbTypedExpr> = [];
                 var paramVars: Array<HxbVar> = [];
                 var args: Array<HxbFunArg> = [];
 
-                if (!TypeHelper.compare(base.type, f.type)) {
-                    f.type = switch [f.type, base.type] {
+                if (!TypeHelper.compare(baseType, f.type)) {
+                    f.type = switch [f.type, baseType] {
                         case [
                         TFun(f_args, f_ret),
                         TFun(b_args, b_ret)
@@ -1001,7 +1010,7 @@ class Context implements IContext {
                             for (idx in 0...b_args.length) {
                                 var farg = f_args[idx];
                                 var barg = b_args[idx];
-                                var name = '_hx_param_' + farg.name;
+                                var name = '_hx_param_' + (farg.name == "_" || farg.name == "" ? '$idx' : farg.name);
 
                                 var toType = farg.t;
                                 var fromType = b_args[idx].t;
@@ -1036,8 +1045,8 @@ class Context implements IContext {
 
                             case _: f.expr.expr.expr;
                         }
-                        
-                        switch [base.type, f.expr.expr.expr] {
+
+                        switch [baseType, f.expr.expr.expr] {
                             case [TFun(_, baseRet), TFunction({ t: TVoid })]
                                 if (TypeHelper.goEraseType(baseRet).match(TDynamicAny | TDynamic(_))):
                                 coerceVoidReturns(f.expr.expr);
@@ -1052,6 +1061,23 @@ class Context implements IContext {
 
         writer.types.importTarget = old;
         return roots;
+    }
+
+    private function lowerCoroutineField(f: HxbClassField): HxbType {
+        return switch f.type {
+            case TAbstract({ name: "Coroutine", pack: ["haxe", "coro"] }, _):
+                switch [normalize(f.type), f.expr?.expr?.expr] {
+                    case [TFun(args, ret), TFunction(tf)] if (args.length == tf.args.length):
+                        TFun([for (i in 0...args.length) new HxbFunArg(argName(tf.args[i].v), args[i].opt, args[i].t)], ret);
+
+                    case [t, _]: t;
+                }
+            case _: f.type;
+        }
+    }
+
+    private function argName(v: HxbVar): String {
+        return v.meta.filter(m -> m.name == ":this").length != 0 ? "this" : v.name;
     }
 
     private function retypeNullDefault(value: Null<HxbTypedExpr>, t: HxbType): Null<HxbTypedExpr> {

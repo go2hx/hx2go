@@ -373,6 +373,17 @@ class Semantics {
         }
     }
 
+    static function breaksLoop(e: HxbTypedExpr): Bool {
+        return switch e.expr {
+            case TBreak: true;
+            case TWhile(_, _, _) | TFunction(_): false;
+            case _:
+                var found = false;
+                TypedExprTools.iter(e, c -> found = found || (c != null && breaksLoop(c)));
+                found;
+        }
+    }
+
     public static function allPathsReturn(e: HxbTypedExpr): { allPathsReturn: Bool, isVoidType: Bool } {
         return switch e.expr {
             case TReturn(e1):
@@ -396,7 +407,7 @@ class Semantics {
                 }
 
             case TSwitch(_, cases, edef):
-                var ok = cases.length > 0;
+                var ok = cases.length > 0 && edef != null;
                 var isVoid = true;
                 for (c in cases) {
                     var r = allPathsReturn(c.expr);
@@ -425,7 +436,7 @@ class Semantics {
                 }
 
             case TWhile(econd, e1, true) if (isConstant(econd) && econd.expr.match(TConst(TBool(true)))):
-                allPathsReturn(e1);
+                { allPathsReturn: !breaksLoop(e1), isVoidType: allPathsReturn(e1).isVoidType };
 
             case TParenthesis(e1) | TMeta(_, e1):
                 allPathsReturn(e1);

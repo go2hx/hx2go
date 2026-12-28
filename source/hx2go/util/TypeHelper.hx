@@ -98,6 +98,12 @@ class TypeHelper {
         return assertFromAny || adaptClosure || adaptArray || adaptClass;
     }
 
+    public static function expandCoroutine(args: Array<HxbFunArg>, ret: HxbType): HxbType { // expand_coro_type in haxe
+        var continuation: HxbType = TInst(new TypePath(["haxe", "coro"], "IContinuation", "IContinuation"), [TDynamicAny]);
+        var result: HxbType = TInst(new TypePath(["haxe", "coro"], "SuspensionResult", "SuspensionResult"), [ret.match(TVoid) ? TDynamicAny : ret]);
+        return TFun([new HxbFunArg("_hx_continuation", false, continuation)].concat(args), result);
+    }
+
     public static function follow(context: IContext, type: HxbType, getNullElem:Bool=true): HxbType {
         if (type == null) {
             return null;
@@ -121,6 +127,12 @@ class TypeHelper {
                     TypeHelper.follow(context, p[0]);
                 }else{
                     type;
+                }
+
+            case TAbstract({ name: "Coroutine", pack: ["haxe", "coro"] }, [inner]):
+                switch TypeHelper.follow(context, inner, false) {
+                    case TFun(args, ret): expandCoroutine(args, ret);
+                    case _: type;
                 }
 
             case _: type;

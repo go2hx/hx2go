@@ -110,6 +110,9 @@ jobs:
       - name: Install utest
         run: haxelib git utest https://github.com/PXshadow/utest go-target
 
+      - name: Install hxcoro
+        run: haxelib git hxcoro https://github.com/go2hx/hxcoro master
+
       - name: Run bootstrap
         run: haxe Bootstrap.hxml
 
@@ -139,6 +142,7 @@ jobs:
 
       - name: Extern tests
         run: cd hx2go-extern && haxe Testbed.hxml
+
       - name: Install libraries for examples
         run: |
           haxelib git wisdom https://github.com/jeremyfa/wisdom
@@ -152,6 +156,13 @@ jobs:
         run: haxe scripts/test_examples.hxml -D compile-only
       - name: Run threads Haxe tests
         run: haxe scripts/haxeunit.hxml -D threads
+      - name: Run hxcoro tests
+        shell: bash
+        run: |
+         haxe --cwd "$(haxelib libpath hxcoro)/tests" build-base.hxml -L hx2go --custom-target "go=${{ github.workspace }}/output/hxcoro"
+         for dispatcher in default trampoline threadpool; do
+           HXCORO_DISPATCHER=$dispatcher go -C output/hxcoro/main run .
+         done
       - name: Run sys Haxe tests
         run: haxe scripts/haxeunit.hxml -D testsys
       - name: Run unit + std + issues Haxe tests

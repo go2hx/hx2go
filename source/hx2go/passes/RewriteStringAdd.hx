@@ -30,7 +30,7 @@ class RewriteStringAdd extends CompilerPass {
 				{
 					expr.expr = TBinop(OpAssign, left, concat(hx2go.normaliser.ExprCopy.copy(left), right));
 				}
-			case TBinop(op, left, right):
+			case TBinop(OpAdd, left, right):
 				{
 					var o = concat(left, right);
 					expr.expr = o.expr;

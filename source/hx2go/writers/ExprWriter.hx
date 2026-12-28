@@ -706,6 +706,19 @@ class ExprWriter extends WriterImpl {
         buf.add('defer func() {', 1);
         buf.add('if _hx_ex := Hx_Field_haxe__exception_exception_fields__checkException(recover()); _hx_ex != nil {', 2, true);
 
+        if (catches.length > 0 && (catches[0].v.type == null || writer.types.writeHxbType(catches[0].v.type).toString() == "any")) {
+            var catchName = hx2go.util.ReservedNames.sanitise(catches[0].v.name);
+            buf.add('$catchName := Hx_Field_haxe_exception_catchValue(_hx_ex, "any")');
+            buf.add('_ = $catchName');
+            buf.addBuffer(writeExpr(catches[0].expr), 2);
+            buf.add('}', 1, true);
+            buf.add('}()', 1, false);
+            buf.add('');
+            buf.addBuffer(writeExpr(e), 1);
+            buf.addInline('}()');
+            return buf;
+        }
+
         for (i in 0...catches.length) {
             var c = catches[i];
             var catchName = hx2go.util.ReservedNames.sanitise(c.v.name);
@@ -806,6 +819,16 @@ class ExprWriter extends WriterImpl {
         return buf;
     }
 
+    static function refersTo(e: HxbTypedExpr, name: String): Bool {
+        return switch e.expr {
+            case TLocal(v) if (v.name == name): true;
+            case _:
+                var found = false;
+                hxb.tools.TypedExprTools.iter(e, c -> found = found || (c != null && refersTo(c, name)));
+                found;
+        }
+    }
+
     public function writeVarDecl(expr: HxbTypedExpr, v: HxbVar, vexpr: HxbTypedExpr): OutputBuffer {
         var buf = new OutputBuffer();
 
@@ -822,6 +845,15 @@ class ExprWriter extends WriterImpl {
 
         buf.addInline('var ${v.name} ');
         buf.addBufferInline(writer.types.writeHxbType(v.type));
+
+        if (hasInit && v.name != "_" && !refersTo(vexpr, v.name)) {
+            var init = isNullInit && isStringType ? new OutputBuffer("HxStringNull") : writeExpr(vexpr);
+            buf.addInline(' = ');
+            buf.addBufferInline(init);
+            buf.addInline('\n_ = ${v.name}');
+            return buf;
+        }
+
         if (v.name != "_") {
             buf.addInline('; _ = ${v.name}');
         }

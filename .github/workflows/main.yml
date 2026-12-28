@@ -140,33 +140,40 @@ jobs:
       - name: Run tests
         run: haxe Tests.hxml
 
-      - name: Extern tests
-        run: cd hx2go-extern && haxe Testbed.hxml
-
       - name: Install libraries for examples
         run: |
           haxelib git wisdom https://github.com/jeremyfa/wisdom
           haxelib git hscript https://github.com/HaxeFoundation/hscript
-      - name: Test examples
-        run: haxe scripts/test_examples.hxml
 
       - name: Go stdlib include test
         run: haxe scripts/include_gen.hxml
-      - name: Examples compile test
-        run: haxe scripts/test_examples.hxml -D compile-only
+
+      - name: Test and compile examples
+        id: examples
+        background: true
+        shell: bash
+        run: |
+          haxe scripts/test_examples.hxml
+          haxe scripts/test_examples.hxml -D compile-only
+
+      - name: Extern tests
+        run: cd hx2go-extern && haxe Testbed.hxml
+
       - name: Run threads Haxe tests
         run: haxe scripts/haxeunit.hxml -D threads
       - name: Run hxcoro tests
         shell: bash
         run: |
-         haxe --cwd "$(haxelib libpath hxcoro)/tests" build-base.hxml -L hx2go --custom-target "go=${{ github.workspace }}/output/hxcoro"
-         for dispatcher in default trampoline threadpool; do
-           HXCORO_DISPATCHER=$dispatcher go -C output/hxcoro/main run .
-         done
+          haxe --cwd "$(haxelib libpath hxcoro)/tests" build-base.hxml -L hx2go --custom-target "go=${{ github.workspace }}/output/hxcoro"
+          for dispatcher in default trampoline threadpool; do
+            HXCORO_DISPATCHER=$dispatcher go -C output/hxcoro/main run .
+          done
       - name: Run sys Haxe tests
         run: haxe scripts/haxeunit.hxml -D testsys
       - name: Run unit + std + issues Haxe tests
         run: haxe scripts/haxeunit.hxml -D go-pcre2
+      - name: Wait for examples
+        wait: examples
       - name: Save unit-test history
         if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: haxe/tests/unit/bin/go/main

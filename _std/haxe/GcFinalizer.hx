@@ -87,16 +87,14 @@ class GcFinalizer<T> {
             cb(value);
         };
 
-        Syntax.code("
-            switch {0}.Kind() {
-                case reflect.Map, reflect.Slice:
-                    {1} = (*byte)(this.Hx_Field_makePtr({0}))
-                    {2} = true
-                default:
-                    {1} = {0}.Interface()
-                    {2} = false
-            }
-        ", value, iface, isPtr);
+        switch value.kind() {
+            case go.Reflect.map, go.Reflect.slice:
+                iface = this.makePtr(value);
+                isPtr = true;
+            default:
+                iface = value._interface();
+                isPtr = false;
+        }
 
         if (isPtr) Runtime.setFinalizer(Syntax.code("{0}.(*byte)", iface), (v: Pointer<Byte>) -> finalizer());
         else Runtime.setFinalizer((iface : Dynamic), (v: Dynamic) -> finalizer());

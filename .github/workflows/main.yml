@@ -155,7 +155,7 @@ jobs:
       - name: Run sys Haxe tests
         run: haxe scripts/haxeunit.hxml -D testsys
       - name: Run unit + std + issues Haxe tests
-        run: haxe scripts/haxeunit.hxml
+        run: haxe scripts/haxeunit.hxml -D go-pcre2
       - name: Save unit-test history
         if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: haxe/tests/unit/bin/go/main

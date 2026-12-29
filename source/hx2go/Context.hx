@@ -874,6 +874,13 @@ class Context implements IContext {
                     expr.t = v.type;
                 }
 
+                switch [expr.expr, v.type, expr.t] {
+                    case [TLocal(_), TInst(_), TInst(_)] if (goType(v.type) != goType(expr.t)):
+                        expr.expr = TCast(new HxbTypedExpr(TLocal(v), v.type, expr.pos), null);
+
+                    case _:
+                }
+
             case TConst(TThis) if (expr.t == null || expr.t.match(TMono(_))): // 'this' can apparently be TMono... kinda stupid...
                 var frame = contextStack[contextStack.length - 1];
                 switch frame?.type {

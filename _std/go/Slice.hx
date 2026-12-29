@@ -70,6 +70,10 @@ extern abstract Slice<T> {
         return Syntax.code("{0}.Underlying()", self);
     }
 
+    @:from public static inline function fromBytes(b: haxe.io.Bytes): Slice<Byte> {
+        return b.getData();
+    }
+
     @:from public static inline function fromString(str: String): Slice<Byte> {
         return cast str;
     }

@@ -1,4 +1,5 @@
 -cp scripts
 -m RunHaxeUnitTests
 -L hx2go
+--custom-target go=output/haxeunittests
 -D go-run

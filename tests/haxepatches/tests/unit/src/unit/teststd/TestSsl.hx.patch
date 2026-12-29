@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/teststd/TestSsl.hx b/tests/unit/src/unit/teststd/TestSsl.hx
+index 0e9191e..f39034c 100644
+--- a/tests/unit/src/unit/teststd/TestSsl.hx
++++ b/tests/unit/src/unit/teststd/TestSsl.hx
+@@ -2,7 +2,7 @@ package unit.teststd;
+ 
+ class TestSsl extends unit.Test {
+ public function test() {
+-#if (cpp || neko || interp)
++#if (cpp || neko || interp || go)
+ // Digest
+ var bin = haxe.io.Bytes.ofString("Hello World!");
+ var bin2 = haxe.io.Bytes.ofString("Hello World?");

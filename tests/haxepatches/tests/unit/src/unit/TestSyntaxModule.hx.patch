@@ -1,0 +1,18 @@
+diff --git a/tests/unit/src/unit/TestSyntaxModule.hx b/tests/unit/src/unit/TestSyntaxModule.hx
+index 4ead9f0..cad053a 100644
+--- a/tests/unit/src/unit/TestSyntaxModule.hx
++++ b/tests/unit/src/unit/TestSyntaxModule.hx
+@@ -6,10 +6,12 @@ import js.Syntax;
+ import php.Syntax;
+ #elseif python
+ import python.Syntax;
++#elseif go
++import go.Syntax;
+ #end
+ 
+ class TestSyntaxModule extends Test {
+-#if (php || js || python)
++#if (php || js || python || go)
+ 	function testCode() {
+ 		var i1 = 1;
+ 		var i2 = 2;

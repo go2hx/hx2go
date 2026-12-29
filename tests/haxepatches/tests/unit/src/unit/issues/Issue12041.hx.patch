@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue12041.hx b/tests/unit/src/unit/issues/Issue12041.hx
+index 2c2ed2f..fad06d0 100644
+--- a/tests/unit/src/unit/issues/Issue12041.hx
++++ b/tests/unit/src/unit/issues/Issue12041.hx
+@@ -1,7 +1,7 @@
+ package unit.issues;
+ 
+ class Issue12041 extends Test {
+-	#if (java || hl || cpp)
++	#if (java || hl || cpp || go)
+ 	@:analyzer(ignore)
+ 	function testCastNullFloat() {
+ 		var fnull : Null<Float> = null;

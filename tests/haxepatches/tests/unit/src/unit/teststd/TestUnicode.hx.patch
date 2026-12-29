@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/teststd/TestUnicode.hx b/tests/unit/src/unit/teststd/TestUnicode.hx
+index 6456fef..e25de81 100644
+--- a/tests/unit/src/unit/teststd/TestUnicode.hx
++++ b/tests/unit/src/unit/teststd/TestUnicode.hx
+@@ -290,7 +290,7 @@ class TestUnicode extends unit.Test {
+ 		test("ab", "😂bc", "bc");
+ 		#end
+ 
+-		#if (eval || lua || python)
++		#if (eval || lua || python || go)
+ 		// unspecced?
+ 		test("()", "ä", "[]", ~/:(\w):/);
+ 		f(~/\bx/.match("äx"));

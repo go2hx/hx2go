@@ -1,5 +1,5 @@
 diff --git a/tests/unit/src/unit/TestBasetypes.hx b/tests/unit/src/unit/TestBasetypes.hx
-index 3af07d467..33b5e744c 100644
+index 7444af6..5dbe73e 100644
 --- a/tests/unit/src/unit/TestBasetypes.hx
 +++ b/tests/unit/src/unit/TestBasetypes.hx
 @@ -71,12 +71,16 @@ class TestBasetypes extends Test {
@@ -30,3 +30,12 @@ index 3af07d467..33b5e744c 100644
  
  		// Let's just make sure this is not 10 on any platform.
  		eq(5 + "5", "55");
+@@ -159,7 +166,7 @@ class TestBasetypes extends Test {
+ 
+ 		// we don't specify Std.int and other to-int conversions when outside the Int range
+ 
+-		#if (js || flash)
++		#if (js || flash || go)
+ 		eq( Std.int( -10000000000.7), 0xABF41C00 );
+ 		eq( Std.int( 10000000000.7), 0x540BE400 );
+ 

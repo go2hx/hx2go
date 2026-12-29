@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue10143.hx b/tests/unit/src/unit/issues/Issue10143.hx
+index 211ce55..0e426e0 100644
+--- a/tests/unit/src/unit/issues/Issue10143.hx
++++ b/tests/unit/src/unit/issues/Issue10143.hx
+@@ -1,7 +1,7 @@
+ package unit.issues;
+ 
+ //targets with pf_supports_rest_args = true
+-#if (js || lua || php || jvm || python || flash)
++#if (js || lua || php || jvm || python || flash || go)
+ 
+ class Issue10143 extends Test {
+ 	function test1() {

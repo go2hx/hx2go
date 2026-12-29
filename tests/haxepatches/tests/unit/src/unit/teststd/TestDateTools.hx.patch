@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/teststd/TestDateTools.hx b/tests/unit/src/unit/teststd/TestDateTools.hx
+index 3f3c9ca..04d50af 100644
+--- a/tests/unit/src/unit/teststd/TestDateTools.hx
++++ b/tests/unit/src/unit/teststd/TestDateTools.hx
+@@ -45,7 +45,7 @@ class TestDateTools extends unit.Test {
+ 		eq(DateTools.getDayOfYear(new Date(2026, 6, 1, 0, 0, 0)), 182);
+ 
+ 		//UTC based timestamp generation
+-		#if (js || flash || php || cpp || python)
++		#if (js || flash || php || cpp || python)
+ 		eq(DateTools.makeUtc(1982, 10, 10, 14, 2, 20), 405784940000.);
+ 		#end
+ 	}

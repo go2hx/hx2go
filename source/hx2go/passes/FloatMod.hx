@@ -27,7 +27,17 @@ class FloatMod extends CompilerPass {
                 right = b_right;
                 left = b_left;
                 context.defineImport(frame, "math");
-                ExprHelper.createUntyped('math.Mod({0}, {1})', [b_left, hx2go.normaliser.ExprCopy.copy(b_right)]);
+                var modCall = ExprHelper.createUntyped('math.Mod({0}, {1})', [
+                    ExprHelper.createCast(b_left, TFloat),
+                    ExprHelper.createCast(hx2go.normaliser.ExprCopy.copy(b_right), TFloat)
+                ]);
+                modCall.t = TFloat;
+                switch TypeHelper.follow(context, expr.t) {
+                    case TAbstract({ pack: [], name: "Single" }, _) | TAbstract({ pack: ["go"], name: "Float32" }, _):
+                        ExprHelper.createCast(modCall, expr.t);
+                    case _:
+                        modCall;
+                }
             case _: expr;
         }
         if (op.match(OpAssignOp(OpMod))) {

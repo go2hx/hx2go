@@ -12,6 +12,7 @@ import haxe.macro.Context;
 import haxe.Timer;
 import haxe.io.Path;
 import haxe.hxb.WriterConfig;
+import haxe.macro.Type;
 
 class Init {
 	@:persistent static var builtLibs = "";

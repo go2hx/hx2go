@@ -26,14 +26,7 @@ class Process {
     public var stdin(default, null):haxe.io.Output;
 
     public function new(cmd: String, ?args: Array<String>, ?detached: Bool) {
-        if (args == null) {
-            if (go.Runtime.GOOS == "windows")
-                proc = Exec.command("cmd", "/C", cmd);
-            else
-                proc = Exec.command("/bin/sh", "-c", cmd);
-        } else {
-            proc = Exec.command(cmd, ...args);
-        }
+        proc = Sys.buildCmd(cmd, args);
 
         var outPipe = Os.pipe();
         var errPipe = Os.pipe();

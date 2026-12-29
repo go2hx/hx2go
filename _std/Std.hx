@@ -118,6 +118,8 @@ class Std {
                     }
                     hadE = true;
                     lastCharWasSign = false;
+
+                    // if "e" or "E" is the last character, do not add it to the string to be parsed
                     if (i < x.length - 1) {
                         y += x.charAt(i);
 					}

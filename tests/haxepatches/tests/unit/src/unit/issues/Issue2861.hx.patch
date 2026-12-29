@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue2861.hx b/tests/unit/src/unit/issues/Issue2861.hx
+index 442b0d6..ff1c74d 100644
+--- a/tests/unit/src/unit/issues/Issue2861.hx
++++ b/tests/unit/src/unit/issues/Issue2861.hx
+@@ -2,7 +2,7 @@ package unit.issues;
+ 
+ class Issue2861 extends Test
+ {
+-#if (flash || neko || cpp || jvm || php || hl)
++#if (flash || neko || cpp || jvm || php || hl || go)
+ 	public function test()
+ 	{
+ 		var b = haxe.io.Bytes.alloc(2048);

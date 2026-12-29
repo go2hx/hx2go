@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/teststd/haxe/zip/TestCompress.hx b/tests/unit/src/unit/teststd/haxe/zip/TestCompress.hx
+index 5cdd7ee..4a0df08 100644
+--- a/tests/unit/src/unit/teststd/haxe/zip/TestCompress.hx
++++ b/tests/unit/src/unit/teststd/haxe/zip/TestCompress.hx
+@@ -3,7 +3,7 @@ package unit.teststd.haxe.zip;
+ class TestCompress extends unit.Test {
+ 	public function test() {
+ 		// not supported in js/python yet
+-		#if (cpp || php || jvm || neko || flash || hl)
++		#if (cpp || php || jvm || neko || flash || hl || go)
+ 		var b = haxe.io.Bytes.ofString("test");
+ 		var c = haxe.zip.Compress.run(b, 9);
+ 

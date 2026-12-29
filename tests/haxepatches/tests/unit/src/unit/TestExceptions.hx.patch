@@ -1,5 +1,5 @@
 diff --git a/tests/unit/src/unit/TestExceptions.hx b/tests/unit/src/unit/TestExceptions.hx
-index 3bb2d38b0..ea1a3b95c 100644
+index 3bb2d38..000dc0c 100644
 --- a/tests/unit/src/unit/TestExceptions.hx
 +++ b/tests/unit/src/unit/TestExceptions.hx
 @@ -27,7 +27,7 @@ private class CustomNativeException extends flash.errors.Error {}
@@ -11,3 +11,21 @@ index 3bb2d38b0..ea1a3b95c 100644
  private class CustomNativeException { public function new(m:String) {} }
  #end
  
+@@ -242,7 +242,7 @@ class TestExceptions extends Test {
+ 		var data = [
+ 			'_without_ throws' => stacksWithoutThrowLevel1(),
+ 			'_with_ throws' => stacksWithThrowLevel1(),
+-			#if (eval || hl || neko)
++			#if (eval || hl || neko || go)
+ 			'auto wrapped' => stacksAutoWrappedLevel1()
+ 			#end
+ 		];
+@@ -303,7 +303,7 @@ class TestExceptions extends Test {
+ 		return result;
+ 	}
+ 
+-	#if (eval || hl || neko)
++	#if (eval || hl || neko || go)
+ 	function stacksAutoWrappedLevel1() {
+ 		return stacksAutoWrappedLevel2();
+ 	}

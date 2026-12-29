@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue11990.hx b/tests/unit/src/unit/issues/Issue11990.hx
+index acba9cc..eac6e1d 100644
+--- a/tests/unit/src/unit/issues/Issue11990.hx
++++ b/tests/unit/src/unit/issues/Issue11990.hx
+@@ -2,7 +2,7 @@ package unit.issues;
+ 
+ class Issue11990 extends unit.Test {
+ 	public function test() {
+-		#if (cpp || jvm || hl)
++		#if (cpp || jvm || hl || go)
+ 		var x:Single = std.Math.NaN;
+ 		eq(true, x != x);
+ 		var x:Float = std.Math.NaN;

@@ -101,7 +101,7 @@ import go.Time;
 	}
 
 	public function getTimezoneOffset():Int {
-		return t.zone().offset;
+		return Std.int(-t.zone().offset / 60);
 	}
 
 	@:keep public function toString():String {

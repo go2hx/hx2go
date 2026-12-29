@@ -808,7 +808,26 @@ class Context implements IContext {
             expr.t = normalize(expr.t);
         }
 
+        var codeArgs = switch expr.expr {
+            case TCall({ expr: TField(_, FStatic({ name: 'Syntax', pack: ['go'] }, { name: 'code' })) }, args): args;
+            case _: [];
+        };
+        var codeTypes = [for (a in codeArgs) a.t == null ? null : normalize(a.t)];
+
         TypedExprTools.iter(expr, prepass);
+
+        for (i => a in codeArgs) {
+            var t = codeTypes[i];
+            if (t != null && a.t != null && a.t.match(TDynamic(_) | TDynamicAny) && goType(t) != 'any') {
+                var o = ExprHelper.createCast(a, t);
+                a.expr = o.expr;
+                a.t = o.t;
+            }
+
+            if (a.expr.match(TConst(TNull)) && !Semantics.isNullableType(this, expr.t) && TypeHelper.compare(Semantics.getNullableType(this, a.t), expr.t)) {
+                a.t = expr.t;
+            }
+        }
 
         switch expr.expr {
             case TField(e, FAnon(fa)) if (e.t.match(TType({ name: 'Tuple', pack: ['go'] }, _))): {

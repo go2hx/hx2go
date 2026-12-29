@@ -23,7 +23,7 @@ abstract Pointer<T>(T) {
     }
 
     private extern inline function set_value(x: T): T {
-        Syntax.code("*{0} = {1}", this, x);
+        (Syntax.code("*{0} = {1}", this, (cast x : T)) : T);
         return x;
     }
 

@@ -64,7 +64,8 @@ class GcFinalizer<T> {
     public function register(target:{}, heldValue:T): IHandle {
         var state = new GcFinalizerState(_callback, heldValue);
         var value = HxDynamic.ensureValue(target);
-        var iface: Dynamic = null;
+        var ifaceInterface: Dynamic = null;
+        var ifacePtrByte:Pointer<Byte> = Pointer.nullPtr();
         var isPtr: Bool = false;
 
         var finalizer = () -> {
@@ -89,15 +90,15 @@ class GcFinalizer<T> {
 
         switch value.kind() {
             case go.Reflect.map, go.Reflect.slice:
-                iface = Syntax.code("{0}.(*byte)", this.makePtr(value));
+                ifacePtrByte = cast this.makePtr(value);
                 isPtr = true;
             default:
-                iface = value._interface();
+                ifaceInterface = value._interface();
                 isPtr = false;
         }
 
-        if (isPtr) Runtime.setFinalizer(Syntax.code("{0}.(*byte)", iface), (v: Pointer<Byte>) -> finalizer());
-        else Runtime.setFinalizer((iface : Dynamic), (v: Dynamic) -> finalizer());
+        if (isPtr) Runtime.setFinalizer(ifacePtrByte, (v: Pointer<Byte>) -> finalizer());
+        else Runtime.setFinalizer((ifaceInterface : Dynamic), (v: Dynamic) -> finalizer());
 
         return new GcFinalizerHandle(() -> {
             state.mutex.acquire();

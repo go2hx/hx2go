@@ -3,6 +3,7 @@ package go;
 @:coreType
 @:runtimeValue
 extern abstract GoArray<T, @:const Size: Int> {
+    private extern static function _set<T>(a: Dynamic, index: Int, value: T): Void;
 
     public var length(get, never): GoInt;
     private inline function get_length(): GoInt {
@@ -20,7 +21,7 @@ extern abstract GoArray<T, @:const Size: Int> {
 
     // note: marked as extern to force inline
     @:arrayAccess private extern inline overload function set(index: Int, value: T): T {
-        Syntax.code("{0}[{1}] = {2}", this, (index : Int), (value : T));
+        _set(this, index, value);
         return value; // statement cannot be used as expression
     }
 

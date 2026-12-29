@@ -3,6 +3,7 @@ package hx2go.passes;
 import hxb.Typed.HxbTypedExpr;
 import hxb.tools.TypedExprTools;
 import hx2go.util.ExprHelper;
+import hx2go.normaliser.Semantics;
 
 class RewriteSyntaxTypeSwitch extends CompilerPass {
 
@@ -24,7 +25,7 @@ class RewriteSyntaxTypeSwitch extends CompilerPass {
                     return '{${(args.push(hx2go.normaliser.ExprCopy.copy(e)) - 1)}}';
                 }
 
-                var template = 'switch _hx_arg := {0}.(type) {\n';
+                var template = 'switch _hx_arg := ${isBasic(value) ? "any({0})" : "{0}"}.(type) {\n';
 
                 for (param in params) {
                     switch unwrap(param).expr {
@@ -56,6 +57,16 @@ class RewriteSyntaxTypeSwitch extends CompilerPass {
 
             case _: null;
         }
+    }
+
+    function isBasic(value: HxbTypedExpr): Bool {
+        var inner = unwrap(value);
+        var t = switch inner.expr {
+            case TLocal(v): v.type;
+            case _: inner.t;
+        }
+
+        return Semantics.isIntegerType(context, t) || Semantics.isFloatType(context, t) || Semantics.isBoolType(context, t) || Semantics.isStringType(context, t);
     }
 
     function caseBody(f: HxbTypedExpr, slot: HxbTypedExpr -> String): String {

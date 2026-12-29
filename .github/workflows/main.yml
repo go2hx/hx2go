@@ -161,7 +161,7 @@ jobs:
       - name: Run unit + std + issues Haxe tests
         id: unit
         background: true
-        run: haxe scripts/haxeunit.hxml -D go-pcre2
+        run: haxe scripts/haxeunit.hxml -D go-pcre2 --undefine analyzer-optimize
 
       - name: Run hxcoro tests
         id: hxcoro

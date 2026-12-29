@@ -176,7 +176,7 @@ class Normaliser {
             /* case TCall({ expr: TIdent("__go__") }, _):
                 return; // skip */
 
-            case TCall(_, params):
+            case TCall(_, params) | TNew(_, _, params):
                 return Semantics.ensure(expr, params, this, scope, ancestor);
 
             case TArray(e1, e2):

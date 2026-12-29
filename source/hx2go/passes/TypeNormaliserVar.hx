@@ -48,11 +48,4 @@ class TypeNormaliserVar extends CompilerPass {
         }
     }
 
-    function isErasedNull(e:HxbTypedExpr):Bool {
-        return switch e.expr {
-            case TLocal(v): 
-                Semantics.isNullableType(context, v.type) && !Semantics.isNullableType(context, e.t);
-            default: false;
-        }
-    }
 }

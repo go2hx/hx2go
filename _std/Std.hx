@@ -113,7 +113,7 @@ class Std {
                         lastCharWasSign = true;
                     }
                 case 'e'.code, 'E'.code:
-                    if (hadE)
+                    if (hadE) {
                         return nan; // multiple 'e' characters are not allowed
                     }
                     hadE = true;

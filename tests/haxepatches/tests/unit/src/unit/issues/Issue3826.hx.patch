@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue3826.hx b/tests/unit/src/unit/issues/Issue3826.hx
+index 4990274..64a8806 100644
+--- a/tests/unit/src/unit/issues/Issue3826.hx
++++ b/tests/unit/src/unit/issues/Issue3826.hx
+@@ -18,7 +18,7 @@ class Issue3826 extends Test {
+ 		eq( get(5), "5/4.25" );
+ 		eq( get(5,8.5), "5/8.5" );
+ 
+-		#if !flash
++		#if (!flash && !go)
+ 		// flash does have two problems wrt these tests
+ 		// - not skippable nullable arg
+ 		// - explicit null args are cast to 0

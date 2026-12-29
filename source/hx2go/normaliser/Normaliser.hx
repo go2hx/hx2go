@@ -265,6 +265,12 @@ class Normaliser {
                 for (a in tfunc.args) {
                     var argName: String = a.v.name;
                     local.variableAliases.remove(argName);
+
+                    if (a.value != null && a.v.type != null && !Semantics.isConstant(a.value) && !Semantics.isNullableType(context, a.v.type)) {
+                        a.value = new HxbTypedExpr(TBlock([
+                            new HxbTypedExpr(TBinop(OpAssign, new HxbTypedExpr(TLocal(a.v), a.v.type, a.v.pos), a.value), a.v.type, a.v.pos)
+                        ]), TVoid, a.v.pos);
+                    }
                 }
                 return iterateExpr(expr, local, ancestor);
 

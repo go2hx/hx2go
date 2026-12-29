@@ -1,21 +1,23 @@
 import sys.FileSystem;
 import haxe.io.Path;
 
-
-var HAXE_COMMIT = "166a035d17b2453453ef3d7c7ea5932cf6d0c055";
-
 function main() {
-    if (FileSystem.exists("haxe")) {
-        go.Os.removeAll("haxe").sure();
+    Sys.setCwd("../../..");
+
+    if (!FileSystem.exists("haxe/.git")) {
+        if (FileSystem.exists("haxe")) {
+            #if !macro
+            go.Os.removeAll("haxe").sure();
+            #end
+        }
+        if (Sys.command("git clone --depth 1 https://github.com/haxefoundation/haxe") != 0)
+            throw "Failed to clone haxe repository";
     }
-    Sys.command("git clone --depth 1 https://github.com/haxefoundation/haxe");
+    if (!FileSystem.exists("haxe/.git"))
+        throw "haxe/.git not found after clone";
 
     Sys.setCwd("haxe");
     Sys.command("git checkout development");
-    // -D haxe-latest
-    #if !haxe_latest
-    Sys.command('git fetch origin $HAXE_COMMIT');
-    #end
     Sys.command("git reset --hard");
     Sys.command("git pull");
     applyPatches("../tests/haxepatches");
@@ -48,9 +50,9 @@ function applyPatches(dir:String) {
         p.close();
         if (code != 0 && FileSystem.exists(target))
             FileSystem.deleteFile(target);
-        if (Sys.command('git apply --check "$patch"') != 0)
+        if (Sys.command("git", ["apply", "--check", patch]) != 0)
             throw 'Patch no longer applies (upstream touched these lines): $patch';
-        if (Sys.command('git apply "$patch"') != 0)
+        if (Sys.command("git", ["apply", patch]) != 0)
             throw 'Failed to apply patch: $patch';
     }
     Sys.println('applied ${patches.length} patches from $dir');
@@ -85,7 +87,7 @@ function runTestSuite(args:Array<String>, run:Bool=true) {
         if (key.indexOf("target") != -1)
             continue;
         switch key {
-            case "eval", "true", "sys", "haxe-ver", "haxe_ver", "haxe", "interp":
+            case "eval", "true", "sys", "static", "haxe-ver", "haxe_ver", "haxe", "haxe3", "haxe4", "haxe5", "interp", "go", "hx2go", "go-run", "go_run", "go-build", "go_build", "custom-target", "custom_target", "source-header", "source_header", "dce":
                 continue;
         }
         args.push("-D");

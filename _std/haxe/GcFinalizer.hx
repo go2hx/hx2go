@@ -89,7 +89,7 @@ class GcFinalizer<T> {
 
         switch value.kind() {
             case go.Reflect.map, go.Reflect.slice:
-                iface = (this.makePtr(value) : Pointer<Byte>);
+                iface = Syntax.code("{0}.(*byte)", this.makePtr(value));
                 isPtr = true;
             default:
                 iface = value._interface();

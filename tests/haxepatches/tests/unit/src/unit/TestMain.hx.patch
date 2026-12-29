@@ -1,5 +1,5 @@
 diff --git a/tests/unit/src/unit/TestMain.hx b/tests/unit/src/unit/TestMain.hx
-index 299cecfdb..5d7747450 100644
+index 9e470ce..6ccbb5c 100644
 --- a/tests/unit/src/unit/TestMain.hx
 +++ b/tests/unit/src/unit/TestMain.hx
 @@ -1,6 +1,8 @@
@@ -31,27 +31,7 @@ index 299cecfdb..5d7747450 100644
  @:access(unit.Test)
  function main() {
  	#if js
-@@ -104,15 +119,17 @@ function main() {
- 		new TestConstrainedMonomorphs(),
- 		new TestDefaultTypeParameters(),
- 		#if (!flash && !hl)
--		new TestCoroutines(),
-+		// new TestCoroutines(),
- 		#end
- 		new TestRedefinition(),
- 		// new TestUnspecified(),
- 	];
- 
- 	TestIssues.addTestClasses("src/unit/teststd", "unit.teststd");
-+	#if testissues
- 	TestIssues.addIssueClasses("src/unit/issues", "unit.issues");
--	TestIssues.addIssueClasses("src/unit/hxcpp_issues", "unit.hxcpp_issues");
-+	#end
-+	// TestIssues.addIssueClasses("src/unit/hxcpp_issues", "unit.hxcpp_issues");
- 
- 	var runner = new Runner();
- 	for (c in classes) {
-@@ -122,22 +140,93 @@ function main() {
+@@ -124,22 +139,93 @@ function main() {
  	report.displayHeader = AlwaysShowHeader;
  	report.displaySuccessResults = NeverShowSuccessResults;
  	var success = true;
@@ -148,7 +128,7 @@ index 299cecfdb..5d7747450 100644
  	#if (sys || nodejs)
  	if (verbose)
  		runner.onTestStart.add(function(test) {
-@@ -150,4 +239,4 @@ function main() {
+@@ -152,4 +238,4 @@ function main() {
  	#if (flash && fdb)
  	flash.Lib.fscommand("quit");
  	#end

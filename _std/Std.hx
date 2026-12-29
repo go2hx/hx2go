@@ -115,9 +115,11 @@ class Std {
                 case 'e'.code, 'E'.code:
                     if (hadE)
                         return nan; // multiple 'e' characters are not allowed
+                    }
                     hadE = true;
                     lastCharWasSign = false;
-                    y += x.charAt(i);
+                    if (i < x.length - 1)
+                        y += x.charAt(i);
                 default:
                     if (!hadDigit)
                         return nan;
@@ -128,7 +130,8 @@ class Std {
             return nan;
 
         try {
-            return Strconv.parseFloat(y, 64).sure();
+            var x = Strconv.parseFloat(y, 64).sure();
+            return x;
         } catch (e:Dynamic) {
             return nan; // Haxe spec says return NaN on parse failure
         }

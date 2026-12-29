@@ -519,6 +519,7 @@ class HxDynamic {
 
         if (k == Reflect.int32 || k == Reflect.int) return Reflect.valueOf(valueToInt(cv));
         if (k == Reflect.float64) return Reflect.valueOf(valueToFloat(cv));
+        if (k == Reflect.float32) return Reflect.valueOf((valueToFloat(cv) : Single));
         if (k == Reflect.string) return Reflect.valueOf(toString(cv._interface()));
         if (k == Reflect.bool) return Reflect.valueOf(toBool(cv));
         if (k == Reflect.ptr && t.elem().kind() == Reflect.struct) {

@@ -13,6 +13,9 @@ import hx2go.util.StringConversions;
 import hxb.Ast.HxbObjectField;
 import hx2go.util.ObjectFieldHelper;
 import hxb.Typed.HxbTypedExprDef;
+import hxb.Typed.HxbVar;
+import hxb.Typed.HxbVarKind;
+import hxb.Typed.HxbVarOrigin;
 import hxb.Ast.HxbExprDef;
 import hxb.HxbClassField;
 import hxb.HxbType;
@@ -140,6 +143,28 @@ class FieldAccessExtern extends CompilerPass {
         }
     }
 
+    static function isAddressableReceiver(e: HxbTypedExpr): Bool {
+        if (e == null) return true;
+        return switch e.expr {
+            case TLocal(_) | TConst(TThis) | TIdent(_) | TField(_, _): true;
+            case TMeta(_, inner) | TParenthesis(inner): isAddressableReceiver(inner);
+            case _: false;
+        }
+    }
+
+    static function isExternValueStruct(context: hx2go.IContext, t: HxbType): Bool {
+        if (t == null) return false;
+        return switch context.normalize(hx2go.util.TypeHelper.follow(context, t, false)) {
+            case TAbstract({ name: "Pointer", pack: ["go"] }, _): false;
+            case TInst(tp, _):
+                switch context.resolve(tp) {
+                    case MClass(cls): (cls.flags & HxbClassFlag.CExtern) != 0 && (cls.flags & HxbClassFlag.CInterface) == 0;
+                    case _: false;
+                }
+            case _: false;
+        }
+    }
+
     public function match(expr: HxbTypedExpr): Bool {
         return true;
     }
@@ -150,7 +175,7 @@ class FieldAccessExtern extends CompilerPass {
         }
 
         switch getExternInfo(context, expr) {
-            case { kind: ExModule, options: { expr: EObjectDecl(options) }, right: fieldName }: {
+            case { kind: ExModule, options: { expr: EObjectDecl(options) }, right: fieldName, field: info }: {
                 var typeName = "";
                 var pascalCase = true;
                 var topLevel = false;
@@ -187,7 +212,17 @@ class FieldAccessExtern extends CompilerPass {
                         ExprHelper.createUntyped((topLevel ? '' : '$typeName.') + fieldName, []).expr;
                     }
 
-                    case TField(e, FInstance(_) | FClosureInstance(_) | FAnon(_)): ExprHelper.createUntyped((topLevel ? '' : '{0}.') + fieldName, [e]).expr;
+                    case TField(e, FInstance(_) | FClosureInstance(_) | FAnon(_)): {
+                        var recv = e;
+                        if (!topLevel && info != null && info.kind.match(KMethod(_)) && isExternValueStruct(context, e.t) && !isAddressableReceiver(e)) {
+                            var tmp = new HxbVar(-1, '_hx_recv_${context.nextTempId()}', VUser(TVOLocalVariable), 0, [], e.pos, e.t);
+                            recv = new HxbTypedExpr(TBlock([
+                                new HxbTypedExpr(TVar(tmp, e), TVoid, e.pos),
+                                new HxbTypedExpr(TLocal(tmp), e.t, e.pos)
+                            ]), e.t, e.pos);
+                        }
+                        ExprHelper.createUntyped((topLevel ? '' : '{0}.') + fieldName, [recv]).expr;
+                    }
                     case _: expr.expr;
                 }
             }

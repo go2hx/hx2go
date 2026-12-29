@@ -28,6 +28,11 @@ class TypeNormaliserUnop extends CompilerPass {
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
+			case TUnop(op = OpNot | OpNeg | OpNegBits, postFix, e) if (Semantics.isNullableType(context, expr.t)):
+				var inner = new HxbTypedExpr(TUnop(op, postFix, e), Semantics.getNullableType(context, expr.t), expr.pos);
+				expr.expr = TCast(inner, null);
+				context.submitNode(expr, true);
+
 			case TUnop(op, _, e):
 				if (!TypeHelper.compare(e.t, expr.t)) {
 					switch op {

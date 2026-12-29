@@ -5,6 +5,7 @@ import haxe.Rest;
 @:runtimeValue
 extern abstract Slice<T> {
     @:pure private extern static function _create<T>(length:Int): T;
+    private extern static function _set<T>(s: Slice<T>, index: Int, value: T): Void;
 
     public var length(get, never): GoInt;
     private inline function get_length(): GoInt {
@@ -35,7 +36,7 @@ extern abstract Slice<T> {
 
     // note: marked as extern to force inline
     @:arrayAccess private extern inline overload function set(index: Int, value: T): T {
-        Syntax.code("{0}[{1}] = {2}", (this : Slice<T>), (index : Int), (value : T));
+        _set(this, index, value);
         return value; // statement cannot be used as expression
     }
 

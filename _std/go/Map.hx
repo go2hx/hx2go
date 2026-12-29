@@ -27,6 +27,7 @@ private class GoMapKeyValueIterator<K, V> {
 @:runtimeValue
 abstract Map<K, V> {
     @:pure private extern static function _create<T>(): T;
+    private extern static function _set<K, V>(m: Map<K, V>, key: K, value: V): Void;
 
     @:pure public inline function new() {
         this = _create();
@@ -34,7 +35,7 @@ abstract Map<K, V> {
 
     @:arrayAccess
     public inline extern function set(key: K, value: V): Void {
-        Syntax.code("{0}[{1}] = {2}", this, (cast key : K), (cast value : V));
+        _set(this, key, value);
     }
 
     @:arrayAccess

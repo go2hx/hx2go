@@ -56,6 +56,8 @@ class Init {
 			}
 			return;
 		}
+
+		Compiler.define("no-tre"); // forcibly disable it for now...
 		var self = Context.resolvePath("go/Init.hx");
 		var path = Path.join([ Path.directory(self), '..', '..' ]);
 		// override layer first so its modules take priority over both the Go's std
@@ -286,6 +288,10 @@ class Init {
 		
 		Compiler.setHxbWriterConfiguration(hxbConf);
 
+		if (Context.defined("analyzer-optimize")) {
+			Context.onAfterTyping(skipUnsafeFields);
+		}
+
 		var initOrder: Array<String> = [];
 		Context.onGenerate(types -> {
 			for (t in types) switch t {
@@ -376,6 +382,107 @@ class Init {
 				}
 			}
 		});
+	}
+
+	/**
+		Skips fields where the analyzer would change behaviour, as it cannot see:
+			- Syntax.code writing to a local
+			- Syntax.code opening a block which spans multiple expressions
+			- a local being a copy of a go value type
+			- a pointer being taken to a local
+	**/
+	static function skipUnsafeFields(types:Array<ModuleType>):Void {
+		function check(cf:ClassField):Void {
+			var e = cf.expr();
+			if (e != null && !cf.meta.has(":analyzer") && isUnsafe(e)) {
+				cf.meta.add(":analyzer", [macro no_optimize], cf.pos);
+			}
+		}
+
+		for (t in types) switch t {
+			case TClassDecl(_.get() => cl) if (!cl.isExtern):
+				for (cf in cl.fields.get().concat(cl.statics.get())) check(cf);
+				if (cl.constructor != null) check(cl.constructor.get());
+			case _:
+		}
+	}
+
+	static function isUnsafe(e:TypedExpr):Bool {
+		switch e.expr {
+			case TCall({ expr: TField(_, FStatic(_.get() => { name: "Syntax", pack: ["go"] }, _.get() => { name: "code" })) }, args):
+				switch args[0].expr {
+					case TConst(TString(template)) if (writesLocal(template) || isOpenBlock(template)): return true;
+					case _:
+				}
+			case TCast(inner, _) if (isPointer(e.t) && !isPointer(inner.t)):
+				return true;
+			case TVar(v, init) if (init != null && isValueType(v.t) && !isFreshValue(init)):
+				return true;
+			case _:
+		}
+		var found = false;
+		haxe.macro.TypedExprTools.iter(e, c -> found = found || isUnsafe(c));
+		return found;
+	}
+
+	// `x = `, `{0}, {1} = `, `{0} += `, `{0}++` and `&{0}`, but not `{0}[{1}] = ` or `*{0} = `, as those don't write to the local itself.
+	static function writesLocal(template:String):Bool {
+		if (template.indexOf("&{") != -1) return true;
+
+		for (line in template.split("\n")) for (stmt in line.split(";")) {
+			for (target in assignTargets(StringTools.trim(stmt)).split(",")) {
+				target = StringTools.trim(target);
+				if (target != "" && !StringTools.startsWith(target, "*") && !StringTools.endsWith(target, "]")) return true;
+			}
+		}
+		return false;
+	}
+
+	// everything left of the assignment, or an empty string if there is none.
+	static function assignTargets(stmt:String):String {
+		var end = -1;
+		if (StringTools.endsWith(stmt, "++") || StringTools.endsWith(stmt, "--")) end = stmt.length - 2;
+
+		for (i in 1...stmt.length) {
+			if (end != -1) break;
+			if (stmt.charAt(i) != "=" || stmt.charAt(i + 1) == "=") continue;
+
+			switch stmt.charAt(i - 1) {
+				case "=" | "!" | ":": // ==, != and :=
+				case "<" | ">" if (stmt.charAt(i - 2) != stmt.charAt(i - 1)): // <= and >=, but not <<= and >>=
+				case _: end = i;
+			}
+		}
+
+		// `{0}[1] +` -> `{0}[1]`
+		while (end > 0 && "+-*/%&|^<> ".indexOf(stmt.charAt(end - 1)) != -1) end--;
+		return end == -1 ? "" : stmt.substr(0, end);
+	}
+
+	static function isOpenBlock(template:String):Bool {
+		var code = StringTools.trim(template);
+		return code.split("{").length != code.split("}").length
+		|| (StringTools.endsWith(code, ":") && (StringTools.startsWith(code, "case ") || StringTools.startsWith(code, "default")));
+	}
+
+	static function isPointer(t:Type):Bool {
+		return haxe.macro.TypeTools.follow(t).match(TAbstract(_.get() => { name: "Pointer", pack: ["go"] }, _));
+	}
+
+	static function isValueType(t:Type):Bool {
+		return switch haxe.macro.TypeTools.follow(t) {
+			case TAbstract(_.get() => { name: "Value" | "GoArray", pack: ["go"] }, _): true;
+			case TInst(_.get() => cl, _): cl.isExtern && !cl.isInterface && cl.meta.has(":go.Type");
+			case _: false;
+		}
+	}
+
+	static function isFreshValue(e:TypedExpr):Bool {
+		return switch e.expr {
+			case TNew(_) | TCall(_) | TConst(_) | TObjectDecl(_): true;
+			case TParenthesis(e) | TMeta(_, e) | TCast(e, _): isFreshValue(e);
+			case _: false;
+		}
 	}
 
 	/**

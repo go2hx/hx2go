@@ -34,15 +34,34 @@ class TypeNormaliserReturn extends CompilerPass {
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
             case TReturn(e) if (e?.t != null):
-                var want = enclosingReturnType(frame, expr);
-                if (want != null && want != TVoid && !TypeHelper.compare(e.t, want)) {
-                    var o = ExprHelper.createCast(e, want);
-                    expr.expr = TReturn(o);
-                    forgetReturns(e);
-                    context.submitNode(expr, true, 1);
-                }
+                castReturn(expr, e, enclosingReturnType(frame, expr));
 
             case _: null;
+        }
+    }
+
+    function castReturn(expr: HxbTypedExpr, e: HxbTypedExpr, want: Null<HxbType>): Void {
+        if (want != null && want != TVoid && !TypeHelper.compare(e.t, want)) {
+            var o = ExprHelper.createCast(e, want);
+            expr.expr = TReturn(o);
+            forgetReturns(e);
+            castNested(o);
+            context.submitNode(expr, true, 1);
+        }
+    }
+
+    function castNested(node: HxbTypedExpr): Void {
+        switch node.expr {
+            case TFunction(fn): castReturns(fn.expr, fn.t);
+            case _: TypedExprTools.iter(node, castNested);
+        }
+    }
+
+    function castReturns(node: HxbTypedExpr, want: HxbType): Void {
+        switch node.expr {
+            case TFunction(fn): castReturns(fn.expr, fn.t);
+            case TReturn(e) if (e?.t != null && want != null && want != TVoid && !TypeHelper.compare(e.t, want)): castReturn(node, e, want);
+            case _: TypedExprTools.iter(node, c -> castReturns(c, want));
         }
     }
 

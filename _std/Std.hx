@@ -118,8 +118,9 @@ class Std {
                     }
                     hadE = true;
                     lastCharWasSign = false;
-                    if (i < x.length - 1)
+                    if (i < x.length - 1) {
                         y += x.charAt(i);
+					}
                 default:
                     if (!hadDigit)
                         return nan;

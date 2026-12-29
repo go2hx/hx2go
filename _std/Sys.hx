@@ -89,21 +89,29 @@ class Sys {
         }
     }
 
+    @:allow(sys.io.Process)
+    static function buildCmd(cmd: String, args: Array<String>): Pointer<go.os.exec.Cmd> {
+        if (args != null)
+            return Exec.command(cmd, ...args);
+        if (Runtime.GOOS != "windows")
+            return Exec.command("/bin/sh", "-c", cmd);
+
+        var c = Exec.command("cmd.exe");
+        var f = go.Reflect.valueOf(c).elem().fieldByName("SysProcAttr");
+        var attr = go.Reflect._new(f.type().elem());
+        attr.elem().fieldByName("CmdLine").setString('cmd.exe /S /C "$cmd"');
+        f.set(attr);
+        return c;
+    }
+
     @:analyzer(no_user_var_fusion)
     @:analyzer(no_const_propagation)
     public static function command(cmd: String, args: Array<String>=null): Int {
-        var proc = if (args == null) {
-            if (Runtime.GOOS == "windows")
-                Exec.command("cmd", "/C", cmd);
-            else
-                Exec.command("/bin/sh", "-c", cmd);
-        } else {
-            Exec.command(cmd, ...args);
-        }
-        var res = proc.output();
-        var t = res.tuple();
-        var output: Slice<Byte> = t.result;
-        var err: Error = t.error;
+        var proc = buildCmd(cmd, args);
+        proc.stdin = cast Os.stdin;
+        proc.stdout = cast Os.stdout;
+        proc.stderr = cast Os.stderr;
+        var err: Error = proc.run();
 
         var exitCode: GoInt = 0;
         var exitError: Pointer<ExitError> = null;
@@ -117,8 +125,6 @@ class Sys {
             } else {
                 exitCode = -1; // failed to run
             }
-        } else {
-            Sys.println(Go.string(output)); // TODO: pipe output rather than printing at the end
         }
 
         return exitCode;

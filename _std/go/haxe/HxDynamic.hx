@@ -8,7 +8,6 @@ import go.reflect.Type;
 import go.Syntax;
 import go.Fmt;
 import go.Pointer;
-import go.unsafe.Pointer as UnsafePointer;
 import go.haxe.HxClass;
 
 // HxDynamic implements Dynamic runtime manipulation required by Haxe
@@ -19,14 +18,6 @@ import go.haxe.HxClass;
 // All functions return String, Int, Float, Bool or null inside a Dynamic
 //
 // TODO tests
-
-@:go.Type({ name: "unsafe", imports: ["unsafe"] })
-private extern class Unsafe {
-    @:native("Pointer") static function pointer(p: Dynamic): UnsafePointer;
-    @:native("Add") static function add(ptr: UnsafePointer, len: go.UIntPtr): UnsafePointer;
-    @:native("Sizeof") static function sizeof(v: Dynamic): go.UIntPtr;
-    @:native("Slice") static function slice(ptr: UnsafePointer, len: go.UIntPtr): Array<go.UInt8>;
-}
 
 @:go.Type({ name: "HxArrayDyn" })
 extern class HxDynamicArray {
@@ -220,11 +211,7 @@ class HxDynamic {
         }
 
         if (aK == Reflect.func && bK == Reflect.func) {
-            if (aV.pointer() != bV.pointer()) {
-                return false;
-            }
-
-            return funcReceiver(a) == funcReceiver(b);
+            return Syntax.code("HxFuncEquals({0}, {1})", aI, bI);
         }
 
         if (isHxEnumValue(a) && isHxEnumValue(b)) {
@@ -1320,17 +1307,4 @@ class HxDynamic {
         return value._interface();
     }
 
-    // peek atthe funcval's captured receiver directly.
-    @:go.Pragma("nocheckptr")
-    static function funcReceiver(fn: Dynamic): go.UIntPtr {
-        // &fn points at the interface header; the data pointer is the 2nd word
-        var header: UnsafePointer = Unsafe.pointer(Pointer.addressOf(fn));
-        var wordSize: go.UIntPtr = Unsafe.sizeof(header);
-        // read the funcval pointer (stored at header + wordSize) as a uintptr,
-        // then reinterpret it as an unsafe.Pointer to walk the funcval.
-        var dataLoc: Pointer<go.UIntPtr> = cast Unsafe.add(header, wordSize);
-        var funcval: UnsafePointer = Unsafe.pointer(dataLoc.value);
-        var recvLoc: Pointer<go.UIntPtr> = cast Unsafe.add(funcval, wordSize * 2);
-        return recvLoc.value;
-    }
 }

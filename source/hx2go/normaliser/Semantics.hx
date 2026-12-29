@@ -77,10 +77,18 @@ class Semantics {
             return false;
         }
 
+        if (~/([-+*\/%&|^]|<<|>>)=/.match(t)) {
+            return false;
+        }
+
         for (builtin in ["delete(", "clear(", "panic(", "close("]) {
             if (StringTools.startsWith(t, builtin)) {
                 return false;
             }
+        }
+
+        if (~/^\{[0-9]+\}[^\n]*[^\n)+-]$/.match(t)) {
+            return true;
         }
 
         if (t.length == 0 || t.charAt(0) == "}" || t.charAt(0) == "{") {

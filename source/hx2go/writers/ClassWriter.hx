@@ -357,7 +357,7 @@ class ClassWriter extends WriterImpl {
 
                 var signature = writeFunctionArgs(f.field.type, f.field);
                 var ret = signature.returnType == TVoid ? "" : writer.types.writeHxbType(signature.returnType).toString();
-                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret { this := obj; _ = this; ${writer.exprs.writeExpr(f.field.expr.expr, true)} }', 1);
+                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret { this := obj; _ = this; ${signature.wrapperStart}${writer.exprs.writeExpr(f.field.expr.expr, true)}${signature.wrapperEnd} }', 1);
             }
 
             for (v in vtables) {

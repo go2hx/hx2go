@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue4526.hx b/tests/unit/src/unit/issues/Issue4526.hx
+index 9c1b2b3..7e4c9a1 100644
+--- a/tests/unit/src/unit/issues/Issue4526.hx
++++ b/tests/unit/src/unit/issues/Issue4526.hx
+@@ -39,7 +39,7 @@ private class Struct4 {
+ 
+ class Issue4526 extends Test {
+ 	function test() {
+-		var fieldNull = #if (cpp || flash || jvm || hl) 0 #else null #end;
++		var fieldNull = #if (cpp || flash || jvm || hl || go) 0 #else null #end;
+ 
+ 		var s1:Struct1 = { x: 12, y: 13 };
+ 		eq("12 13", s1.get());

@@ -7,4 +7,4 @@ package go.image.png;
 extern typedef UnsupportedError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

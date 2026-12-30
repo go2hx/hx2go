@@ -8,4 +8,4 @@ package go.testing.quick;
 extern typedef SetupError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

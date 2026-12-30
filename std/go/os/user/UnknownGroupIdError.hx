@@ -8,4 +8,4 @@ package go.os.user;
 extern typedef UnknownGroupIdError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

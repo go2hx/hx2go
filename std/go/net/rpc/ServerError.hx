@@ -8,4 +8,4 @@ package go.net.rpc;
 extern typedef ServerError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

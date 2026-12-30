@@ -8,4 +8,4 @@ package go.golang_org.x.tools.go.types.objectpath;
     The name does not include the package itself.
 **/
 @:go.Type({ name: "Path", instanceName: "objectpath.Path", imports: ["golang.org/x/tools/go/types/objectpath"] })
-extern typedef Path = String
+extern typedef Path = String;

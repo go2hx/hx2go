@@ -509,6 +509,27 @@ class HxDynamic {
         return Null;
     }
 
+    static function externMemberName(fieldName: String): String {
+        var name = fieldName.charAt(0) == "_" ? fieldName.substr(1) : fieldName;
+        return name.charAt(0).toUpperCase() + name.substr(1);
+    }
+
+    static function externMember(value: Value, fieldName: String): Value {
+        if (isClass(value)) {
+            return Null;
+        }
+
+        var name = externMemberName(fieldName);
+        if (value.kind() == Reflect.struct) {
+            var f = value.fieldByName(name);
+            if (f.isValid()) {
+                return f;
+            }
+        }
+
+        return value.canAddr() ? value.addr().methodByName(name) : value.methodByName(name);
+    }
+
     static function convertToType(v: Value, t: Type): Value {
         if (!v.isValid()) {
             return Reflect.zero(t);
@@ -517,11 +538,18 @@ class HxDynamic {
         var cv = ensureConcreteValue(v._interface());
         var k = t.kind();
 
-        if (k == Reflect.int32 || k == Reflect.int) return Reflect.valueOf(valueToInt(cv));
-        if (k == Reflect.float64) return Reflect.valueOf(valueToFloat(cv));
-        if (k == Reflect.float32) return Reflect.valueOf((valueToFloat(cv) : Single));
-        if (k == Reflect.string) return Reflect.valueOf(toString(cv._interface()));
-        if (k == Reflect.bool) return Reflect.valueOf(toBool(cv));
+        if (k == Reflect.int32) return Reflect.valueOf(valueToInt(cv)).convert(t);
+        if (k == Reflect.float64) return Reflect.valueOf(valueToFloat(cv)).convert(t);
+        if (k == Reflect.float32) return Reflect.valueOf((valueToFloat(cv) : Single)).convert(t);
+        if (k == Reflect.string) return Reflect.valueOf(toString(cv._interface())).convert(t);
+        if (k == Reflect.bool) return Reflect.valueOf(toBool(cv)).convert(t);
+        var zero = Reflect.zero(t);
+
+        if (zero.canInt() || zero.canUint()) {
+            var n = unwrapNullable(cv);
+            return n.canInt() || n.canUint() || n.canFloat() ? n.convert(t) : zero;
+        }
+
         if (k == Reflect.ptr && t.elem().kind() == Reflect.struct) {
             var cls = valueToClass(cv, t.elem().name());
             if (cls.isValid()) {
@@ -529,7 +557,6 @@ class HxDynamic {
                 if (cls.canAddr()) return cls.addr();
             }
         }
-
 
         if (k == Reflect.func && cv.kind() == Reflect.func) {
             var srcT = cv.type();
@@ -631,6 +658,16 @@ class HxDynamic {
         var results = fV.call(argVals);
         if (results.length == 0) {
             return null;
+        }
+
+        if (results.length > 1) {
+            var names = results.length == 2 && results[1].type().string() == "error" ? ["result", "error"] : [for (i in 0...results.length) 'p$i'];
+            var packed: Dynamic = {};
+            for (i in 0...results.length) {
+                setField(packed, names[i], results[i]._interface());
+            }
+
+            return packed;
         }
 
         // Handle nullable values
@@ -1056,7 +1093,7 @@ class HxDynamic {
         }
 
         if (!found) {
-            return null;
+            value = externMember(ensureValue(dyn), fieldName);
         }
 
         value = unwrapNullable(value);
@@ -1100,6 +1137,10 @@ class HxDynamic {
 
             if (!field.isValid()) {
                 field = value.fieldByName(formatField(fieldName) + "_Dyn");
+            }
+
+            if (!field.isValid() && !isClass(value)) {
+                field = value.fieldByName(externMemberName(fieldName));
             }
 
             if (!field.isValid()) {

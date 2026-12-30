@@ -4,4 +4,4 @@ package go.crypto.des;
 extern typedef KeySizeError = haxe.extern.EitherType<go.GoInt, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

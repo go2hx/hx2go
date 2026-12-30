@@ -158,6 +158,12 @@ class NullableCompare extends CompilerPass {
             return;
         }
 
+        if ((isValueConst(left) && TypeHelper.isNullConst(right)) || (isValueConst(right) && TypeHelper.isNullConst(left))) {
+            expr.expr = TConst(TBool(op == OpNotEq));
+            expr.t = TBool;
+            return;
+        }
+
         // both sides boxed
         if (!left.expr.match(TConst(_)) && !right.expr.match(TConst(_))
             && Semantics.isNullableExpr(context, left) && Semantics.isNullableExpr(context, right)) {
@@ -220,6 +226,14 @@ class NullableCompare extends CompilerPass {
 
         executeSide(left, right);
         executeSide(right, left);
+    }
+
+    static function isValueConst(e: HxbTypedExpr): Bool {
+        return switch e.expr {
+            case TConst(TInt(_) | TFloat(_) | TBool(_) | TString(_)): true;
+            case TParenthesis(inner) | TMeta(_, inner) | TCast(inner, _): isValueConst(inner);
+            case _: false;
+        }
     }
 
 }

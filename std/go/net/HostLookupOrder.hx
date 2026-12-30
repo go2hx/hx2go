@@ -4,4 +4,4 @@ package go.net;
 extern typedef HostLookupOrder = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

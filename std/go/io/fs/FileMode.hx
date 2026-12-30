@@ -29,4 +29,4 @@ extern typedef FileMode = haxe.extern.EitherType<go.UInt32, {
     **/
     @:native("Type") function type(): (go.io.fs.FileMode);
 
-}>
+}>;

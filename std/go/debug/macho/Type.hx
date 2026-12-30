@@ -8,4 +8,4 @@ extern typedef Type = haxe.extern.EitherType<go.UInt32, {
     @:native("GoString") function goString(): (String);
     @:native("String") function string(): (String);
 
-}>
+}>;

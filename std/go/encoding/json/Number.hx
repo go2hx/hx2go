@@ -26,4 +26,4 @@ extern typedef Number = haxe.extern.EitherType<String, {
     **/
     @:native("UnmarshalJSONFrom") function unmarshalJSONFrom(dec: go.Pointer<go.encoding.json.jsontext.Decoder>): (go.Error);
 
-}>
+}>;

@@ -11,4 +11,4 @@ extern typedef NodeType = haxe.extern.EitherType<go.GoInt, {
     **/
     @:native("Type") function type(): (go.text.template.parse.NodeType);
 
-}>
+}>;

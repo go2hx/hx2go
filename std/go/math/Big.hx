@@ -133,7 +133,7 @@ extern class Big {
     /**
         Exponent and precision limits.
     **/
-    @:native("MaxPrec") static final maxPrec: go.GoInt;
+    @:native("MaxPrec") static final maxPrec: go.Int64;
     /**
         Exponent and precision limits.
     **/

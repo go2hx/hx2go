@@ -2,6 +2,7 @@ package go;
 
 @:coreType
 @:runtimeValue
+@:semantics(reference)
 extern abstract GoArray<T, @:const Size: Int> {
     private extern static function _set<T>(a: Dynamic, index: Int, value: T): Void;
 

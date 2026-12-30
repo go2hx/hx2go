@@ -31,4 +31,4 @@ extern typedef Pos = haxe.extern.EitherType<go.GoInt, {
     **/
     @:native("IsValid") function isValid(): (Bool);
 
-}>
+}>;

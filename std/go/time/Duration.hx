@@ -59,4 +59,4 @@ extern typedef Duration = haxe.extern.EitherType<go.Int64, {
     **/
     @:native("Truncate") function truncate(m: go.time.Duration): (go.time.Duration);
 
-}>
+}>;

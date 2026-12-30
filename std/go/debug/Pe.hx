@@ -278,7 +278,7 @@ extern class Pe {
     /**
         Section characteristics flags.
     **/
-    @:native("IMAGE_SCN_MEM_WRITE") static final IMAGE_SCN_MEM_WRITE: go.GoInt;
+    @:native("IMAGE_SCN_MEM_WRITE") static final IMAGE_SCN_MEM_WRITE: go.Int64;
     /**
         OptionalHeader64.Subsystem and OptionalHeader32.Subsystem values.
     **/

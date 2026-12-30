@@ -6,4 +6,4 @@ extern typedef AddrinfoErrno = haxe.extern.EitherType<go.GoInt, {
     @:native("Temporary") function temporary(): (Bool);
     @:native("Timeout") function timeout(): (Bool);
 
-}>
+}>;

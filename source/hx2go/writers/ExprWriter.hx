@@ -1077,6 +1077,11 @@ class ExprWriter extends WriterImpl {
                         case { name: "Array", pack: [] }: new TypePath(["go", "haxe"], "HxArray", "HxArray");
                         case _: ntp;
                     } */
+                    switch m {
+                        case MClass(cls) if (!writer.classes.externValues.contains(cls)): writer.classes.externValues.push(cls);
+                        case _: null;
+                    }
+
                     '${StringConversions.typePathClassInstanceName(ntp)}_RTTI';
                 }
             }

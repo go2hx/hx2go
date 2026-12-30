@@ -93,8 +93,8 @@ class Reflect {
     }
 
     public static function compare<T>(a: T, b: T): Int {
-        var aIsNull = go.haxe.HxStringNull.dynIsStringNull(a);
-        var bIsNull = go.haxe.HxStringNull.dynIsStringNull(b);
+        var aIsNull = go.Syntax.code("{0} == nil", a) || go.haxe.HxStringNull.dynIsStringNull(a);
+        var bIsNull = go.Syntax.code("{0} == nil", b) || go.haxe.HxStringNull.dynIsStringNull(b);
         if (aIsNull || bIsNull) {
             return (aIsNull && bIsNull) ? 0 : -1;
         }

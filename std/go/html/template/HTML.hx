@@ -11,4 +11,4 @@ package go.html.template;
     as it will be included verbatim in the template output.
 **/
 @:go.Type({ name: "HTML", instanceName: "template.HTML", imports: ["html/template"] })
-extern typedef HTML = String
+extern typedef HTML = String;

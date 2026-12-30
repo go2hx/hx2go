@@ -55,4 +55,4 @@ extern typedef Level = haxe.extern.EitherType<go.GoInt, {
     **/
     @:native("UnmarshalText") function unmarshalText(data: go.Slice<go.Byte>): (go.Error);
 
-}>
+}>;

@@ -17,8 +17,74 @@ import hxb.Typed.HxbTypedExprDef;
 import hxb.Typed.HxbFieldAccess;
 import hx2go.normaliser.Scope;
 import hx2go.util.ExprHelper;
+import hx2go.util.ObjectFieldHelper;
 
 class ClassWriter extends WriterImpl {
+
+    public var externValues: Array<HxbClass> = [];
+
+    public function writeExternInits(): OutputBuffer {
+        var buf = new OutputBuffer();
+        for (cls in externValues) {
+            var goType = ObjectFieldHelper.readGoType(cls.meta);
+            var statics = cls.statics.filter(f -> f.params.length == 0 && f.expr == null && !f.kind.match(KMethod(MethMacro)));
+            if (goType == null || goType.prefix == "" || statics.length == 0) {
+                continue;
+            }
+
+            for (imp in goType.imports) {
+                writer.context.defineImportOnModule(writer.types.importTarget, imp);
+            }
+
+            buf.add('');
+            buf.add('func init() {');
+            buf.add('${StringConversions.typePathClassInstanceName(cls.path)}_RTTI.Hx_Field_getStaticFieldPtr = func(name string) any {', 1);
+            buf.add('switch name {', 2);
+
+            var used = [for (f in statics) f.name => true];
+            for (f in statics) {
+                var native = nativeName(f) ?? f.name;
+                buf.add('case "${f.name}"${used.exists(native) ? "" : ', "$native"'}:', 2);
+                buf.add('return ${externStaticValue(f, goType.prefix + (goType.pascalCase ? StringConversions.toPascalCase(native) : native))}', 3);
+                used.set(native, true);
+            }
+
+            buf.add('}', 2);
+            buf.add('return nil', 2);
+            buf.add('}', 1);
+            buf.add('}');
+        }
+
+        return buf;
+    }
+
+    function externStaticValue(f: HxbClassField, ref: String): String {
+        var isConst = f.flags & HxbClassFieldFlag.CfFinal != 0;
+
+        return switch f.type {
+            case t if (isConst): '(${writer.types.writeHxbType(t)})($ref)';
+            case _ if (f.kind.match(KVar(_, _))): '&$ref';
+            case TFun(args, ret = TAbstract({ name: "Result", pack: ["go"] }, _)): packResults(args, ret, ["Result", "Error"], ref);
+            case TFun(args, ret = TType({ name: "Tuple", pack: ["go"] }, _)) if (metaStrings(f, ":go.Tuple") != null): packResults(args, ret, metaStrings(f, ":go.Tuple").map(StringConversions.toPascalCase), ref);
+            case _: ref;
+        }
+    }
+
+    function packResults(args: Array<HxbFunArg>, ret: HxbType, results: Array<String>, ref: String): String {
+        var params = [];
+        var values = [];
+        for (i in 0...args.length) {
+            var rest = switch args[i].t {
+                case TAbstract({ name: "Rest", pack: ["haxe"] }, [t]): t;
+                case _: null;
+            }
+
+            params.push('p$i ${rest == null ? "" : "..."}${writer.types.writeHxbType(rest ?? args[i].t)}');
+            values.push('p$i${rest == null ? "" : "..."}');
+        }
+
+        return 'func(${params.join(", ")}) (r ${writer.types.writeHxbType(ret)}) { ${results.map(n -> 'r.$n').join(", ")} = $ref(${values.join(", ")}); return }';
+    }
 
     public function classMeta(cls: HxbClass): String {
         var fields: Array<{ name: String, meta: Array<hxb.Ast.HxbMetaEntry> }> =
@@ -357,22 +423,7 @@ class ClassWriter extends WriterImpl {
 
                 var signature = writeFunctionArgs(f.field.type, f.field);
                 var ret = signature.returnType == TVoid ? "" : writer.types.writeHxbType(signature.returnType).toString();
-                // Bind the declaring-class receiver outside the closure: a
-                // Haxe parameter may itself be named obj, and inherited bodies
-                // expect the embedded base receiver rather than the child.
-                var receiver = f.inst.path.dotPath() == cls.path.dotPath()
-                    ? "obj" : '&obj.${StringConversions.typePathClassInstanceName(f.inst.path)}';
-                buf.add('{', 1);
-                var boundName = "_hx_dyn_receiver";
-                while (Lambda.exists(signature.args, a -> a.name == boundName)) boundName = "_" + boundName;
-                buf.add('$boundName := $receiver', 2);
-                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret {', 2);
-                buf.add('this := $boundName; _ = this', 3);
-                buf.addBuffer(signature.wrapperStart, 3);
-                buf.addBuffer(writer.exprs.writeExpr(f.field.expr.expr, true), 3);
-                buf.addBuffer(signature.wrapperEnd, 3);
-                buf.add('}', 2);
-                buf.add('}', 1);
+                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret { this := obj; _ = this; ${signature.wrapperStart}${writer.exprs.writeExpr(f.field.expr.expr, true)}${signature.wrapperEnd} }', 1);
             }
 
             for (v in vtables) {
@@ -562,6 +613,8 @@ class ClassWriter extends WriterImpl {
                 }
                 buf.add('}', 1);
             }
+        } else if (cls.path.dotPath() == "String") { // apparently only case
+            buf.add('if name == "fromCharCode" { return Hx_Field_go_haxe_hxstring_fromCharCode }', 1);
         }
 
         buf.add('return nil', 1);
@@ -713,12 +766,9 @@ class ClassWriter extends WriterImpl {
 				// Null<T> types are handled by pass DefaultArgs.hx
                 return  ""; // If required, might be: '${oargName} = HxConvert[${writer.types.writeHxbType(oargType)}](${value})';
 			case _:
-				if (StringTools.startsWith(value, "{")) {
-					// Kludge, assume it is an int64 declaration
-					if (hx2go.normaliser.Semantics.isInt64Type(writer.context, oargType)) {
-						return StringTools.replace(value, "}", oargName + " = (h<<32) | (l&0xFFFFFFFF);\n}");
-					}
-				}
+                if (valueExpr?.expr.match(TBlock(_))) {
+                    return value;
+                }
 				if ((oargType.match(TType(_, _)) || hx2go.normaliser.Semantics.isFloatType(writer.context, oargType) || hx2go.normaliser.Semantics.isIntegerType(writer.context, oargType)) && isNumericConstExpr(valueExpr)) {
 					return '${oargName} = ${writer.types.writeHxbType(oargType)}(${value})';
 				}

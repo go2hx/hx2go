@@ -11,11 +11,11 @@ extern class Crc64 {
     /**
         Predefined polynomials.
     **/
-    @:native("ECMA") static final ECMA: go.GoInt;
+    @:native("ECMA") static final ECMA: go.UInt64;
     /**
         Predefined polynomials.
     **/
-    @:native("ISO") static final ISO: go.GoInt;
+    @:native("ISO") static final ISO: go.UInt64;
     /**
         The size of a CRC-64 checksum in bytes.
     **/

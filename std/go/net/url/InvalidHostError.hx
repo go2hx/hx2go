@@ -4,4 +4,4 @@ package go.net.url;
 extern typedef InvalidHostError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

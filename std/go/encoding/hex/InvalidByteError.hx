@@ -7,4 +7,4 @@ package go.encoding.hex;
 extern typedef InvalidByteError = haxe.extern.EitherType<go.Byte, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

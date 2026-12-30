@@ -12,4 +12,4 @@ extern typedef ExtKeyUsage = haxe.extern.EitherType<go.GoInt, {
     @:native("OID") function OID(): (go.crypto.x509.OID);
     @:native("String") function string(): (String);
 
-}>
+}>;

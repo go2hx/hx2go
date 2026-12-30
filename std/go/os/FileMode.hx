@@ -8,4 +8,4 @@ package go.os;
     The only required bit is [ModeDir] for directories.
 **/
 @:go.Type({ name: "FileMode", instanceName: "os.FileMode", imports: ["os"] })
-extern typedef FileMode = go.io.fs.FileMode
+extern typedef FileMode = go.io.fs.FileMode;

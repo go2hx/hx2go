@@ -35,9 +35,7 @@ abstract Int64(__Int64) from __Int64 to __Int64 {
 	}
 
 	public static inline function make(high:Int32, low:Int32):Int64 {
-		var h : go.Int64 = high;
-		var l : go.Int64 = low;
-		return cast ((h << 32) | (l&MASK));
+		return cast (((high : go.Int64) << 32) | ((low : go.Int64) & MASK));
 	}
 
 	private inline function new(x:__Int64)

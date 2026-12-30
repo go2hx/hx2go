@@ -5,4 +5,4 @@ package go.go.ast;
     mask including one or both of the following constants.
 **/
 @:go.Type({ name: "ChanDir", instanceName: "ast.ChanDir", imports: ["go/ast"] })
-extern typedef ChanDir = go.GoInt
+extern typedef ChanDir = go.GoInt;

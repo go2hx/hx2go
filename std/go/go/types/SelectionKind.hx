@@ -38,4 +38,4 @@ package go.go.types;
     called, so a T.f or (*T).f expression never panics.
 **/
 @:go.Type({ name: "SelectionKind", instanceName: "types.SelectionKind", imports: ["go/types"] })
-extern typedef SelectionKind = go.GoInt
+extern typedef SelectionKind = go.GoInt;

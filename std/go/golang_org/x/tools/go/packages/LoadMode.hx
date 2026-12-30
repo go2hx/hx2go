@@ -36,4 +36,4 @@ package go.golang_org.x.tools.go.packages;
 extern typedef LoadMode = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

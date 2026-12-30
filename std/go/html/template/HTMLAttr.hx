@@ -9,4 +9,4 @@ package go.html.template;
     as it will be included verbatim in the template output.
 **/
 @:go.Type({ name: "HTMLAttr", instanceName: "template.HTMLAttr", imports: ["html/template"] })
-extern typedef HTMLAttr = String
+extern typedef HTMLAttr = String;

@@ -16,15 +16,15 @@ extern class Crc32 {
     /**
         Predefined polynomials.
     **/
-    @:native("Castagnoli") static final castagnoli: go.GoInt;
+    @:native("Castagnoli") static final castagnoli: go.Int64;
     /**
         Predefined polynomials.
     **/
-    @:native("IEEE") static final IEEE: go.GoInt;
+    @:native("IEEE") static final IEEE: go.Int64;
     /**
         Predefined polynomials.
     **/
-    @:native("Koopman") static final koopman: go.GoInt;
+    @:native("Koopman") static final koopman: go.Int64;
     /**
         The size of a CRC-32 checksum in bytes.
     **/

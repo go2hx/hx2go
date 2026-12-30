@@ -4,4 +4,4 @@ package go.net.mail;
 extern typedef DebugT = haxe.extern.EitherType<Bool, {
     @:native("Printf") function printf(format: String, args: haxe.Rest<Dynamic>): Void;
 
-}>
+}>;

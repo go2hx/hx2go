@@ -11,6 +11,7 @@ class TypeNormaliserCallReturn extends CompilerPass {
 
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
+            case TCall({ expr: TIdent("__go__") }, _): false; // untyped __go__(), there is no signature
             case TCall(_): true;
             case _: false;
         }

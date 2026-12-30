@@ -11,4 +11,4 @@ package go.encoding.json;
     of "json" from using v1 to using v2 instead.
 **/
 @:go.Type({ name: "Options", instanceName: "json.Options", imports: ["encoding/json"] })
-extern typedef Options = Dynamic
+extern typedef Options = Dynamic;

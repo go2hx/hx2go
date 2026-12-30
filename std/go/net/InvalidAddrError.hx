@@ -6,4 +6,4 @@ extern typedef InvalidAddrError = haxe.extern.EitherType<String, {
     @:native("Temporary") function temporary(): (Bool);
     @:native("Timeout") function timeout(): (Bool);
 
-}>
+}>;

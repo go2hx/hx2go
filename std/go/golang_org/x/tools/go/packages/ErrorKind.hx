@@ -6,4 +6,4 @@ package go.golang_org.x.tools.go.packages;
     type-checker.
 **/
 @:go.Type({ name: "ErrorKind", instanceName: "packages.ErrorKind", imports: ["golang.org/x/tools/go/packages"] })
-extern typedef ErrorKind = go.GoInt
+extern typedef ErrorKind = go.GoInt;

@@ -51,7 +51,6 @@ class RewriteGoBuiltinCreation extends CompilerPass {
         var o = ExprHelper.createUntyped(template, forward);
 
         expr.expr = o.expr;
-        expr.t = o.t;
     }
 
     static function isSetBuiltin(expr: HxbTypedExpr): Bool {

@@ -4,4 +4,4 @@ package go.net.mail;
 extern typedef CharsetError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

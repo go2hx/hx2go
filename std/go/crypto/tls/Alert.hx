@@ -5,4 +5,4 @@ extern typedef Alert = haxe.extern.EitherType<go.UInt8, {
     @:native("Error") function error(): (String);
     @:native("String") function string(): (String);
 
-}>
+}>;

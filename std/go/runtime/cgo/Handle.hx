@@ -113,4 +113,4 @@ extern typedef Handle = haxe.extern.EitherType<go.UIntPtr, {
     **/
     @:native("Value") function value(): (Dynamic);
 
-}>
+}>;

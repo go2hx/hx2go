@@ -4,14 +4,14 @@ import go.Syntax;
 
 function classify(x:Int):String {
     var s = "";
-    Syntax.code("switch {0} {", x);
-    Syntax.code("case 1, 2:");
+    untyped __go__("switch {0} {", x);
+    untyped __go__("case 1, 2:");
         s = "low";
-    Syntax.code("case 3:");
+    untyped __go__("case 3:");
         s = "three";
-    Syntax.code("default:");
+    untyped __go__("default:");
         s = "other";
-    Syntax.code("}");
+    untyped __go__("}");
     return s;
 }
 

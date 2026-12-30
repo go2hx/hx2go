@@ -1135,6 +1135,16 @@ class Context implements IContext {
 
             var closePrepass = times.start("transform.prepass");
             prepass(f.expr.expr);
+            // A field initializer is compiled separately from its eventual
+            // assignment. Reconcile its actual representation here, before
+            // the cast passes, rather than emitting an untyped RHS in Hx_New.
+            if (f.kind.match(KVar(_))) {
+                var converted = TypeHelper.reconcile(f.type, f.expr.expr, f.expr.expr.t);
+                if (converted != null) {
+                    f.expr.expr = converted;
+                    prepass(f.expr.expr);
+                }
+            }
             closePrepass();
 
             var closeMatch = times.start("transform.match");

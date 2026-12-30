@@ -1,5 +1,7 @@
 package unit;
 
+import go.Syntax;
+
 function classify(x:Int):String {
     var s = "";
     untyped __go__("switch {0} {", x);

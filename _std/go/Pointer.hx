@@ -4,6 +4,7 @@ package go;
 @:forward
 @:forwardStatics
 @:go.AbstractNoGenericErasure
+@:semantics(reference)
 abstract Pointer<T>(T) {
 
     public var value(get, set): T;

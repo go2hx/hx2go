@@ -31,7 +31,7 @@ abstract Chan<T> {
 
     @:go.Tuple("value", "ok") public extern inline function tryReceive(): Tuple<{value:T, ok:Bool}> {
         var ret:Tuple<{value:T, ok:Bool}> = null;
-        Syntax.code("{0}.Value, {0}.Ok = <- {1}", ret, (this : Chan<T>));
+        untyped __go__("{0}.Value, {0}.Ok = <- {1}", ret, (this : Chan<T>));
         return ret;
     }
 

@@ -104,8 +104,6 @@ class Sys {
         return c;
     }
 
-    @:analyzer(no_user_var_fusion)
-    @:analyzer(no_const_propagation)
     public static function command(cmd: String, args: Array<String>=null): Int {
         var proc = buildCmd(cmd, args);
         proc.stdin = cast Os.stdin;
@@ -118,10 +116,10 @@ class Sys {
         var ok: Bool = false;
 
         if (err != null) {
-            Syntax.code("{0}, {1} = {2}.(*exec.ExitError)", exitError, ok, err);
+            untyped __go__("{0}, {1} = {2}.(*exec.ExitError)", exitError, ok, err);
 
             if (ok) {
-                Syntax.code("{0} = {1}.ProcessState.ExitCode()", exitCode, exitError);
+                untyped __go__("{0} = {1}.ProcessState.ExitCode()", exitCode, exitError);
             } else {
                 exitCode = -1; // failed to run
             }

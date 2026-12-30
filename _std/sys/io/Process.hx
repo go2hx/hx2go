@@ -56,7 +56,7 @@ class Process {
             if (err != null) {
                 var ee: Pointer<ExitError> = null;
                 var ok: Bool = false;
-                Syntax.code("{0}, {1} = {2}.(*exec.ExitError)", ee, ok, err);
+                untyped __go__("{0}, {1} = {2}.(*exec.ExitError)", ee, ok, err);
                 if (ok) {
                     _exitCode = cast ee.exitCode();
                 } else {

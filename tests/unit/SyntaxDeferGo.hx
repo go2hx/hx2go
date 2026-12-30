@@ -11,5 +11,5 @@ function main() {
         assert(flag == true);
     });
 
-    Syntax.code("{0} = {1}", flag, true);
+    untyped __go__("{0} = {1}", flag, true);
 }

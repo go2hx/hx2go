@@ -59,14 +59,14 @@ abstract Map<K, V> {
 
     public inline extern function keys(): Slice<K> {
         var keys: Slice<K> = new Slice();
-        Syntax.code("for k := range {0} {{1} = append({1}, k)}", this, keys);
+        untyped __go__("for k := range {0} {{1} = append({1}, k)}", this, keys);
 
         return keys;
     }
 
     public inline extern function values(): Slice<V> {
         var values: Slice<V> = new Slice();
-        Syntax.code("for _, v := range {0} {{1} = append({1}, v)}", this, values);
+        untyped __go__("for _, v := range {0} {{1} = append({1}, v)}", this, values);
 
         return values;
     }

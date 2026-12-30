@@ -12,6 +12,8 @@ class Vector2 {
 
 }
 
+// the analyzer does not know that assigning a go.Value copies it.
+@:analyzer(no_optimize)
 function main() {
     #if go
     var a: go.Value<Vector2> = new Vector2(5, 10);

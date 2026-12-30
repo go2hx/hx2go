@@ -4,6 +4,8 @@ private enum SomeEnum {
 	Value(i:Int);
 }
 
+// haxe optimises the null access away on every target.
+@:analyzer(no_optimize)
 function main() {
 	var reached = false;
 	try {

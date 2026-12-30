@@ -694,12 +694,9 @@ class ClassWriter extends WriterImpl {
 				// Null<T> types are handled by pass DefaultArgs.hx
                 return  ""; // If required, might be: '${oargName} = HxConvert[${writer.types.writeHxbType(oargType)}](${value})';
 			case _:
-				if (StringTools.startsWith(value, "{")) {
-					// Kludge, assume it is an int64 declaration
-					if (hx2go.normaliser.Semantics.isInt64Type(writer.context, oargType)) {
-						return StringTools.replace(value, "}", oargName + " = (h<<32) | (l&0xFFFFFFFF);\n}");
-					}
-				}
+                if (valueExpr?.expr.match(TBlock(_))) {
+                    return value;
+                }
 				if ((oargType.match(TType(_, _)) || hx2go.normaliser.Semantics.isFloatType(writer.context, oargType) || hx2go.normaliser.Semantics.isIntegerType(writer.context, oargType)) && isNumericConstExpr(valueExpr)) {
 					return '${oargName} = ${writer.types.writeHxbType(oargType)}(${value})';
 				}

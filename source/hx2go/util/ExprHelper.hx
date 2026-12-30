@@ -9,15 +9,6 @@ import hxb.Typed.HxbFieldAccess;
 
 class ExprHelper {
 
-    public static function unwrapNullableLocal(arr: HxbTypedExpr): Void {
-        switch arr.expr {
-            case TLocal(v) if (v.type != null && v.type.match(TAbstract({ name: 'Null', pack: [] }, _))):
-                var local = hx2go.normaliser.ExprCopy.copy(arr);
-                arr.expr = ExprHelper.createUntyped('({0}).Value', [local]).expr;
-            case _:
-        }
-    }
-
     public static function isResultType(t: HxbType): Bool {
         return t != null && switch t {
             case TAbstract({ pack: ['go'], name: 'Result' }, _): true;

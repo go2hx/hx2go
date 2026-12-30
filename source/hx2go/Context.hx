@@ -98,6 +98,7 @@ class Context implements IContext {
             new hx2go.passes.FunctionCompare(this),
             new hx2go.passes.TypeNormaliserCallReturn(this),
             new hx2go.passes.RewriteSyntaxCode(this),
+            new hx2go.passes.RewritePointerAddressOf(this),
             new hx2go.passes.RewriteArrayLength(this),
             new hx2go.passes.RewriteStringFromCharCode(this),
             new hx2go.passes.RewriteGoUIntNegativeConst(this),
@@ -808,9 +809,31 @@ class Context implements IContext {
             expr.t = normalize(expr.t);
         }
 
+        var codeArgs = switch expr.expr {
+            case TCall({ expr: TField(_, FStatic({ name: 'Syntax', pack: ['go'] }, { name: 'code' })) }, args): args;
+            case _: [];
+        };
+        var codeTypes = [for (a in codeArgs) a.t == null ? null : normalize(a.t)];
+
         TypedExprTools.iter(expr, prepass);
 
+        for (i => a in codeArgs) {
+            var t = codeTypes[i];
+            if (t != null && a.t != null && a.t.match(TDynamic(_) | TDynamicAny) && goType(t) != 'any') {
+                var o = ExprHelper.createCast(a, t);
+                a.expr = o.expr;
+                a.t = o.t;
+            }
+
+            if (a.expr.match(TConst(TNull)) && !Semantics.isNullableType(this, expr.t) && TypeHelper.compare(Semantics.getNullableType(this, a.t), expr.t)) {
+                a.t = expr.t;
+            }
+        }
+
         switch expr.expr {
+            case TField(e, _) | TCast(e, _) if (e.t != null && Semantics.isNullableType(this, e.t) && e.expr.match(TCast({ t: TAbstract({ name: 'Pointer', pack: ['go'] }, _) | TAbstract({ name: 'Null', pack: [] }, [TAbstract({ name: 'Pointer', pack: ['go'] }, _)]) }, _))):
+                e.t = Semantics.getNullableType(this, e.t);
+
             case TField(e, FAnon(fa)) if (e.t.match(TType({ name: 'Tuple', pack: ['go'] }, _))): {
                 // we don't want to do anything.
             }
@@ -849,6 +872,17 @@ class Context implements IContext {
                 v.name = ReservedNames.sanitise(v.name);
                 if (v.type != null) {
                     v.type = normalize(v.type);
+                }
+
+                if (expr.expr.match(TLocal(_)) && expr.t != null && Semantics.isNullableType(this, v.type) && !Semantics.isNullableType(this, expr.t)) {
+                    expr.t = v.type;
+                }
+
+                switch [expr.expr, v.type, expr.t] {
+                    case [TLocal(_), TInst(_), TInst(_)] if (goType(v.type) != goType(expr.t)):
+                        expr.expr = TCast(new HxbTypedExpr(TLocal(v), v.type, expr.pos), null);
+
+                    case _:
                 }
 
             case TConst(TThis) if (expr.t == null || expr.t.match(TMono(_))): // 'this' can apparently be TMono... kinda stupid...

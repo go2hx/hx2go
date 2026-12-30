@@ -38,15 +38,15 @@ class StringBuf {
 
 		If `x` is null, the String "null" is appended.
 	**/
-	 @:analyzer(no_const_propagation) public function add<T>(x:T):Void {
+	 public function add<T>(x:T):Void {
         var s = "";
         var ok = false;
-        go.Syntax.code('{0} , {1} = {2}.(string)',  s , ok , x );
+        untyped __go__('{0} , {1} = {2}.(string)',  s , ok , x );
         if (ok) {
             b.writeString(s).sure(); // fast path if conversion to string not needed
         }else{
 			var sl:go.Slice<go.Byte> = null;
-	        go.Syntax.code('{0} , {1} = {2}.([]byte)',  sl , ok , x );
+	        untyped __go__('{0} , {1} = {2}.([]byte)',  sl , ok , x );
 			if (ok) {
 				b.write(sl).sure(); // fast path if conversion from []byte succeeded
 			} else {

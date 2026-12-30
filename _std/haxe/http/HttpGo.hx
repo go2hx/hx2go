@@ -64,7 +64,7 @@ class HttpGo extends haxe.http.HttpBase {
         if (sock != null) {
             // TODO replace go.Syntax.code here when go.Result as the return type is supported
             var conn:Conn = @:privateAccess sock.conn;
-            transport.dialContext = go.Syntax.code("func(ctx context.Context, network, addr string) (net.Conn, error) { return {0}, nil }", conn);
+            transport.dialContext = untyped __go__("func(ctx context.Context, network, addr string) (net.Conn, error) { return {0}, nil }", conn);
         }
 
         var client = new Client(transport);

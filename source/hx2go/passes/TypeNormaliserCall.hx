@@ -208,7 +208,9 @@ class TypeNormaliserCall extends CompilerPass {
         while (inner.expr.match(TCast(_, _))
             && (inner.t == null
                 || inner.t.match(TDynamic(_) | TDynamicAny)
-                || inner.t.match(TAbstract({ pack: ['haxe'], name: 'Rest' }, _)))) {
+                || inner.t.match(TAbstract({ pack: ['haxe'], name: 'Rest' }, _))
+                || inner.t.match(TInst({ name: "Array", pack: [] }, [TDynamic(_) | TDynamicAny])))
+            ) {
             inner = switch inner.expr {
                 case TCast(e, _): e;
                 case _: inner;

@@ -56,6 +56,8 @@ class Init {
 			}
 			return;
 		}
+
+		Compiler.define("no-tre"); // forcibly disable it for now...
 		var self = Context.resolvePath("go/Init.hx");
 		var path = Path.join([ Path.directory(self), '..', '..' ]);
 		// override layer first so its modules take priority over both the Go's std

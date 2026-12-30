@@ -5,6 +5,7 @@ package go;
 @:forwardStatics
 @:forward.new
 @:go.AbstractNoGenericErasure
+@:semantics(reference)
 extern abstract Value<T>(T) {
 
     @:from

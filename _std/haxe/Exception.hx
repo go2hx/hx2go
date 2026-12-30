@@ -103,8 +103,6 @@ class Exception {
 
 // This function checks if the exception is a Go error or string and converts it to a haxe.Exception if necessary.
 
-@:analyzer(no_user_var_fusion)
-@:analyzer(no_const_propagation)
 @:keep
 function checkException(e:Dynamic):Dynamic {
 	// haxe.Exception exports error()
@@ -116,7 +114,7 @@ function checkException(e:Dynamic):Dynamic {
 	// Can't use Std.isOfType() because it doesn't work with non-Haxe types like Go's error interface
 	var isGoError:Bool = false;
 	var goError:go.Error = null;
-	go.Syntax.code("{0}, {1} = {2}.(error)", goError, isGoError, e);
+	untyped __go__("{0}, {1} = {2}.(error)", goError, isGoError, e);
 	if (isGoError) {
 		// trace("checkException: Go error detected, converting to haxe.Exception");
 		return (new haxe.ValueException(go.Syntax.code("{0}.Error()", goError), null, goError) : haxe.Exception);

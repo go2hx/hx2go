@@ -215,6 +215,9 @@ func (this HxArrayView[T]) Grow(elements int32) {
 }
 
 func (this *HxArrayImpl[T]) Dyn() HxArray[any] {
+	if this == nil {
+		return nil
+	}
 	return HxMakeArrayView[any](this)
 }
 
@@ -366,6 +369,9 @@ func (this HxArrayView[T]) hxArraySource() HxArrayDyn {
 }
 
 func HxMakeArrayView[T any](src HxArrayDyn) HxArray[T] {
+	if src == nil || isNilArraySource(src) {
+		return nil
+	}
 	return HxArrayView[T]{src}
 }
 

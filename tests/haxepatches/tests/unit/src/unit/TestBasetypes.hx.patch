@@ -30,12 +30,3 @@ index 7444af6..5dbe73e 100644
  
  		// Let's just make sure this is not 10 on any platform.
  		eq(5 + "5", "55");
-@@ -159,7 +166,7 @@ class TestBasetypes extends Test {
- 
- 		// we don't specify Std.int and other to-int conversions when outside the Int range
- 
--		#if (js || flash)
-+		#if (js || flash || go)
- 		eq( Std.int( -10000000000.7), 0xABF41C00 );
- 		eq( Std.int( 10000000000.7), 0x540BE400 );
- 

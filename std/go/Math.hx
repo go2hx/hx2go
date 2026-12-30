@@ -43,7 +43,7 @@ extern class Math {
     /**
         Integer limit values.
     **/
-    @:native("MaxInt") static final maxInt: go.GoInt;
+    @:native("MaxInt") static final maxInt: go.Int64;
     /**
         Integer limit values.
     **/
@@ -55,7 +55,7 @@ extern class Math {
     /**
         Integer limit values.
     **/
-    @:native("MaxInt64") static final maxInt64: go.GoInt;
+    @:native("MaxInt64") static final maxInt64: go.Int64;
     /**
         Integer limit values.
     **/
@@ -63,7 +63,7 @@ extern class Math {
     /**
         Integer limit values.
     **/
-    @:native("MaxUint") static final maxUint: go.GoInt;
+    @:native("MaxUint") static final maxUint: go.UInt64;
     /**
         Integer limit values.
     **/
@@ -71,11 +71,11 @@ extern class Math {
     /**
         Integer limit values.
     **/
-    @:native("MaxUint32") static final maxUint32: go.GoInt;
+    @:native("MaxUint32") static final maxUint32: go.Int64;
     /**
         Integer limit values.
     **/
-    @:native("MaxUint64") static final maxUint64: go.GoInt;
+    @:native("MaxUint64") static final maxUint64: go.UInt64;
     /**
         Integer limit values.
     **/
@@ -83,7 +83,7 @@ extern class Math {
     /**
         Integer limit values.
     **/
-    @:native("MinInt") static final minInt: go.GoInt;
+    @:native("MinInt") static final minInt: go.Int64;
     /**
         Integer limit values.
     **/
@@ -95,7 +95,7 @@ extern class Math {
     /**
         Integer limit values.
     **/
-    @:native("MinInt64") static final minInt64: go.GoInt;
+    @:native("MinInt64") static final minInt64: go.Int64;
     /**
         Integer limit values.
     **/

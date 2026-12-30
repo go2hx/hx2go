@@ -176,6 +176,8 @@ class TypeWriter extends WriterImpl {
             case { name: "Float", pack: [] } | { name: "Float64", pack: ['go'] }: "float64";
             case { name: "Bool", pack: [] }: "bool";
             case { name: "Single", pack: [] } | { name: "Float32", pack: ['go'] }: "float32";
+            case { name: "Complex64", pack: ['go'] }: "complex64";
+            case { name: "Complex128", pack: ['go'] }: "complex128";
             case { name: "String", pack: [] }: "string";
             case { name: "Byte", pack: ['go'] }: "byte";
             case { name: "Rune", pack: ['go'] }: "rune";

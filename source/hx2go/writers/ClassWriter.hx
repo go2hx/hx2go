@@ -17,8 +17,74 @@ import hxb.Typed.HxbTypedExprDef;
 import hxb.Typed.HxbFieldAccess;
 import hx2go.normaliser.Scope;
 import hx2go.util.ExprHelper;
+import hx2go.util.ObjectFieldHelper;
 
 class ClassWriter extends WriterImpl {
+
+    public var externValues: Array<HxbClass> = [];
+
+    public function writeExternInits(): OutputBuffer {
+        var buf = new OutputBuffer();
+        for (cls in externValues) {
+            var goType = ObjectFieldHelper.readGoType(cls.meta);
+            var statics = cls.statics.filter(f -> f.params.length == 0 && f.expr == null && !f.kind.match(KMethod(MethMacro)));
+            if (goType == null || goType.prefix == "" || statics.length == 0) {
+                continue;
+            }
+
+            for (imp in goType.imports) {
+                writer.context.defineImportOnModule(writer.types.importTarget, imp);
+            }
+
+            buf.add('');
+            buf.add('func init() {');
+            buf.add('${StringConversions.typePathClassInstanceName(cls.path)}_RTTI.Hx_Field_getStaticFieldPtr = func(name string) any {', 1);
+            buf.add('switch name {', 2);
+
+            var used = [for (f in statics) f.name => true];
+            for (f in statics) {
+                var native = nativeName(f) ?? f.name;
+                buf.add('case "${f.name}"${used.exists(native) ? "" : ', "$native"'}:', 2);
+                buf.add('return ${externStaticValue(f, goType.prefix + (goType.pascalCase ? StringConversions.toPascalCase(native) : native))}', 3);
+                used.set(native, true);
+            }
+
+            buf.add('}', 2);
+            buf.add('return nil', 2);
+            buf.add('}', 1);
+            buf.add('}');
+        }
+
+        return buf;
+    }
+
+    function externStaticValue(f: HxbClassField, ref: String): String {
+        var isConst = f.flags & HxbClassFieldFlag.CfFinal != 0;
+
+        return switch f.type {
+            case t if (isConst): '(${writer.types.writeHxbType(t)})($ref)';
+            case _ if (f.kind.match(KVar(_, _))): '&$ref';
+            case TFun(args, ret = TAbstract({ name: "Result", pack: ["go"] }, _)): packResults(args, ret, ["Result", "Error"], ref);
+            case TFun(args, ret = TType({ name: "Tuple", pack: ["go"] }, _)) if (metaStrings(f, ":go.Tuple") != null): packResults(args, ret, metaStrings(f, ":go.Tuple").map(StringConversions.toPascalCase), ref);
+            case _: ref;
+        }
+    }
+
+    function packResults(args: Array<HxbFunArg>, ret: HxbType, results: Array<String>, ref: String): String {
+        var params = [];
+        var values = [];
+        for (i in 0...args.length) {
+            var rest = switch args[i].t {
+                case TAbstract({ name: "Rest", pack: ["haxe"] }, [t]): t;
+                case _: null;
+            }
+
+            params.push('p$i ${rest == null ? "" : "..."}${writer.types.writeHxbType(rest ?? args[i].t)}');
+            values.push('p$i${rest == null ? "" : "..."}');
+        }
+
+        return 'func(${params.join(", ")}) (r ${writer.types.writeHxbType(ret)}) { ${results.map(n -> 'r.$n').join(", ")} = $ref(${values.join(", ")}); return }';
+    }
 
     public function classMeta(cls: HxbClass): String {
         var fields: Array<{ name: String, meta: Array<hxb.Ast.HxbMetaEntry> }> =
@@ -543,6 +609,8 @@ class ClassWriter extends WriterImpl {
                 }
                 buf.add('}', 1);
             }
+        } else if (cls.path.dotPath() == "String") { // apparently only case
+            buf.add('if name == "fromCharCode" { return Hx_Field_go_haxe_hxstring_fromCharCode }', 1);
         }
 
         buf.add('return nil', 1);

@@ -52,7 +52,7 @@ extern class Scanner {
         GoWhitespace is the default value for the [Scanner]'s Whitespace field.
         Its value selects Go's white space characters.
     **/
-    @:native("GoWhitespace") static final goWhitespace: go.GoInt;
+    @:native("GoWhitespace") static final goWhitespace: go.Int64;
     /**
         The result of Scan is one of these tokens or a Unicode character.
     **/

@@ -30,6 +30,7 @@ import hx2go.util.ExprHelper;
 import hxb.Typed.HxbTypedExprDef;
 import hx2go.normaliser.Semantics;
 import hx2go.passes.RewriteDynamicBinop;
+import hx2go.util.ObjectFieldHelper;
 
 // #if go
 // import go.Map;
@@ -39,6 +40,7 @@ class Context implements IContext {
 
     private var types: Map<String, HxbModuleType>;
     private var moduleCache: Map<String, HxbModule> = new Map();
+    private var externPackages: Map<String, Bool> = new Map();
     private var archive: HxbArchive;
     private var imports: Map<String, Array<String>>;
     private var outputDirectory: String;
@@ -198,22 +200,30 @@ class Context implements IContext {
     public function buildType(t: HxbModuleType, ref: ModuleRef): Void {
         var infos = switch t {
             case MClass(def): {
-                path: def.path
+                path: def.path,
+                meta: def.meta
             };
 
             case MTypedef(def): {
-                path: def.path
+                path: def.path,
+                meta: def.meta
             };
 
             case MEnum(def): {
-                path: def.path
+                path: def.path,
+                meta: def.meta
             };
 
             case MAbstract(def): {
-                path: def.path
+                path: def.path,
+                meta: def.meta
             };
 
             case _: return;
+        }
+
+        for (imp in ObjectFieldHelper.readGoType(infos.meta)?.imports ?? []) {
+            externPackages.set(imp.split("/").pop(), true);
         }
 
         switch t {
@@ -297,11 +307,13 @@ class Context implements IContext {
             var hasWrittenSomething = false;
             var closeEmit = times.start("emit");
             writer.types.arrayElemTypes.clear();
+
+            writer.classes.externValues = [];
+            var old = writer.types.importTarget;
+            writer.types.importTarget = path;
+
             for (entry in module) {
-                var old = writer.types.importTarget;
-                writer.types.importTarget = entry.module;
                 var localBuf = writer.types.writeModuleTypeDecl(entry.type);
-                writer.types.importTarget = old;
 
                 if (!localBuf.isEmpty()) {
                     hasWrittenSomething = true;
@@ -309,6 +321,10 @@ class Context implements IContext {
 
                 file.addBufferInline(localBuf);
             }
+
+            file.addBufferInline(writer.classes.writeExternInits());
+            writer.types.importTarget = old;
+
             file.addBufferInline(writer.types.takeArrayInit());
             closeEmit();
 
@@ -1226,11 +1242,11 @@ class Context implements IContext {
     }
 
     public function importedPackageNames(): Array<String> {
-        if (!imports.exists(writer.types.importTarget)) {
-            return [];
-        }
+        var names = [for (name in externPackages.keys()) name];
 
-        return imports[writer.types.importTarget].map(imp -> imp.split("/").pop());
+        return names
+            .concat((imports[writer.types.importTarget] ?? [])
+            .map(imp -> imp.split("/").pop()));
     }
 
     public function defineImportOnModule(moduleKey: String, goImport: String): Void {

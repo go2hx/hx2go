@@ -1,5 +1,7 @@
 package unit;
 
+import go.Syntax;
+
 function main() {
     assert(Reflect.callMethod(null, Reflect.field(String, 'fromCharCode'), [65]) == 'A');
 

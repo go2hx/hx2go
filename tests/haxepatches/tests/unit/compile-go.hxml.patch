@@ -3,7 +3,7 @@ new file mode 100644
 index 000000000..5d2612ed7
 --- /dev/null
 +++ b/tests/unit/compile-go.hxml
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,7 @@
 +compile-each.hxml
 +--main unit.TestMain
 +--xml bin/go/target.xml

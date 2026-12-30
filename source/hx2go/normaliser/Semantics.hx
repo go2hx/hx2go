@@ -311,7 +311,7 @@ class Semantics {
 
     public static function isFloatType(context:IContext, t: HxbType): Bool {
         return switch TypeHelper.follow(context, t) {
-            case TAbstract({ pack: [], name: "Float" }, _) | TAbstract({ pack: ["go"], name: "Float32" | "Float64" }, _) | TFloat: true;
+            case TAbstract({ pack: [], name: "Float" | "Single" }, _) | TAbstract({ pack: ["go"], name: "Float32" | "Float64" }, _) | TFloat: true;
             case _: false;
         }
     }

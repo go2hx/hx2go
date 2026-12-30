@@ -697,7 +697,7 @@ class ClassWriter extends WriterImpl {
                 if (valueExpr?.expr.match(TBlock(_))) {
                     return value;
                 }
-				if (oargType.match(TType(_, _)) && isNumericConstExpr(valueExpr)) {
+				if ((oargType.match(TType(_, _)) || hx2go.normaliser.Semantics.isFloatType(writer.context, oargType) || hx2go.normaliser.Semantics.isIntegerType(writer.context, oargType)) && isNumericConstExpr(valueExpr)) {
 					return '${oargName} = ${writer.types.writeHxbType(oargType)}(${value})';
 				}
 				return '${oargName} = ${value}';
@@ -708,7 +708,7 @@ class ClassWriter extends WriterImpl {
 		if (e == null) return false;
 		return switch e.expr {
 			case TConst(TInt(_) | TFloat(_)): true;
-			case TCast(inner, _) | TParenthesis(inner) | TMeta(_, inner): isNumericConstExpr(inner);
+			case TCast(inner, _) | TParenthesis(inner) | TMeta(_, inner) | TUnop(_, _, inner): isNumericConstExpr(inner);
 			case _: false;
 		}
 	}

@@ -423,7 +423,20 @@ class ClassWriter extends WriterImpl {
 
                 var signature = writeFunctionArgs(f.field.type, f.field);
                 var ret = signature.returnType == TVoid ? "" : writer.types.writeHxbType(signature.returnType).toString();
-                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret { this := obj; _ = this; ${signature.wrapperStart}${writer.exprs.writeExpr(f.field.expr.expr, true)}${signature.wrapperEnd} }', 1);
+                
+                var receiver = f.inst.path.dotPath() == cls.path.dotPath()
+                    ? "obj" : '&obj.${StringConversions.typePathClassInstanceName(f.inst.path)}';
+                buf.add('{', 1);
+                var boundName = "_hx_dyn_receiver";
+                while (Lambda.exists(signature.args, a -> a.name == boundName)) boundName = "_" + boundName;
+                buf.add('$boundName := $receiver', 2);
+                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret {', 2);
+                buf.add('this := $boundName; _ = this', 3);
+                buf.addBuffer(signature.wrapperStart, 3);
+                buf.addBuffer(writer.exprs.writeExpr(f.field.expr.expr, true), 3);
+                buf.addBuffer(signature.wrapperEnd, 3);
+                buf.add('}', 2);
+                buf.add('}', 1);
             }
 
             for (v in vtables) {

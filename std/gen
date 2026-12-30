@@ -5,16 +5,14 @@ crypto/md5
 fmt
 golang.org/x/term
 io
+main/hxstd
 math
-math/rand
 net/url
 os
 os/exec
 path/filepath
 reflect
-regexp
 runtime
-runtime/pprof
 slices
 strconv
 strings
@@ -22,7 +20,6 @@ sync
 sync/atomic
 time
 unicode/utf8
-unsafe
 archive/tar
 archive/zip
 cmp
@@ -130,6 +127,7 @@ maps
 math/big
 math/bits
 math/cmplx
+math/rand
 math/rand/v2
 mime
 mime/multipart
@@ -153,11 +151,12 @@ os/signal
 os/user
 path
 plugin
+regexp
 regexp/syntax
-runtime/cgo
 runtime/coverage
 runtime/debug
 runtime/metrics
+runtime/pprof
 runtime/race
 runtime/trace
 sort
@@ -178,6 +177,7 @@ time/tzdata
 unicode
 unicode/utf16
 unique
+unsafe
 uuid
 vendor/golang.org/x/crypto/chacha20
 vendor/golang.org/x/crypto/chacha20poly1305

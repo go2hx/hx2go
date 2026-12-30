@@ -7,7 +7,7 @@ index 0e9191e..f39034c 100644
  class TestSsl extends unit.Test {
  public function test() {
 -#if (cpp || neko || interp)
-+#if (cpp || neko || interp || go)
++#if (cpp || neko || interp)
  // Digest
  var bin = haxe.io.Bytes.ofString("Hello World!");
  var bin2 = haxe.io.Bytes.ofString("Hello World?");

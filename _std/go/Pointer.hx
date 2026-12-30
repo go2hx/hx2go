@@ -14,7 +14,7 @@ abstract Pointer<T>(T) {
     }
 
     @:from
-    @:pure public static extern inline function addressOf<T>(x: T): Pointer<T> { // TODO: add AsVar<T>
+    @:pure public static extern inline function addressOf<T>(x: Reference<T>): Pointer<T> {
         return cast x;
     }
 

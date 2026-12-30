@@ -73,7 +73,7 @@ class TypeNormaliserBinop extends CompilerPass {
                 right.t = o.t;
                 context.submitNode(right, true);
             }
-            switch [left.t, right.t] {
+            switch [TypeHelper.follow(context, left.t, false), TypeHelper.follow(context, right.t, false)] {
                 case [TInst(c, _), TInst(c2, _)]:
                     if (ExprHelper.isBaseOf(context, context.resolvedInstanceName(c), c2)) {
                         var o = ExprHelper.createCast(right, left.t);

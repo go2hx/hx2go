@@ -201,24 +201,20 @@ class Context implements IContext {
         var infos = switch t {
             case MClass(def): {
                 path: def.path,
-                path: def.path,
                 meta: def.meta
             };
 
             case MTypedef(def): {
-                path: def.path,
                 path: def.path,
                 meta: def.meta
             };
 
             case MEnum(def): {
                 path: def.path,
-                path: def.path,
                 meta: def.meta
             };
 
             case MAbstract(def): {
-                path: def.path,
                 path: def.path,
                 meta: def.meta
             };
@@ -317,10 +313,7 @@ class Context implements IContext {
             writer.types.importTarget = path;
 
             for (entry in module) {
-                var old = writer.types.importTarget;
-                writer.types.importTarget = entry.module;
                 var localBuf = writer.types.writeModuleTypeDecl(entry.type);
-                writer.types.importTarget = old;
 
                 if (!localBuf.isEmpty()) {
                     hasWrittenSomething = true;

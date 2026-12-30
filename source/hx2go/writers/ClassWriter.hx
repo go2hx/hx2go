@@ -28,7 +28,7 @@ class ClassWriter extends WriterImpl {
         for (cls in externValues) {
             var goType = ObjectFieldHelper.readGoType(cls.meta);
             var statics = cls.statics.filter(f -> f.params.length == 0 && f.expr == null && !f.kind.match(KMethod(MethMacro)));
-            if (goType == null || statics.length == 0) {
+            if (goType == null || goType.prefix == "" || statics.length == 0) {
                 continue;
             }
 
@@ -609,6 +609,8 @@ class ClassWriter extends WriterImpl {
                 }
                 buf.add('}', 1);
             }
+        } else if (cls.path.dotPath() == "String") { // apparently only case
+            buf.add('if name == "fromCharCode" { return Hx_Field_go_haxe_hxstring_fromCharCode }', 1);
         }
 
         buf.add('return nil', 1);

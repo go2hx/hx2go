@@ -77,6 +77,20 @@ class TypeNormaliserCall extends CompilerPass {
             if (spread) {
                 rewriteSpreadArg(arg, restElement);
                 changed = true;
+            } else if (switch arg.expr {
+                case TLocal(v) if (v.type != null && !TypeHelper.compare(v.type, toType)):
+                    // Inlined receivers can have a base-class expression type
+                    // even though the actual Go local is a derived-class pointer.
+                    var converted = TypeHelper.reconcile(toType, arg, v.type);
+                    if (converted == null) false
+                    else {
+                        arg.expr = converted.expr;
+                        arg.t = converted.t;
+                        true;
+                    }
+                case _: false;
+            }) {
+                changed = true;
             } else if (needsCast(arg, toType)) {
                 var c = ExprHelper.createCast(arg, toType);
                 if (param.opt && !isEnumCtor && !Semantics.isNullableType(context, param.t)) {

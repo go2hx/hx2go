@@ -386,6 +386,14 @@ class Semantics {
         }
     }
 
+    static function isTrueConstant(e: HxbTypedExpr): Bool {
+        return switch e.expr {
+            case TConst(TBool(true)): true;
+            case TParenthesis(inner) | TMeta(_, inner): isTrueConstant(inner);
+            case _: false;
+        }
+    }
+
     public static function allPathsReturn(e: HxbTypedExpr): { allPathsReturn: Bool, isVoidType: Bool } {
         return switch e.expr {
             case TReturn(e1):
@@ -437,7 +445,7 @@ class Semantics {
                     { allPathsReturn: ok, isVoidType: isVoid };
                 }
 
-            case TWhile(econd, e1, true) if (isConstant(econd) && econd.expr.match(TConst(TBool(true)))):
+            case TWhile(econd, e1, true) if (isTrueConstant(econd)):
                 { allPathsReturn: !breaksLoop(e1), isVoidType: allPathsReturn(e1).isVoidType };
 
             case TParenthesis(e1) | TMeta(_, e1):

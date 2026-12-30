@@ -990,10 +990,47 @@ class ExprWriter extends WriterImpl {
         return new OutputBuffer(str);
     }
 
+    // A class can embed an interface and a superclass which both promote
+    // the same member name in Go. Select the actual declaring class storage.
+    function inheritedFieldOwner(e: HxbTypedExpr, name: String): Null<String> {
+        var receiverType = switch e.expr {
+            case TLocal(v): v.type;
+            case _: e.t;
+        };
+        if (receiverType == null) return null;
+        var followed = TypeHelper.follow(writer.context, receiverType, false);
+        if (followed == null) return null;
+        var current = switch followed {
+            case TInst(actual, _): actual;
+            case _: return null;
+        };
+        var depth = 0;
+        while (current != null) {
+            var mod = writer.context.resolve(current);
+            if (mod == null) return null;
+            var cls = switch mod {
+                case MClass(c): c;
+                case _: return null;
+            };
+            if (cls.flags & (HxbClassFlag.CExtern | HxbClassFlag.CInterface) != 0) return null;
+            for (field in cls.fields) {
+                if ((field.name == name || StringConversions.nameToFieldName(field.name) == name)
+                    && field.kind.match(KVar(_, _)) && writer.classes.shouldGenVar(field)) {
+                    return depth == 0 ? null : writer.context.resolvedInstanceName(cls.path);
+                }
+            }
+            current = cls.superClass?.t;
+            depth++;
+        }
+        return null;
+    }
+
     public function writeField(expr: HxbTypedExpr, e: HxbTypedExpr, fa: HxbFieldAccess): OutputBuffer {
         var estr = writeExpr(e);
         var str = switch fa {
-            case FInstance(c, params, cf): '${estr}.${cf.name}';
+            case FInstance(c, params, cf):
+                var owner = inheritedFieldOwner(e, cf.name);
+                owner == null ? '${estr}.${cf.name}' : '${estr}.$owner.${cf.name}';
             case FStatic(c, cf): {
                 var m = writer.context.resolve(c);
                 if (m == null) {

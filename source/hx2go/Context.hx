@@ -297,6 +297,11 @@ class Context implements IContext {
             var hasWrittenSomething = false;
             var closeEmit = times.start("emit");
             writer.types.arrayElemTypes.clear();
+
+            writer.classes.externValues = [];
+            var old = writer.types.importTarget;
+            writer.types.importTarget = path;
+
             for (entry in module) {
                 var old = writer.types.importTarget;
                 writer.types.importTarget = entry.module;
@@ -309,6 +314,10 @@ class Context implements IContext {
 
                 file.addBufferInline(localBuf);
             }
+
+            file.addBufferInline(writer.classes.writeExternInits());
+            writer.types.importTarget = old;
+
             file.addBufferInline(writer.types.takeArrayInit());
             closeEmit();
 

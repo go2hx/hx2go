@@ -21,12 +21,23 @@ class TypeNormaliserNew extends CompilerPass {
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
             case TNew(_): true;
+            case TField({ expr: TNew(tp, _, _) }, FInstance(_)): isGoStruct(tp);
+            case _: false;
+        }
+    }
+
+    function isGoStruct(tp: hxb.TypePath): Bool {
+        return switch context.resolve(tp) {
+            case MClass(cls): cls.flags & HxbClassFlag.CExtern != 0 && cls.meta.filter(m -> m.name == ":structInit").length != 0;
             case _: false;
         }
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch expr.expr {
+            case TField(e, access):
+                expr.expr = TField(new HxbTypedExpr(ExprHelper.createUntyped("(&{0})", [e]).expr, e.t, e.pos), access);
+
             case TNew(tp, typeParams, el): {
                 var mt = context.resolve(tp);
                 if (mt == null) {

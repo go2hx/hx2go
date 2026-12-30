@@ -343,7 +343,7 @@ class Init {
 				if (!Context.defined("go-no-bootstrap")) {
 					final bin = getBin(path);
 					if (rebuildBool(path, false)) {
-						Sys.println("Creating a Go version of the compiler");
+						Sys.println("Building the hx2go backend in Go");
 						Sys.setCwd(path);
 						var code = Sys.command('haxe Bootstrap.hxml -D go-no-rebuild');
 						if (code != 0)

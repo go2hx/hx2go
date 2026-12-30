@@ -105,7 +105,10 @@ class Init {
 				fail('hx2go-extern submodule not found at $externDir — run: git submodule update --init hx2go-extern');
 			}
 			var bin = Path.join([externDir, "output/main", executable("main")]);
-			if (!FileSystem.exists(bin) || forceRebuild) {
+			var externVersion = Version.gitVersion(externDir);
+			var externVersionPath = Path.join([externDir, "output/version.txt"]);
+			var externStale = !FileSystem.exists(externVersionPath) || File.getContent(externVersionPath) != externVersion;
+			if (!FileSystem.exists(bin) || forceRebuild || externStale) {
 				Sys.println("Building hx2go-extern...");
 				var oldCwd = Sys.getCwd();
 				Sys.setCwd(externDir);
@@ -113,6 +116,7 @@ class Init {
 				Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
 				if (code != 0)
 					Sys.exit(code);
+				File.saveContent(externVersionPath, externVersion);
 			}
 			var externArgs = libraries.concat(["-moddir", sourceOutput, "-genfile", Path.join([pathstd, "gen"]), librariesOutput, Sys.getCwd()]);
 			if (Context.defined("go-cgo"))

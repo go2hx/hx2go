@@ -12,7 +12,6 @@ import haxe.macro.Context;
 import haxe.Timer;
 import haxe.io.Path;
 import haxe.hxb.WriterConfig;
-import haxe.macro.Type;
 
 class Init {
 	@:persistent static var builtLibs = "";
@@ -289,10 +288,6 @@ class Init {
 		
 		Compiler.setHxbWriterConfiguration(hxbConf);
 
-		if (Context.defined("analyzer-optimize")) {
-			Context.onAfterTyping(skipGoFields);
-		}
-
 		var initOrder: Array<String> = [];
 		Context.onGenerate(types -> {
 			for (t in types) switch t {
@@ -383,29 +378,6 @@ class Init {
 				}
 			}
 		});
-	}
-
-	static function skipGoFields(types:Array<ModuleType>):Void {
-		function usesGo(e:TypedExpr):Bool {
-			var found = switch e.expr {
-				case TField(_, FStatic(_.get() => { name: "Syntax", pack: ["go"] }, _.get() => { name: "code" })): true;
-				case _: switch haxe.macro.TypeTools.follow(e.t) {
-					case TAbstract(_.get() => { name: "Pointer" | "Value" | "GoArray", pack: ["go"] }, _): true;
-					case TInst(_.get() => cl, _): cl.isExtern && !cl.isInterface && cl.meta.has(":go.Type");
-					case _: false;
-				}
-			}
-			haxe.macro.TypedExprTools.iter(e, c -> found = found || usesGo(c));
-			return found;
-		}
-
-		for (t in types) switch t {
-			case TClassDecl(_.get() => cl):
-				var fields = cl.fields.get().concat(cl.statics.get());
-				if (cl.constructor != null) fields.push(cl.constructor.get());
-				for (cf in fields) if (cf.expr() != null && usesGo(cf.expr())) cf.meta.add(":analyzer", [macro no_optimize], cf.pos);
-			case _:
-		}
 	}
 
 	/**

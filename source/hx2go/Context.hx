@@ -98,6 +98,7 @@ class Context implements IContext {
             new hx2go.passes.FunctionCompare(this),
             new hx2go.passes.TypeNormaliserCallReturn(this),
             new hx2go.passes.RewriteSyntaxCode(this),
+            new hx2go.passes.RewritePointerAddressOf(this),
             new hx2go.passes.RewriteArrayLength(this),
             new hx2go.passes.RewriteStringFromCharCode(this),
             new hx2go.passes.RewriteGoUIntNegativeConst(this),
@@ -830,6 +831,9 @@ class Context implements IContext {
         }
 
         switch expr.expr {
+            case TField(e, _) | TCast(e, _) if (e.t != null && Semantics.isNullableType(this, e.t) && e.expr.match(TCast({ t: TAbstract({ name: 'Pointer', pack: ['go'] }, _) | TAbstract({ name: 'Null', pack: [] }, [TAbstract({ name: 'Pointer', pack: ['go'] }, _)]) }, _))):
+                e.t = Semantics.getNullableType(this, e.t);
+
             case TField(e, FAnon(fa)) if (e.t.match(TType({ name: 'Tuple', pack: ['go'] }, _))): {
                 // we don't want to do anything.
             }

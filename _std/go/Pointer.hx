@@ -5,7 +5,7 @@ package go;
 @:forwardStatics
 @:go.AbstractNoGenericErasure
 @:semantics(reference)
-abstract Pointer<T>(T) {
+abstract Pointer<T>(Null<T>) {
 
     public var value(get, set): T;
 
@@ -14,9 +14,7 @@ abstract Pointer<T>(T) {
     }
 
     @:from
-    @:pure public static extern inline function addressOf<T>(x: Reference<T>): Pointer<T> {
-        return cast x;
-    }
+    @:pure public static extern function addressOf<T>(x: Reference<T>): Pointer<T>;
 
     @:to
     @:pure private extern inline function get_value(): T {
@@ -24,7 +22,7 @@ abstract Pointer<T>(T) {
     }
 
     private extern inline function set_value(x: T): T {
-        (Syntax.code("*{0} = {1}", (this : Pointer<T>), (cast x : T)) : T);
+        (Syntax.code("*{0} = {1}", (cast this : Pointer<T>), (cast x : T)) : T);
         return x;
     }
 

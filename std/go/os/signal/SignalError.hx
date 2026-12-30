@@ -5,4 +5,4 @@ extern typedef SignalError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
     @:native("Is") function _is(target: go.Error): (Bool);
 
-}>
+}>;

@@ -8,4 +8,4 @@ extern typedef Version = haxe.extern.EitherType<go.Byte, {
     @:native("GoString") function goString(): (String);
     @:native("String") function string(): (String);
 
-}>
+}>;

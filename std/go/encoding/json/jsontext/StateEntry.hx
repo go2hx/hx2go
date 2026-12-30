@@ -7,4 +7,4 @@ extern typedef StateEntry = haxe.extern.EitherType<go.UInt64, {
     @:native("Length") function length(): (go.Int64);
     @:native("NeedObjectName") function needObjectName(): (Bool);
 
-}>
+}>;

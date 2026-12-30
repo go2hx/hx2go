@@ -5,4 +5,4 @@ extern typedef FileAddr = haxe.extern.EitherType<String, {
     @:native("Network") function network(): (String);
     @:native("String") function string(): (String);
 
-}>
+}>;

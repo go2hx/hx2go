@@ -9,4 +9,4 @@ package go.math.big;
 extern typedef RoundingMode = haxe.extern.EitherType<go.Byte, {
     @:native("String") function string(): (String);
 
-}>
+}>;

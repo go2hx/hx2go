@@ -1,4 +1,4 @@
 package go.runtime;
 
 @:go.Type({ name: "quoted", instanceName: "runtime.quoted", imports: ["runtime"] })
-extern typedef Quoted = String
+extern typedef Quoted = String;

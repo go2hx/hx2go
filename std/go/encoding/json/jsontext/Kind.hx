@@ -14,4 +14,4 @@ extern typedef Kind = haxe.extern.EitherType<go.Byte, {
     **/
     @:native("String") function string(): (String);
 
-}>
+}>;

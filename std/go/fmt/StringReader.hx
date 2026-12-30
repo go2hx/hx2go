@@ -4,4 +4,4 @@ package go.fmt;
 extern typedef StringReader = haxe.extern.EitherType<String, {
     @:native("Read") function read(b: go.Slice<go.Byte>): (go.Result<go.GoInt>);
 
-}>
+}>;

@@ -9,4 +9,4 @@ package go.net.http;
     See https://tools.ietf.org/html/draft-ietf-httpbis-cookie-same-site-00 for details.
 **/
 @:go.Type({ name: "SameSite", instanceName: "http.SameSite", imports: ["net/http"] })
-extern typedef SameSite = go.GoInt
+extern typedef SameSite = go.GoInt;

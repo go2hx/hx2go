@@ -8,4 +8,4 @@ package go.compress.bzip2;
 extern typedef StructuralError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

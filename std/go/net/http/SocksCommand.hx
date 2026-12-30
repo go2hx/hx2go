@@ -4,4 +4,4 @@ package go.net.http;
 extern typedef SocksCommand = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

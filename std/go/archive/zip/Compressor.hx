@@ -8,4 +8,4 @@ package go.archive.zip;
     one goroutine at a time.
 **/
 @:go.Type({ name: "Compressor", instanceName: "zip.Compressor", imports: ["archive/zip"] })
-extern typedef Compressor = (w: go.io.Writer) -> (go.Result<go.io.WriteCloser>)
+extern typedef Compressor = (w: go.io.Writer) -> (go.Result<go.io.WriteCloser>);

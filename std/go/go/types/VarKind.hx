@@ -7,4 +7,4 @@ package go.go.types;
 extern typedef VarKind = haxe.extern.EitherType<go.UInt8, {
     @:native("String") function string(): (String);
 
-}>
+}>;

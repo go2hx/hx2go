@@ -4,4 +4,4 @@ package go.crypto;
 extern typedef HashUnavailableError = haxe.extern.EitherType<go.GoUInt, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

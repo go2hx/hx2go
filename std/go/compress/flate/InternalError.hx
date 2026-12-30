@@ -7,4 +7,4 @@ package go.compress.flate;
 extern typedef InternalError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

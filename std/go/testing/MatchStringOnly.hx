@@ -19,4 +19,4 @@ extern typedef MatchStringOnly = haxe.extern.EitherType<(pat: String, str: Strin
     @:native("StopTestLog") function stopTestLog(): (go.Error);
     @:native("WriteProfileTo") function writeProfileTo(p0: String, p1: go.io.Writer, p2: go.GoInt): (go.Error);
 
-}>
+}>;

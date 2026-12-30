@@ -8,4 +8,4 @@ package go.math.big;
 extern typedef Accuracy = haxe.extern.EitherType<go.Int8, {
     @:native("String") function string(): (String);
 
-}>
+}>;

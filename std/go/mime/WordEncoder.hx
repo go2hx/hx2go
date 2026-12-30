@@ -12,4 +12,4 @@ extern typedef WordEncoder = haxe.extern.EitherType<go.Byte, {
     **/
     @:native("Encode") function encode(charset: String, s: String): (String);
 
-}>
+}>;

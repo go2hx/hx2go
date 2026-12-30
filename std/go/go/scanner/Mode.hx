@@ -5,4 +5,4 @@ package go.go.scanner;
     They control scanner behavior.
 **/
 @:go.Type({ name: "Mode", instanceName: "scanner.Mode", imports: ["go/scanner"] })
-extern typedef Mode = go.GoUInt
+extern typedef Mode = go.GoUInt;

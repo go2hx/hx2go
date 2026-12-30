@@ -8,4 +8,4 @@ package go.encoding.json.v2;
     There are no exported fields or methods on Unmarshalers.
 **/
 @:go.Type({ name: "Unmarshalers", instanceName: "json.Unmarshalers", imports: ["encoding/json/v2"] })
-extern typedef Unmarshalers = go.encoding.json.v2.TypedArshalers<go.encoding.json.jsontext.Decoder>
+extern typedef Unmarshalers = go.encoding.json.v2.TypedArshalers<go.encoding.json.jsontext.Decoder>;

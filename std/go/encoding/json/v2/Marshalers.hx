@@ -8,4 +8,4 @@ package go.encoding.json.v2;
     There are no exported fields or methods on Marshalers.
 **/
 @:go.Type({ name: "Marshalers", instanceName: "json.Marshalers", imports: ["encoding/json/v2"] })
-extern typedef Marshalers = go.encoding.json.v2.TypedArshalers<go.encoding.json.jsontext.Encoder>
+extern typedef Marshalers = go.encoding.json.v2.TypedArshalers<go.encoding.json.jsontext.Encoder>;

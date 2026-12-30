@@ -5,4 +5,4 @@ extern typedef ErrorString = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
     @:native("RuntimeError") function runtimeError(): Void;
 
-}>
+}>;

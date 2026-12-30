@@ -30,4 +30,4 @@ extern typedef StructTag = haxe.extern.EitherType<String, {
     **/
     @:go.Tuple("value", "ok") @:native("Lookup") function lookup(key: String): (go.Tuple<{ value: String, ok: Bool }>);
 
-}>
+}>;

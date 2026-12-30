@@ -13,4 +13,4 @@ extern typedef Digest = haxe.extern.EitherType<go.UInt32, {
     @:native("UnmarshalBinary") function unmarshalBinary(b: go.Slice<go.Byte>): (go.Error);
     @:native("Write") function write(p: go.Slice<go.Byte>): (go.Result<go.GoInt>);
 
-}>
+}>;

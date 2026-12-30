@@ -7,4 +7,4 @@ package go.go.constant;
 extern typedef Kind = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

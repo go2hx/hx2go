@@ -5,4 +5,4 @@ package go.debug.dwarf;
     (See [Reader.Seek].)
 **/
 @:go.Type({ name: "Offset", instanceName: "dwarf.Offset", imports: ["debug/dwarf"] })
-extern typedef Offset = go.UInt32
+extern typedef Offset = go.UInt32;

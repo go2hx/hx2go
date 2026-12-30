@@ -26,4 +26,4 @@ extern typedef Dir = haxe.extern.EitherType<String, {
     **/
     @:native("Open") function open(name: String): (go.Result<go.net.http.File>);
 
-}>
+}>;

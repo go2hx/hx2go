@@ -4,4 +4,4 @@ package go.runtime;
 extern typedef LockRank = haxe.extern.EitherType<go.Int64, {
     @:native("String") function string(): (String);
 
-}>
+}>;

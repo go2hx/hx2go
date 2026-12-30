@@ -27,4 +27,4 @@ extern typedef VersionIndex = haxe.extern.EitherType<go.UInt16, {
     **/
     @:native("IsHidden") function isHidden(): (Bool);
 
-}>
+}>;

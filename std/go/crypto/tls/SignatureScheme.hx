@@ -8,4 +8,4 @@ package go.crypto.tls;
 extern typedef SignatureScheme = haxe.extern.EitherType<go.UInt16, {
     @:native("String") function string(): (String);
 
-}>
+}>;

@@ -6,4 +6,4 @@ package go.go.parser;
     parser functionality.
 **/
 @:go.Type({ name: "Mode", instanceName: "parser.Mode", imports: ["go/parser"] })
-extern typedef Mode = go.GoUInt
+extern typedef Mode = go.GoUInt;

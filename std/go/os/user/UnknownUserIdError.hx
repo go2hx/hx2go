@@ -7,4 +7,4 @@ package go.os.user;
 extern typedef UnknownUserIdError = haxe.extern.EitherType<go.GoInt, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

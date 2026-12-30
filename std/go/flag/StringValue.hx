@@ -6,4 +6,4 @@ extern typedef StringValue = haxe.extern.EitherType<String, {
     @:native("Set") function set(val: String): (go.Error);
     @:native("String") function string(): (String);
 
-}>
+}>;

@@ -6,4 +6,4 @@ extern typedef Uint64Value = haxe.extern.EitherType<go.UInt64, {
     @:native("Set") function set(s: String): (go.Error);
     @:native("String") function string(): (String);
 
-}>
+}>;

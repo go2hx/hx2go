@@ -9,4 +9,4 @@ extern typedef DirFS = haxe.extern.EitherType<String, {
     @:native("ReadLink") function readLink(name: String): (go.Result<String>);
     @:native("Stat") function stat(name: String): (go.Result<go.io.fs.FileInfo>);
 
-}>
+}>;

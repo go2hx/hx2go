@@ -7,4 +7,4 @@ package go.log.syslog;
     the default facility is [LOG_KERN].
 **/
 @:go.Type({ name: "Priority", instanceName: "syslog.Priority", imports: ["log/syslog"] })
-extern typedef Priority = go.GoInt
+extern typedef Priority = go.GoInt;

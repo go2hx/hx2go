@@ -4,4 +4,4 @@ package go.net;
 extern typedef Flags = haxe.extern.EitherType<go.GoUInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

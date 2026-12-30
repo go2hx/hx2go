@@ -8,4 +8,4 @@ package go.os.user;
 extern typedef UnknownUserError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

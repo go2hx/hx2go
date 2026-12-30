@@ -8,4 +8,4 @@ package go.debug.gosym;
 extern typedef UnknownFileError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

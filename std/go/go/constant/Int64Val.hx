@@ -6,4 +6,4 @@ extern typedef Int64Val = haxe.extern.EitherType<go.Int64, {
     @:native("Kind") function kind(): (go.go.constant.Kind);
     @:native("String") function string(): (String);
 
-}>
+}>;

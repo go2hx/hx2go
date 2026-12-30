@@ -17,4 +17,4 @@ package go.crypto.tls;
     Renegotiation is not defined in TLS 1.3.
 **/
 @:go.Type({ name: "RenegotiationSupport", instanceName: "tls.RenegotiationSupport", imports: ["crypto/tls"] })
-extern typedef RenegotiationSupport = go.GoInt
+extern typedef RenegotiationSupport = go.GoInt;

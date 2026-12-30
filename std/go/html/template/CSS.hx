@@ -14,4 +14,4 @@ package go.html.template;
     as it will be included verbatim in the template output.
 **/
 @:go.Type({ name: "CSS", instanceName: "template.CSS", imports: ["html/template"] })
-extern typedef CSS = String
+extern typedef CSS = String;

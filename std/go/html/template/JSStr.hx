@@ -14,4 +14,4 @@ package go.html.template;
     as it will be included verbatim in the template output.
 **/
 @:go.Type({ name: "JSStr", instanceName: "template.JSStr", imports: ["html/template"] })
-extern typedef JSStr = String
+extern typedef JSStr = String;

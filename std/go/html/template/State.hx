@@ -4,4 +4,4 @@ package go.html.template;
 extern typedef State = haxe.extern.EitherType<go.UInt8, {
     @:native("String") function string(): (String);
 
-}>
+}>;

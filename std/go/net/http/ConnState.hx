@@ -8,4 +8,4 @@ package go.net.http;
 extern typedef ConnState = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

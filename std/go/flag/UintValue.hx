@@ -6,4 +6,4 @@ extern typedef UintValue = haxe.extern.EitherType<go.GoUInt, {
     @:native("Set") function set(s: String): (go.Error);
     @:native("String") function string(): (String);
 
-}>
+}>;

@@ -12,4 +12,4 @@ package go.html.template;
     as it will be included verbatim in the template output.
 **/
 @:go.Type({ name: "URL", instanceName: "template.URL", imports: ["html/template"] })
-extern typedef URL = String
+extern typedef URL = String;

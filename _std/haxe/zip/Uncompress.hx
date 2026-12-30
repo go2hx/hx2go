@@ -22,6 +22,16 @@
 
 package haxe.zip;
 
+#if macro
+extern class Uncompress {
+	function new(?windowBits:Int):Void;
+	function execute(src:haxe.io.Bytes, srcPos:Int, dst:haxe.io.Bytes, dstPos:Int):{done:Bool, read:Int, write:Int};
+	function setFlushMode(f:FlushMode):Void;
+	function close():Void;
+	static function run(src:haxe.io.Bytes, ?bufsize:Int):haxe.io.Bytes;
+}
+#else
+
 import go.Bytes;
 import go.Io;
 import go.Slice;
@@ -81,3 +91,5 @@ class Uncompress {
 		return out;
 	}
 }
+
+#end

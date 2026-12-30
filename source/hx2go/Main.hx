@@ -70,7 +70,8 @@ class Main {
         RttiMap.awaitBuild(); // wait for the RTTI map building to finish, write a fallback Go file if time-out occurs
 
         final end = Sys.time();
-        Sys.println('hx2go took ${Std.string(Math.round((end - start) * 100000) / 100)}ms');
+        if (timesBool)
+            Sys.println('hx2go took ${Std.string(Math.round((end - start) * 100000) / 100)}ms');
     }
 
     public static function generate(archive: HxbArchive, absoluteOutput: String, mainClass: String, singleFile:Bool, sourcelineComments:Bool, res:haxe.ds.Map<String, Bytes>, times:hx2go.util.Times, codegenVersion:String, disableIncrementalCache:Bool = false, sourcemaps:Bool = true, goPackage:String = "main", noEntry:Bool = false, ?stdImport:String, profileEnabled:Bool = false): Void {

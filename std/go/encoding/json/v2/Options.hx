@@ -59,4 +59,4 @@ package go.encoding.json.v2;
     Options that do not affect a particular operation are ignored.
 **/
 @:go.Type({ name: "Options", instanceName: "json.Options", imports: ["encoding/json/v2"] })
-extern typedef Options = Dynamic;
+extern typedef Options = go.encoding.json.jsontext.Options;

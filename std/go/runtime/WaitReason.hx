@@ -4,4 +4,4 @@ package go.runtime;
 extern typedef WaitReason = haxe.extern.EitherType<go.UInt8, {
     @:native("String") function string(): (String);
 
-}>
+}>;

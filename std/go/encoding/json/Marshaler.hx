@@ -5,4 +5,4 @@ package go.encoding.json;
     can marshal themselves into valid JSON.
 **/
 @:go.Type({ name: "Marshaler", instanceName: "json.Marshaler", imports: ["encoding/json"] })
-extern typedef Marshaler = go.encoding.json.v2.Marshaler
+extern typedef Marshaler = go.encoding.json.v2.Marshaler;

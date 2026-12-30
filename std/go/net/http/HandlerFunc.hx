@@ -13,4 +13,4 @@ extern typedef HandlerFunc = haxe.extern.EitherType<(p0: go.net.http.ResponseWri
     **/
     @:native("ServeHTTP") function serveHTTP(w: go.net.http.ResponseWriter, r: go.Pointer<go.net.http.Request>): Void;
 
-}>
+}>;

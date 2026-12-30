@@ -6,4 +6,4 @@ extern typedef BoolVal = haxe.extern.EitherType<Bool, {
     @:native("Kind") function kind(): (go.go.constant.Kind);
     @:native("String") function string(): (String);
 
-}>
+}>;

@@ -35,4 +35,4 @@ extern typedef Token = haxe.extern.EitherType<go.GoInt, {
     **/
     @:native("String") function string(): (String);
 
-}>
+}>;

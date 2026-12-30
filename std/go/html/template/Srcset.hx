@@ -9,4 +9,4 @@ package go.html.template;
     as it will be included verbatim in the template output.
 **/
 @:go.Type({ name: "Srcset", instanceName: "template.Srcset", imports: ["html/template"] })
-extern typedef Srcset = String
+extern typedef Srcset = String;

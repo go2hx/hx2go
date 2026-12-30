@@ -4,4 +4,4 @@ package go.go.types;
 extern typedef UnifyMode = haxe.extern.EitherType<go.GoUInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

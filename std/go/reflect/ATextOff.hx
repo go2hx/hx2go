@@ -1,4 +1,4 @@
 package go.reflect;
 
 @:go.Type({ name: "aTextOff", instanceName: "reflect.aTextOff", imports: ["reflect"] })
-extern typedef ATextOff = Dynamic
+extern typedef ATextOff = Dynamic;

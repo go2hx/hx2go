@@ -8,4 +8,4 @@ package go.crypto.x509;
 extern typedef InsecureAlgorithmError = haxe.extern.EitherType<go.GoInt, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

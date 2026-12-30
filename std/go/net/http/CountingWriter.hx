@@ -4,4 +4,4 @@ package go.net.http;
 extern typedef CountingWriter = haxe.extern.EitherType<go.Int64, {
     @:native("Write") function write(p: go.Slice<go.Byte>): (go.Result<go.GoInt>);
 
-}>
+}>;

@@ -1,4 +1,4 @@
 package go.runtime;
 
 @:go.Type({ name: "sweepClass", instanceName: "runtime.sweepClass", imports: ["runtime"] })
-extern typedef SweepClass = go.UInt32
+extern typedef SweepClass = go.UInt32;

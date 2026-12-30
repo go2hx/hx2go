@@ -10,4 +10,4 @@ extern typedef IsolationLevel = haxe.extern.EitherType<go.GoInt, {
     **/
     @:native("String") function string(): (String);
 
-}>
+}>;

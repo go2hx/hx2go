@@ -8,4 +8,4 @@ package go.crypto.tls;
 extern typedef QUICEncryptionLevel = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

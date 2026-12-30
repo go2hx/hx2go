@@ -7,4 +7,4 @@ package go.go.ast;
     see [Object].
 **/
 @:go.Type({ name: "MergeMode", instanceName: "ast.MergeMode", imports: ["go/ast"] })
-extern typedef MergeMode = go.GoUInt
+extern typedef MergeMode = go.GoUInt;

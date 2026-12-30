@@ -5,4 +5,4 @@ extern typedef Int64Encoder = haxe.extern.EitherType<go.Int64, {
     @:native("Encode") function encode(dst: go.Slice<go.Byte>): Void;
     @:native("Len") function len(): (go.GoInt);
 
-}>
+}>;

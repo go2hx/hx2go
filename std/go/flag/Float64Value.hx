@@ -6,4 +6,4 @@ extern typedef Float64Value = haxe.extern.EitherType<Float, {
     @:native("Set") function set(s: String): (go.Error);
     @:native("String") function string(): (String);
 
-}>
+}>;

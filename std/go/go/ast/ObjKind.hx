@@ -7,4 +7,4 @@ package go.go.ast;
 extern typedef ObjKind = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

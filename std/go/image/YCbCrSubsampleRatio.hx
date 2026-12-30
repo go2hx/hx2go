@@ -7,4 +7,4 @@ package go.image;
 extern typedef YCbCrSubsampleRatio = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

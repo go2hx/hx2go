@@ -4,4 +4,4 @@ package go.go.types;
 extern typedef AtPos = haxe.extern.EitherType<go.GoInt, {
     @:native("Pos") function pos(): (go.go.token.Pos);
 
-}>
+}>;

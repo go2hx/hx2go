@@ -19,4 +19,4 @@ package go.html.template;
     converted to sanitized JSON when presented in a JavaScript context.
 **/
 @:go.Type({ name: "JS", instanceName: "template.JS", imports: ["html/template"] })
-extern typedef JS = String
+extern typedef JS = String;

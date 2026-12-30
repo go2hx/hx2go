@@ -47,4 +47,4 @@ extern typedef Pointer = haxe.extern.EitherType<String, {
     **/
     @:native("Tokens") function tokens(): (go.iter.Seq<String>);
 
-}>
+}>;

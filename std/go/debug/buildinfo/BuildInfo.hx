@@ -6,4 +6,4 @@ package go.debug.buildinfo;
     a much larger dependency.
 **/
 @:go.Type({ name: "BuildInfo", instanceName: "buildinfo.BuildInfo", imports: ["debug/buildinfo"] })
-extern typedef BuildInfo = go.runtime.debug.BuildInfo
+extern typedef BuildInfo = go.runtime.debug.BuildInfo;

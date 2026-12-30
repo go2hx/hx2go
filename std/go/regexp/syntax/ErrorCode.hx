@@ -7,4 +7,4 @@ package go.regexp.syntax;
 extern typedef ErrorCode = haxe.extern.EitherType<String, {
     @:native("String") function string(): (String);
 
-}>
+}>;

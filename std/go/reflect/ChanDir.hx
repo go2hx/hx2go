@@ -7,4 +7,4 @@ package go.reflect;
 extern typedef ChanDir = haxe.extern.EitherType<go.GoInt, {
     @:native("String") function string(): (String);
 
-}>
+}>;

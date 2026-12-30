@@ -27,4 +27,4 @@ extern typedef Hash = haxe.extern.EitherType<go.GoUInt, {
     @:native("Size") function size(): (go.GoInt);
     @:native("String") function string(): (String);
 
-}>
+}>;

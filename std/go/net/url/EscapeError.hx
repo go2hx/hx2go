@@ -4,4 +4,4 @@ package go.net.url;
 extern typedef EscapeError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

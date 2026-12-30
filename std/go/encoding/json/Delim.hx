@@ -7,4 +7,4 @@ package go.encoding.json;
 extern typedef Delim = haxe.extern.EitherType<go.Rune, {
     @:native("String") function string(): (String);
 
-}>
+}>;

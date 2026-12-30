@@ -8,4 +8,4 @@ package go.net.textproto;
 extern typedef ProtocolError = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

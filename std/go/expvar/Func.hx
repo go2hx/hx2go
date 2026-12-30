@@ -9,4 +9,4 @@ extern typedef Func = haxe.extern.EitherType<() -> (Dynamic), {
     @:native("String") function string(): (std.String);
     @:native("Value") function value(): (Dynamic);
 
-}>
+}>;

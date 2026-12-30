@@ -4,4 +4,4 @@ package go.os;
 extern typedef ErrSymlink = haxe.extern.EitherType<String, {
     @:native("Error") function error(): (String);
 
-}>
+}>;

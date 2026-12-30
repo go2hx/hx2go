@@ -4,4 +4,4 @@ package go.net.http.cgi;
 extern typedef NeverEnding = haxe.extern.EitherType<go.Byte, {
     @:native("Read") function read(p: go.Slice<go.Byte>): (go.Result<go.GoInt>);
 
-}>
+}>;

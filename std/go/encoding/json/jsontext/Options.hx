@@ -31,8 +31,4 @@ package go.encoding.json.jsontext;
     Options from this package may be used with the other packages.
 **/
 @:go.Type({ name: "Options", instanceName: "jsontext.Options", imports: ["encoding/json/jsontext"] })
-extern typedef Options = {
-
-    @:native("JSONOptions") function jSONOptions(p0: Dynamic): Void;
-
-}
+extern typedef Options = go.encoding.json.Options;

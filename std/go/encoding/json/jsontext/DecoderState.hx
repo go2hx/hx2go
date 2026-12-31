@@ -29,7 +29,7 @@ extern class DecoderState {
     @:native("CountNextDelimWhitespace") function countNextDelimWhitespace(): (go.GoInt);
     @:native("InitializeMultiline") function initializeMultiline(): Void;
     @:native("JSONOptions") function jSONOptions(p0: Dynamic): Void;
-    @:native("Join") function join(srcs: haxe.Rest<go.encoding.json.jsontext.Options>): Void;
+    @:native("Join") function join(srcs: haxe.Rest<go.encoding.json.Options>): Void;
     @:native("PeekKind") function peekKind(): (go.encoding.json.jsontext.Kind);
     @:native("PreviousTokenOrValue") function previousTokenOrValue(): (go.Slice<go.Byte>);
     @:native("ReadToken") function readToken(): (go.Result<go.encoding.json.jsontext.Token>);

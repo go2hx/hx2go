@@ -30,7 +30,7 @@ extern class EncoderState {
     @:native("Flush") function flush(): (go.Error);
     @:native("InitializeMultiline") function initializeMultiline(): Void;
     @:native("JSONOptions") function jSONOptions(p0: Dynamic): Void;
-    @:native("Join") function join(srcs: haxe.Rest<go.encoding.json.jsontext.Options>): Void;
+    @:native("Join") function join(srcs: haxe.Rest<go.encoding.json.Options>): Void;
     @:native("NeedFlush") function needFlush(): (Bool);
     @:native("UnwriteEmptyObjectMember") function unwriteEmptyObjectMember(prevName: go.Pointer<String>): (Bool);
     @:native("UnwriteOnlyObjectMemberName") function unwriteOnlyObjectMemberName(): (String);

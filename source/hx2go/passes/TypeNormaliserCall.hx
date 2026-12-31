@@ -36,7 +36,7 @@ class TypeNormaliserCall extends CompilerPass {
             var spread = false;
             var toType = param.t;
 
-            if (isEnumCtor && declared != null && idx < declared.length && TypeHelper.goEraseType(declared[idx].t).match(TDynamicAny | TDynamic(_))) {
+            if (isEnumCtor && declared != null && idx < declared.length && TypeHelper.goEraseType(declared[idx].t).match(TDynamicAny | TDynamic(_)) && !Semantics.canBypassNull(context, toType)) {
                 toType = TDynamicAny;
             }
 

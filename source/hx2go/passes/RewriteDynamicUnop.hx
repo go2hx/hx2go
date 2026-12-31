@@ -13,6 +13,7 @@ class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecr
 
     public function match(expr: HxbTypedExpr): Bool {
         return switch expr.expr {
+            case TUnop(OpNeg, _, _): true;
             case TUnop(OpIncrement | OpDecrement, _, _): true;
             case _: false;
         }
@@ -22,6 +23,7 @@ class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecr
         return switch op {
             case OpIncrement: OpAdd;
             case OpDecrement: OpSub;
+            case OpNeg: OpMult;
             case _: throw "bad dyn unop";
         }
     }
@@ -53,7 +55,9 @@ class RewriteDynamicUnop extends CompilerPass { // only for OpIncrement / OpDecr
 
         var tmp_ident = () -> new HxbTypedExpr(TLocal(tmp), tmp.type, tmp.pos);
         var assign_op = (e: HxbTypedExpr, op: HxbUnop) -> {
-            return new HxbTypedExpr(TBinop(OpAssignOp(unopToBinop(op)), e, new HxbTypedExpr(TConst(TInt(1)), TInt, expr.pos)), expr.t, expr.pos);
+            var op = unopToBinop(op);
+            var constInt = op == OpMult ? -1 : 1;
+            return new HxbTypedExpr(TBinop(OpAssignOp(op), e, new HxbTypedExpr(TConst(TInt(constInt)), TInt, expr.pos)), expr.t, expr.pos);
         }
 
         var o = switch expr.expr {

@@ -115,6 +115,7 @@ class Context implements IContext {
             new hx2go.passes.CastInstToEnum(this),
             new hx2go.passes.RewriteDynamicCall(this),
             new hx2go.passes.RewriteDynamicUnop(this),
+            new hx2go.passes.RewriteDynamicNeg(this),
             new hx2go.passes.RewriteDynamicBinop(this),
             new hx2go.passes.FieldAccessDynamicSet(this),
             new hx2go.passes.FieldAccessDynamicGet(this),

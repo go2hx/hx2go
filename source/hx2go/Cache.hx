@@ -89,10 +89,32 @@ class Cache {
         return hashBytes(buf.getBytes());
     }
 
+    // @:no_cache added to main(), prevents cache from working on the Main module
+    private function noMainModuleCache(mod:HxbModule) {
+        switch mod.types[0] {
+            case MClass(c) if (c.path.name == "Main_Fields_"):
+                for (s in c.statics) {
+                    if (s.name == "main") {
+                        for (m in s.meta) {
+                            if (m.name == ":no_cache")
+                                return true;
+                        }
+                        break;
+                    }
+                }
+            default:
+        }
+        return false;
+    }
+
     public function isHit(codegenVersion:String, archive:HxbArchive, mod:HxbModule):Bool {
         if (!enabled) return false;
 
         var dotPath = mod.dotPath();
+
+        if (dotPath == "Main" && noMainModuleCache(mod))
+            return false;
+
         var key = computeModuleKey(codegenVersion, archive, mod);
         if (bytesEqual(cacheKeys.get(dotPath), key)) {
             return true;

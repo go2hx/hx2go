@@ -1,0 +1,6 @@
+-cp examples/physx
+-m Main
+-L hx2go
+-D go-lib=github.com/mikaib/physx-go
+-D go-run
+--custom-target go=output/examples/physx

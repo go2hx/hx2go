@@ -767,7 +767,7 @@ class Context implements IContext {
 
                 if (fwdNorm.match(TDynamic(_) | TDynamicAny)) {
                     TDynamicAny;
-                } else if (fwdNorm.match(TInst({ name: "Array", pack: [] }, [TDynamic(_) | TDynamicAny]) | TAbstract({ name: "Vector", pack: ["haxe", "ds"] }, _))) {
+                } else if (fwdNorm.match(TInst({ name: "Array", pack: [] }, [TDynamic(_) | TDynamicAny]) | TAbstract({ name: "Vector", pack: ["haxe", "ds"] } | { name: "Null", pack: [] }, _))) {
                     fwdNorm;
                 } else {
                     TType(path, params.map(normalize));

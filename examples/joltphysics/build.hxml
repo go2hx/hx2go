@@ -1,0 +1,7 @@
+-cp examples/joltphysics
+-m Main
+-L hx2go
+-D go-lib=github.com/mikaib/gojoltc/jolt
+-D go-run
+-D go-cgo
+--custom-target go=output/examples/joltphysics

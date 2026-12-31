@@ -6,7 +6,7 @@ import sys.io.File;
 import sys.io.Process;
 
 class Version {
-    public static function gitVersion(path: String): String {
+    public static function getVersion(path: String): String {
         var stamped = Path.join([ path, '.repo-version' ]);
         if (FileSystem.exists(stamped)) {
             return StringTools.trim(File.getContent(stamped));
@@ -15,11 +15,16 @@ class Version {
         try {
             var proc = new Process('git', [ '-C', path, 'rev-parse', 'HEAD' ]);
             if (proc.exitCode() != 0) {
-                trace('cannot execute `git rev-parse HEAD` ' + proc.stderr.readAll().toString());
+                throw 'cannot execute `git rev-parse HEAD` ' + proc.stderr.readAll().toString();
                 return '';
             }
             return proc.stdout.readLine();
         } catch (e: Dynamic) {
+            // fallback to haxelib version
+            if (FileSystem.exists("haxelib.json")) {
+                var data = haxe.Json.parse(File.getContent("haxelib.json"));
+                return data.version;
+            }
             return '';
         }
     }
@@ -28,7 +33,7 @@ class Version {
         #if rebuild
         return true;
         #else
-        var v = gitVersion(path);
+        var v = getVersion(path);
         var versionFile = Path.join([path, "version.txt"]);
         if (!FileSystem.exists(versionFile) || v != File.getContent(versionFile)) {
             if (change) {

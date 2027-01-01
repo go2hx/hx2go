@@ -16,6 +16,7 @@ import hxb.Typed.HxbTypedExprDef.TConst;
 import hxb.Ast.HxbBinop;
 import hx2go.util.TypeHelper;
 import hx2go.util.ExprHelper;
+import hxb.FieldRef;
 import hxb.Ast.HxbUnop;
 import hxb.Typed.HxbTypedExprDef;
 import hxb.Typed.HxbTObjectField;
@@ -982,47 +983,57 @@ class ExprWriter extends WriterImpl {
         return new OutputBuffer(str);
     }
 
-    // A class can embed an interface and a superclass which both promote
-    // the same member name in Go. Select the actual declaring class storage.
-    function inheritedFieldOwner(e: HxbTypedExpr, name: String): Null<String> {
+    // Use the declaring field's HXB identity and the direct superclass embeddings.
+    function inheritedFieldPath(e: HxbTypedExpr, ref: FieldRef): String {
+        if (ref.owner == null || ref.name == null) return "";
+        var ownerType = writer.context.resolve(ref.owner);
+        if (ownerType == null) return "";
+        var owner = switch ownerType {
+            case MClass(cls): cls;
+            case _: return "";
+        }
+        if (owner.flags & (HxbClassFlag.CExtern | HxbClassFlag.CInterface) != 0) return "";
+
+        var field = Lambda.find(owner.fields, field ->
+            (field.name == ref.name || StringConversions.nameToFieldName(field.name) == ref.name)
+            && field.kind.match(KVar(_, _)) && writer.classes.shouldGenVar(field));
+        if (field == null) return "";
+
         var receiverType = switch e.expr {
             case TLocal(v): v.type;
             case _: e.t;
         };
-        if (receiverType == null) return null;
+        if (receiverType == null) return "";
         var followed = TypeHelper.follow(writer.context, receiverType, false);
-        if (followed == null) return null;
+        if (followed == null) return "";
         var current = switch followed {
             case TInst(actual, _): actual;
-            case _: return null;
+            case _: return "";
         };
-        var depth = 0;
+
+        var path = [];
         while (current != null) {
-            var mod = writer.context.resolve(current);
-            if (mod == null) return null;
-            var cls = switch mod {
-                case MClass(c): c;
-                case _: return null;
-            };
-            if (cls.flags & (HxbClassFlag.CExtern | HxbClassFlag.CInterface) != 0) return null;
-            for (field in cls.fields) {
-                if ((field.name == name || StringConversions.nameToFieldName(field.name) == name)
-                    && field.kind.match(KVar(_, _)) && writer.classes.shouldGenVar(field)) {
-                    return depth == 0 ? null : writer.context.resolvedInstanceName(cls.path);
-                }
+            var moduleType = writer.context.resolve(current);
+            if (moduleType == null) return "";
+            var cls = switch moduleType {
+                case MClass(cls): cls;
+                case _: return "";
+            }
+            if (cls.flags & (HxbClassFlag.CExtern | HxbClassFlag.CInterface) != 0) return "";
+            if (cls.path.dotPath() == owner.path.dotPath()) {
+                return path.length == 0 ? "" : path.join(".") + ".";
             }
             current = cls.superClass?.t;
-            depth++;
+            if (current != null) path.push(writer.context.resolvedInstanceName(current));
         }
-        return null;
+        return "";
     }
 
     public function writeField(expr: HxbTypedExpr, e: HxbTypedExpr, fa: HxbFieldAccess): OutputBuffer {
         var estr = writeExpr(e);
         var str = switch fa {
             case FInstance(c, params, cf):
-                var owner = inheritedFieldOwner(e, cf.name);
-                owner == null ? '${estr}.${cf.name}' : '${estr}.$owner.${cf.name}';
+                '${estr}.${inheritedFieldPath(e, cf)}${cf.name}';
             case FStatic(c, cf): {
                 var m = writer.context.resolve(c);
                 if (m == null) {

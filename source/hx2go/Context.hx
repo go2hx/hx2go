@@ -1185,6 +1185,14 @@ class Context implements IContext {
 
             var closePrepass = times.start("transform.prepass");
             prepass(f.expr.expr);
+            // Reconcile initializer types before running the cast passes.
+            if (f.kind.match(KVar(_))) {
+                var converted = TypeHelper.reconcile(f.type, f.expr.expr, f.expr.expr.t);
+                if (converted != null) {
+                    f.expr.expr = converted;
+                    prepass(f.expr.expr);
+                }
+            }
             closePrepass();
 
             var closeMatch = times.start("transform.match");

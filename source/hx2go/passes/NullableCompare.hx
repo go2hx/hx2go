@@ -4,6 +4,7 @@ import hxb.Typed.HxbTypedExpr;
 import hxb.HxbModuleType;
 import hx2go.util.TypeHelper;
 import hx2go.util.ExprHelper;
+import hx2go.util.ExprHelper.UnwrapMode;
 import hx2go.normaliser.Semantics;
 import hxb.Ast.HxbBinop;
 import hxb.HxbType;
@@ -89,10 +90,6 @@ class NullableCompare extends CompilerPass {
         }
     }
     
-    static function isDynamic(t: HxbType): Bool {
-        return t != null && t.match(TDynamic(_) | TDynamicAny);
-    }
-
     function valueOf(e: HxbTypedExpr, boxed: Bool): HxbTypedExpr {
         if (!boxed) {
             return hx2go.normaliser.ExprCopy.copy(e);
@@ -106,7 +103,6 @@ class NullableCompare extends CompilerPass {
     // <, <=, >, >= against null are false, unless both sides are null and the op allows equality
     function executeRelational(expr: HxbTypedExpr, op: HxbBinop, left: HxbTypedExpr, right: HxbTypedExpr): Void {
         var eq = op.match(OpGte | OpLte);
-        var opStr = switch op { case OpGt: ">"; case OpGte: ">="; case OpLt: "<"; case _: "<="; }
         var raw = (template: String, args: Array<HxbTypedExpr>) -> ExprHelper.createUntyped(template, args).expr;
 
         if (TypeHelper.isNullConst(left) || TypeHelper.isNullConst(right)) {
@@ -126,14 +122,10 @@ class NullableCompare extends CompilerPass {
             var rightValid = rightBoxed ? "({1}).Valid" : "true";
             var args = [hx2go.normaliser.ExprCopy.copy(left), hx2go.normaliser.ExprCopy.copy(right)];
 
-            var comparison = if (isDynamic(left.t) || isDynamic(right.t)) {
-                args.push(new HxbTypedExpr(TBinop(op, valueOf(left, leftBoxed), valueOf(right, rightBoxed)), TBool, expr.pos));
-                "{2}";
-            } else {
-                var leftValue = leftBoxed ? "({0}).Value" : "{0}";
-                var rightValue = rightBoxed ? "({1}).Value" : "{1}";
-                '($leftValue $opStr $rightValue)';
-            }
+            // Preserve the operand payload types so the numeric promotion pass
+            // can reconcile Int and Float before rendering the comparison.
+            args.push(new HxbTypedExpr(TBinop(op, valueOf(left, leftBoxed), valueOf(right, rightBoxed)), TBool, expr.pos));
+            var comparison = "{2}";
 
             expr.expr = raw(
                 '($leftValid && $rightValid && $comparison'
@@ -238,11 +230,7 @@ class NullableCompare extends CompilerPass {
     }
 
     static function isValueConst(e: HxbTypedExpr): Bool {
-        return switch e.expr {
-            case TConst(TInt(_) | TFloat(_) | TBool(_) | TString(_)): true;
-            case TParenthesis(inner) | TMeta(_, inner) | TCast(inner, _): isValueConst(inner);
-            case _: false;
-        }
+        return ExprHelper.unwrap(e, UnwrapMode.All).expr.match(TConst(TInt(_) | TFloat(_) | TBool(_) | TString(_)));
     }
 
 }

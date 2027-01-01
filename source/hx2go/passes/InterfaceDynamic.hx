@@ -24,7 +24,8 @@ class InterfaceDynamic extends CompilerPass {
             case [TCast(e, _), TCast({ t: TInst(tp, _ )}, _)]: {
                 switch context.resolve(tp) {
                     case MClass(x) if (x.flags & HxbClassFlag.CInterface != 0): {
-                        expr.expr = ExprHelper.createUntyped("any({0}.VTable)", [e]).expr;
+                        expr.expr = if (TypeHelper.isNullConst(e)) TConst(TNull)
+                            else ExprHelper.createUntyped("func() any { v := {0}; if v == nil { return nil }; return v.VTable }()", [e]).expr;
                     }
 
                     case _: return;

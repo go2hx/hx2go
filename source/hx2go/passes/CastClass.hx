@@ -39,6 +39,10 @@ class CastClass extends CompilerPass {
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {
         switch [expr.expr, classType(expr.t)] {
             case [TCast(e, tm), TInst(tp, _)]:
+                if (TypeHelper.isNullConst(e)) {
+                    expr.expr = TConst(TNull);
+                    return;
+                }
                 var sourceType = classType(e.t);
                 switch sourceType {
                     case TInst({ name: "Array", pack: [] }, _): {

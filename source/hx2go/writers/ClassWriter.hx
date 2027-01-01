@@ -423,7 +423,20 @@ class ClassWriter extends WriterImpl {
 
                 var signature = writeFunctionArgs(f.field.type, f.field);
                 var ret = signature.returnType == TVoid ? "" : writer.types.writeHxbType(signature.returnType).toString();
-                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret { this := obj; _ = this; ${signature.wrapperStart}${writer.exprs.writeExpr(f.field.expr.expr, true)}${signature.wrapperEnd} }', 1);
+                
+                var receiver = f.inst.path.dotPath() == cls.path.dotPath()
+                    ? "obj" : '&obj.${StringConversions.typePathClassInstanceName(f.inst.path)}';
+                buf.add('{', 1);
+                var boundName = "_hx_dyn_receiver";
+                while (Lambda.exists(signature.args, a -> a.name == boundName)) boundName = "_" + boundName;
+                buf.add('$boundName := $receiver', 2);
+                buf.add('obj.${StringConversions.nameToFieldName(f.field.name)}_Dyn = func(${signature.buf}) $ret {', 2);
+                buf.add('this := $boundName; _ = this', 3);
+                buf.addBuffer(signature.wrapperStart, 3);
+                buf.addBuffer(writer.exprs.writeExpr(f.field.expr.expr, true), 3);
+                buf.addBuffer(signature.wrapperEnd, 3);
+                buf.add('}', 2);
+                buf.add('}', 1);
             }
 
             for (v in vtables) {
@@ -486,24 +499,28 @@ class ClassWriter extends WriterImpl {
             buf.add('HxMakeArray[string](${fieldNames.map(f -> '"${f}"').join(", ")}),', 1);
             buf.add('${firstSuper != null ? '${StringConversions.typePathClassInstanceName(firstSuper.path)}_RTTI' : 'nil'},', 1);
             buf.add('HxMakeArray[*Hx_Obj_go_haxe_hxclass](${cls.interfaces.map(i -> '${writer.context.resolvedInstanceName(i.t)}_RTTI').join(", ")}),', 1);
-            buf.add('func (params HxArray[any]) any {', 1);
-            var ctorCallArgs = [ for (i in 0...ctor.args.length) 'HxConvert[${writer.types.writeHxbType(ctor.args[i].t).toString()}](params.Get(${i}))' ];
-            buf.add('return ${StringConversions.typePathClassInstanceName(cls.path)}_CreateInstance(${ctorCallArgs.join(", ")})', 2);
-            buf.add('},', 1);
-            buf.add('func () any {', 1);
-            buf.add('return ${StringConversions.typePathClassInstanceName(cls.path)}_CreateEmptyInstance()', 2);
-            buf.add('},', 1);
+            // Constructor functions may refer back to this or another RTTI.
+            // Populate them after package variables are initialized.
+            buf.add('nil, nil,', 1);
             buf.add('${classMeta(cls)},', 1);
             // defered init for getStaticFieldPtr
             buf.add('nil,', 1);
             buf.addInline(')\n');
+            var rtti = '${StringConversions.typePathClassInstanceName(cls.path)}_RTTI';
+            var ctorCallArgs = [ for (i in 0...ctor.args.length) 'HxConvert[${writer.types.writeHxbType(ctor.args[i].t).toString()}](params.Get(${i}))' ];
+            buf.add('func init() {');
+            buf.add('$rtti.Hx_Field_createInstance = func (params HxArray[any]) any {', 1);
+            buf.add('return ${StringConversions.typePathClassInstanceName(cls.path)}_CreateInstance(${ctorCallArgs.join(", ")})', 2);
+            buf.add('}', 1);
+            buf.add('$rtti.Hx_Field_createEmptyInstance = func () any {', 1);
+            buf.add('return ${StringConversions.typePathClassInstanceName(cls.path)}_CreateEmptyInstance()', 2);
+            buf.add('}', 1);
             if (cls.statics.length > 0) {
-                buf.add('func init() {');
-                buf.addInline('\t${StringConversions.typePathClassInstanceName(cls.path)}_RTTI.Hx_Field_getStaticFieldPtr = ');
+                buf.addInline('\t$rtti.Hx_Field_getStaticFieldPtr = ');
                 buf.addBuffer(writeStaticFieldPtrClosure(cls), 1, false);
                 buf.addInline('\n');
-                buf.add('}');
             }
+            buf.add('}');
 
             buf.add('');
             buf.add('func (this *${StringConversions.typePathClassInstanceName(cls.path)}) Hx_Field__RTTI() *Hx_Obj_go_haxe_hxclass {');
@@ -765,19 +782,10 @@ class ClassWriter extends WriterImpl {
                 if (valueExpr?.expr.match(TBlock(_))) {
                     return value;
                 }
-				if ((oargType.match(TType(_, _)) || hx2go.normaliser.Semantics.isFloatType(writer.context, oargType) || hx2go.normaliser.Semantics.isIntegerType(writer.context, oargType)) && isNumericConstExpr(valueExpr)) {
+				if ((oargType.match(TType(_, _)) || hx2go.normaliser.Semantics.isFloatType(writer.context, oargType) || hx2go.normaliser.Semantics.isIntegerType(writer.context, oargType)) && ExprHelper.isNumericConst(valueExpr, true)) {
 					return '${oargName} = ${writer.types.writeHxbType(oargType)}(${value})';
 				}
 				return '${oargName} = ${value}';
-		}
-	}
-
-	static function isNumericConstExpr(e: HxbTypedExpr): Bool {
-		if (e == null) return false;
-		return switch e.expr {
-			case TConst(TInt(_) | TFloat(_)): true;
-			case TCast(inner, _) | TParenthesis(inner) | TMeta(_, inner) | TUnop(_, _, inner): isNumericConstExpr(inner);
-			case _: false;
 		}
 	}
 

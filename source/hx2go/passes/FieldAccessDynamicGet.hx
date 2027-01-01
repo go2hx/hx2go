@@ -36,6 +36,7 @@ class FieldAccessDynamicGet extends CompilerPass {
 
         expr.expr = o.expr;
         expr.t = o.t;
+        if (o != expr) context.submitNode(expr, true, 1);
     }
 
 }

@@ -1,6 +1,8 @@
 package hx2go.normaliser;
 
 import hx2go.util.TypeHelper;
+import hx2go.util.ExprHelper;
+import hx2go.util.ExprHelper.UnwrapMode;
 import hxb.Typed.HxbTypedExpr;
 import hxb.tools.TypedExprTools;
 import hxb.Ast.HxbBinop;
@@ -160,10 +162,9 @@ class Semantics {
     }
 
     public static function isConstant(e: HxbTypedExpr): Bool {
-        return switch e.expr {
+        return switch ExprHelper.unwrap(e, UnwrapMode.All).expr {
             case TConst(TThis | TSuper): false;
             case TConst(_): true;
-            case TParenthesis(e1) | TMeta(_, e1) | TCast(e1, _): isConstant(e1);
             case TUnop(OpNeg | OpNegBits, _, e1): isConstant(e1);
             case _: false;
         }
@@ -171,9 +172,9 @@ class Semantics {
 
     // TODO: check purity status for TCall
     public static function hasSideEffects(e: HxbTypedExpr): Bool {
-        return switch e.expr {
+        return switch ExprHelper.unwrap(e, UnwrapMode.All).expr {
             case TConst(_) | TLocal(_) | TTypeExpr(_) | TIdent(_): false;
-            case TParenthesis(e1) | TMeta(_, e1) | TCast(e1, _) | TEnumIndex(e1) | TEnumParameter(e1, _, _): hasSideEffects(e1);
+            case TEnumIndex(e1) | TEnumParameter(e1, _, _): hasSideEffects(e1);
             case TBinop(OpAssign | OpAssignOp(_), _, _): true;
             case TBinop(_, a, b): hasSideEffects(a) || hasSideEffects(b);
             case TUnop(OpIncrement | OpDecrement, _, _): true;
@@ -266,7 +267,7 @@ class Semantics {
     }
 
     static function isReassignableCallee(callee: HxbTypedExpr, context: IContext): Bool {
-        return switch callee.expr {
+        return switch ExprHelper.unwrap(callee).expr {
             case TField(_, FStatic(tp, cf)) if (cf.name != null):
                 switch context.resolve(tp) {
                     case MClass(c):
@@ -277,7 +278,6 @@ class Semantics {
                 }
 
             case TField(_, FInstance(_, _, cf)) if (cf.name != null): StringTools.endsWith(cf.name, "_Dyn");
-            case TParenthesis(e) | TMeta(_, e): isReassignableCallee(e, context);
             case _: false;
         }
     }
@@ -365,11 +365,10 @@ class Semantics {
             return false;
         }
 
+        e = ExprHelper.unwrap(e);
         return switch e.expr {
             case TLocal(v) if (v != null && v.type != null):
                 isNullableType(context, context.normalize(v.type));
-            case TParenthesis(inner) | TMeta(_, inner):
-                isNullableExpr(context, inner);
             case _:
                 e.t != null && isNullableType(context, e.t);
         }
@@ -394,7 +393,12 @@ class Semantics {
         }
     }
 
+    static function isTrueConstant(e: HxbTypedExpr): Bool {
+        return ExprHelper.unwrap(e).expr.match(TConst(TBool(true)));
+    }
+
     public static function allPathsReturn(e: HxbTypedExpr): { allPathsReturn: Bool, isVoidType: Bool } {
+        e = ExprHelper.unwrap(e);
         return switch e.expr {
             case TReturn(e1):
                 { allPathsReturn: true, isVoidType: e1 == null || (e1.t != null && e1.t.match(TVoid)) };
@@ -445,11 +449,8 @@ class Semantics {
                     { allPathsReturn: ok, isVoidType: isVoid };
                 }
 
-            case TWhile(econd, e1, true) if (isConstant(econd) && econd.expr.match(TConst(TBool(true)))):
+            case TWhile(econd, e1, true) if (isTrueConstant(econd)):
                 { allPathsReturn: !breaksLoop(e1), isVoidType: allPathsReturn(e1).isVoidType };
-
-            case TParenthesis(e1) | TMeta(_, e1):
-                allPathsReturn(e1);
 
             case _:
                 { allPathsReturn: false, isVoidType: false };

@@ -31,14 +31,12 @@ class SwitchDefault extends CompilerPass {
     }
 
     function addDefault(expr: HxbTypedExpr): Void {
+        expr = ExprHelper.unwrap(expr);
         switch expr.expr {
             case TBlock(exprs) if (exprs.length > 0):
                 addDefault(exprs[exprs.length - 1]);
 
             case TReturn(e) if (e != null):
-                addDefault(e);
-
-            case TParenthesis(e) | TMeta(_, e):
                 addDefault(e);
 
             case TIf(_, eif, eelse) if (eelse != null):

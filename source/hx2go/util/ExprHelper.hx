@@ -9,6 +9,34 @@ import hxb.Typed.HxbFieldAccess;
 
 class ExprHelper {
 
+    /**
+        Removes expression wrappers without modifying the original AST.
+        Casts are retained by default because they can change the value's type.
+    **/
+    public static function unwrap(e: HxbTypedExpr, mode: UnwrapMode = Syntax, ?accept: HxbTypedExpr -> Bool): HxbTypedExpr {
+        while (e != null) {
+            var inner = switch e.expr {
+                case TParenthesis(inner): inner;
+                case TMeta(_, inner) if (mode == Syntax || mode == All): inner;
+                case TCast(inner, target) if (mode == All || mode == Casts || (mode == ImplicitCasts && target == null)): inner;
+                case _: null;
+            }
+            if (inner == null || (accept != null && !accept(inner))) return e;
+            e = inner;
+        }
+        return e;
+    }
+
+    public static function isNumericConst(e: HxbTypedExpr, unwrapCasts: Bool = false): Bool {
+        e = unwrap(e, unwrapCasts ? All : Syntax);
+        if (e == null) return false;
+        return switch e.expr {
+            case TConst(TInt(_) | TFloat(_)): true;
+            case TUnop(_, _, inner): isNumericConst(inner, unwrapCasts);
+            case _: false;
+        }
+    }
+
     public static function isResultType(t: HxbType): Bool {
         return t != null && switch t {
             case TAbstract({ pack: ['go'], name: 'Result' }, _): true;
@@ -18,11 +46,7 @@ class ExprHelper {
     }
 
     public static function unwrapResultType(e: HxbTypedExpr): HxbTypedExpr {
-        return switch e.expr {
-            case TCast(inner, null) if (isResultType(inner.t)): unwrapResultType(inner);
-            case TParenthesis(inner) if (isResultType(inner.t)): unwrapResultType(inner);
-            case _: e;
-        }
+        return unwrap(e, ImplicitCasts, inner -> isResultType(inner.t));
     }
 
     public static function createNullNullable(context: IContext, t: HxbType): HxbTypedExpr {
@@ -133,4 +157,12 @@ class ExprHelper {
         );
     }
 
+}
+
+enum abstract UnwrapMode(Int) {
+    // All modes unwrap parentheses. Only these two unwrap metadata too.
+    var Syntax;
+    var All;
+    var Casts;
+    var ImplicitCasts;
 }

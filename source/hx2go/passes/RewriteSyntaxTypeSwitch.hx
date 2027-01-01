@@ -3,6 +3,7 @@ package hx2go.passes;
 import hxb.Typed.HxbTypedExpr;
 import hxb.tools.TypedExprTools;
 import hx2go.util.ExprHelper;
+import hx2go.util.ExprHelper.UnwrapMode;
 import hx2go.normaliser.Semantics;
 
 class RewriteSyntaxTypeSwitch extends CompilerPass {
@@ -28,7 +29,7 @@ class RewriteSyntaxTypeSwitch extends CompilerPass {
                 var template = 'switch _hx_arg := ${isBasic(value) ? "any({0})" : "{0}"}.(type) {\n';
 
                 for (param in params) {
-                    switch unwrap(param).expr {
+                    switch ExprHelper.unwrap(param, UnwrapMode.All).expr {
                         case TCall({ expr: TField(_, FStatic({ name: 'TypeSwitch' }, cf)) }, cargs): {
                             switch cf.name {
                                 case "typeCase" if (cargs.length == 1):
@@ -60,7 +61,7 @@ class RewriteSyntaxTypeSwitch extends CompilerPass {
     }
 
     function isBasic(value: HxbTypedExpr): Bool {
-        var inner = unwrap(value);
+        var inner = ExprHelper.unwrap(value, UnwrapMode.All);
         var t = switch inner.expr {
             case TLocal(v): v.type;
             case _: inner.t;
@@ -97,13 +98,6 @@ class RewriteSyntaxTypeSwitch extends CompilerPass {
         return switch f.expr {
             case TFunction(tf) if (tf.args.length == 1 && tf.args[0].v.name != "_"): tf.args[0].v.name;
             case _: null;
-        }
-    }
-
-    static function unwrap(e: HxbTypedExpr): HxbTypedExpr {
-        return switch e.expr {
-            case TParenthesis(inner) | TMeta(_, inner) | TCast(inner, _): unwrap(inner);
-            case _: e;
         }
     }
 

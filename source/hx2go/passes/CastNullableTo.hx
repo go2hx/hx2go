@@ -116,6 +116,15 @@ class CastNullableTo extends CompilerPass {
                     var nullType = context.goType(expr.t);
                     switch e.expr {
                         case TArray(arr, idx): {
+                            if (TypeHelper.follow(context, arr.t).match(TDynamic(_) | TDynamicAny)) {
+                                var call = ExprHelper.createCallStatic(context,
+                                    {name: 'HxDynamic', moduleName: 'HxDynamic', pack: ['go', 'haxe']},
+                                    'getArrayIndex', [arr, idx]);
+                                call.t = TDynamicAny;
+                                expr.expr = TCast(call, null);
+                                context.submitNode(expr, true);
+                                return;
+                            }
                             context.submitNode(arr, true);
                             context.submitNode(idx, true);
 

@@ -1,5 +1,7 @@
 package hx2go.util;
 
+import hx2go.util.ExprHelper.UnwrapMode;
+
 import hxb.HxbType;
 import hxb.TypePath;
 import hxb.Typed.HxbModuleTypeRef;
@@ -11,11 +13,7 @@ import haxe.runtime.Copy;
 class TypeHelper {
 
     public static function isNullConst(e: HxbTypedExpr): Bool {
-        return switch e.expr {
-            case TConst(TNull): true;
-            case TParenthesis(inner) | TMeta(_, inner) | TCast(inner, _): isNullConst(inner);
-            case _: false;
-        }
+        return ExprHelper.unwrap(e, UnwrapMode.All).expr.match(TConst(TNull));
     }
 
     public static function goEraseType(t: HxbType): HxbType {

@@ -8,6 +8,7 @@ import hxb.Typed.HxbTConstant;
 import hxb.Ast.HxbUnop;
 import hxb.Ast.HxbBinop;
 import hx2go.util.ExprHelper;
+import hx2go.util.ExprHelper.UnwrapMode;
 
 class Normaliser {
 
@@ -98,11 +99,7 @@ class Normaliser {
     }
 
     private function isLiteralInt(e: HxbTypedExpr): Bool {
-        return switch e.expr {
-            case TConst(TInt(_)): true;
-            case TParenthesis(inner) | TCast(inner, _): isLiteralInt(inner);
-            case _: false;
-        }
+        return ExprHelper.unwrap(e, UnwrapMode.Casts).expr.match(TConst(TInt(_)));
     }
 
     private function needsOverflowGuard(t: HxbType): Bool {

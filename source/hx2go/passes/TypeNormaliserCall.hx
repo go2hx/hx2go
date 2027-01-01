@@ -77,6 +77,8 @@ class TypeNormaliserCall extends CompilerPass {
             if (spread) {
                 rewriteSpreadArg(arg, restElement);
                 changed = true;
+            } else if (reconcileLocalArgument(arg, toType)) {
+                changed = true;
             } else if (needsCast(arg, toType)) {
                 var c = ExprHelper.createCast(arg, toType);
                 if (param.opt && !isEnumCtor && !Semantics.isNullableType(context, param.t)) {
@@ -197,6 +199,20 @@ class TypeNormaliserCall extends CompilerPass {
     static function needsCast(arg: HxbTypedExpr, toType: HxbType): Bool {
         return (!(toType.match(TDynamicAny | TDynamic(_)) && !(arg.expr.match(TConst(TInt(_))) && arg.t.match(TInt))) || arg.t.match(TAbstract({ pack: [], name: "Null" }, _)))
             && !TypeHelper.compare(arg.t, toType);
+    }
+
+    function reconcileLocalArgument(arg: HxbTypedExpr, toType: HxbType): Bool {
+        // An inlined local can have a different storage type in Go.
+        var localType = switch arg.expr {
+            case TLocal(v): v.type;
+            case _: return false;
+        }
+        if (localType == null || TypeHelper.compare(localType, toType)) return false;
+        var converted = TypeHelper.reconcile(toType, arg, localType);
+        if (converted == null) return false;
+        arg.expr = converted.expr;
+        arg.t = converted.t;
+        return true;
     }
 
     function rewriteSpreadArg(arg: HxbTypedExpr, elementType: HxbType): Void {

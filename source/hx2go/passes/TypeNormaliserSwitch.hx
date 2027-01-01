@@ -26,7 +26,10 @@ class TypeNormaliserSwitch extends CompilerPass {
     }
 
     public function unwrapNull(expr: HxbTypedExpr): Void {
-        return switch expr.t {
+        // Preserve the outer type when present; wrappers can lack a type.
+        var type = expr.t ?? ExprHelper.unwrap(expr).t;
+        if (type == null) return;
+        return switch type {
             case TAbstract({ name: "Null", pack: [] }, p):
                 var o = ExprHelper.createCast(expr, p[0]);
                 expr.expr = o.expr;

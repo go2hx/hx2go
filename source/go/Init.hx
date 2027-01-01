@@ -60,8 +60,8 @@ class Init {
 		Compiler.define("no-tre"); // forcibly disable it for now...
 		var self = Context.resolvePath("go/Init.hx");
 		var path = Path.join([ Path.directory(self), '..', '..' ]);
-		// override layer first so its modules take priority over both the Go's std
-		// (std/) and Haxe's std.
+		// Use .go.hx for stdlib overrides: addClassPath also exposes these
+		// directories to macros, which must keep using the host stdlib.
 		var path_std = Path.join([ path, '_std' ]);
 		Compiler.addClassPath(path_std);
 		var pathstd = Path.join([ path, 'std' ]);

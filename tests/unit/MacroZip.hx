@@ -11,4 +11,7 @@ private class MacroZipHelper {
 
 function main() {
     assert(MacroZipHelper.roundtrip() == "hello");
+    var input = haxe.io.Bytes.ofString("runtime zip roundtrip");
+    var packed = haxe.zip.Compress.run(input, 9);
+    assert(haxe.zip.Uncompress.run(packed).toString() == input.toString());
 }

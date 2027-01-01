@@ -5,6 +5,7 @@ import hxb.HxbModuleType;
 import hxb.Typed.HxbTypedExprDef;
 import hxb.HxbType;
 import hx2go.util.ExprHelper;
+import hx2go.util.ExprHelper.UnwrapMode;
 import hxb.Typed.HxbVarKind;
 import hxb.Typed.HxbVar;
 import hx2go.util.TypeHelper;
@@ -39,12 +40,7 @@ class CastClosure extends CompilerPass {
     }
 
     static function isNullConst(e: HxbTypedExpr): Bool {
-        return switch e.expr {
-            case TConst(TNull): true;
-            case TCast(inner, _): isNullConst(inner);
-            case TParenthesis(inner): isNullConst(inner);
-            case _: false;
-        }
+        return ExprHelper.unwrap(e, UnwrapMode.Casts).expr.match(TConst(TNull));
     }
 
     public function execute(expr: HxbTypedExpr, frame: ContextFrame): Void {

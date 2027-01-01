@@ -3,6 +3,7 @@ package hx2go.passes;
 import hxb.Typed.HxbTypedExpr;
 import hxb.tools.TypedExprTools;
 import hx2go.util.ExprHelper;
+import hx2go.util.ExprHelper.UnwrapMode;
 
 class RewriteSyntaxSelect extends CompilerPass {
 
@@ -24,7 +25,7 @@ class RewriteSyntaxSelect extends CompilerPass {
                 }
 
                 for (param in params) {
-                    switch unwrap(param).expr {
+                    switch ExprHelper.unwrap(param, UnwrapMode.All).expr {
                         case TCall({ expr: TField(_, FStatic({ name: 'Select' }, cf)) }, cargs): {
                             switch cf.name {
                                 // Select.receive(chan, f) -> `case v := <-chan: f(v)`. The
@@ -63,13 +64,6 @@ class RewriteSyntaxSelect extends CompilerPass {
             }
 
             case _: null;
-        }
-    }
-
-    static function unwrap(e: HxbTypedExpr): HxbTypedExpr {
-        return switch e.expr {
-            case TParenthesis(inner) | TMeta(_, inner) | TCast(inner, _): unwrap(inner);
-            case _: e;
         }
     }
 

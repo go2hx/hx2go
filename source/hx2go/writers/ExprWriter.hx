@@ -15,6 +15,7 @@ import hxb.Typed.HxbTypedExpr;
 import hxb.Typed.HxbTypedExprDef.TConst;
 import hxb.Ast.HxbBinop;
 import hx2go.util.TypeHelper;
+import hx2go.util.ExprHelper;
 import hxb.Ast.HxbUnop;
 import hxb.Typed.HxbTypedExprDef;
 import hxb.Typed.HxbTObjectField;
@@ -551,15 +552,6 @@ class ExprWriter extends WriterImpl {
         return '';
     }
 
-    function isNumericConst(e: HxbTypedExpr): Bool {
-        return switch e.expr {
-            case TConst(TInt(_) | TFloat(_)): true;
-            case TParenthesis(inner) | TMeta(_, inner): isNumericConst(inner);
-            case TUnop(_, _, inner): isNumericConst(inner);
-            case _: false;
-        }
-    }
-
     public function writeCast(expr: HxbTypedExpr, e: HxbTypedExpr, ref: HxbModuleTypeRef): OutputBuffer {
         var buf = new OutputBuffer();
 
@@ -603,7 +595,7 @@ class ExprWriter extends WriterImpl {
             case [TString, TInt]:
                 buf.addBufferInline(writeExpr(e)); // TODO: investigate this better
 
-            case [(TInt | TFloat), (TDynamic(_) | TDynamicAny)] if (isNumericConst(e)):
+            case [(TInt | TFloat), (TDynamic(_) | TDynamicAny)] if (ExprHelper.isNumericConst(e)):
                 var scalarGo = writer.types.writeHxbType(e.t).toString();
                 buf.addInline('(($scalarGo)(');
                 buf.addBufferInline(writeExpr(e));

@@ -4,6 +4,7 @@ import hxb.Typed.HxbTypedExpr;
 import hxb.HxbModuleType;
 import hx2go.util.TypeHelper;
 import hx2go.util.ExprHelper;
+import hx2go.util.ExprHelper.UnwrapMode;
 import hx2go.normaliser.Semantics;
 import hxb.Ast.HxbBinop;
 import hxb.HxbType;
@@ -229,11 +230,7 @@ class NullableCompare extends CompilerPass {
     }
 
     static function isValueConst(e: HxbTypedExpr): Bool {
-        return switch e.expr {
-            case TConst(TInt(_) | TFloat(_) | TBool(_) | TString(_)): true;
-            case TParenthesis(inner) | TMeta(_, inner) | TCast(inner, _): isValueConst(inner);
-            case _: false;
-        }
+        return ExprHelper.unwrap(e, UnwrapMode.All).expr.match(TConst(TInt(_) | TFloat(_) | TBool(_) | TString(_)));
     }
 
 }

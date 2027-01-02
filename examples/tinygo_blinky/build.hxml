@@ -1,0 +1,7 @@
+-cp examples/tinygo_blinky
+-L hx2go
+--main Main
+-D go-tinygo=pico
+-D go-tinygo-flags=-opt=z -no-debug -scheduler=none
+--dce full
+--custom-target go=output/examples/tinygo_blinky

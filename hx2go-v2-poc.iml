@@ -41,6 +41,17 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
+      <library name="haxelib: hxcoro 0.0.1">
+        <CLASSES>
+          <root url="file://$USER_HOME$/Downloads/hxcoro/src/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES>
+          <root url="file://$USER_HOME$/Downloads/hxcoro/src/" />
+        </SOURCES>
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
       <library name="haxelib: utest 2.0.0-alpha [git]">
         <CLASSES>
           <root url="file://$USER_HOME$/haxelib/utest/git/src/" />

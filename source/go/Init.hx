@@ -18,21 +18,31 @@ class Init {
 	static final pcre2Lib = "github.com/go-regexp/pcre2";
 	static final pcre2Version = "v0.1.0";
 	static final targetVars = ["GOOS" => "go-os", "GOARCH" => "go-arch"];
+	static final hostVars = ["GOOS", "GOARCH", "GOARM", "GOROOT", "GOFLAGS", "CGO_ENABLED"];
 
 	static function restoreHostEnv():Void {
-		for (name in targetVars.keys()) {
+		for (name in hostVars) {
 			var key = 'HX2GO_HOST_$name';
 			var saved = Sys.getEnv(key);
 
 			if (saved == null) {
 				Sys.putEnv(key, ":" + (Sys.getEnv(name) ?? ""));
 			} else {
-				Sys.putEnv(name, saved.substr(1));
+				var value = saved.substr(1);
+				Sys.putEnv(name, value == "" ? null : value);
 			}
 		}
 	}
 
 	static function applyTargetEnv():Void {
+		if (TinyGo.enabled()) {
+			for (name => value in TinyGo.env()) {
+				Sys.putEnv(name, value);
+			}
+
+			return;
+		}
+
 		for (name => define in targetVars) {
 			var value = Context.definedValue(define);
 			if (value == null) {
@@ -57,7 +67,9 @@ class Init {
 			return;
 		}
 
+		TinyGo.check();
 		Compiler.define("no-tre"); // forcibly disable it for now...
+
 		var self = Context.resolvePath("go/Init.hx");
 		var path = Path.join([ Path.directory(self), '..', '..' ]);
 		// override layer first so its modules take priority over both the Go's std
@@ -83,7 +95,11 @@ class Init {
 			libraries.push('$pcre2Lib@$pcre2Version');
 		}
 
-		var platform = '${Context.definedValue("go-os") ?? ""}/${Context.definedValue("go-arch") ?? ""}';
+		if (TinyGo.enabled() && !libraries.exists(lib -> lib == "machine")) {
+			libraries.push("machine");
+		}
+
+		var platform = TinyGo.enabled() ? TinyGo.platform() : '${Context.definedValue("go-os") ?? ""}/${Context.definedValue("go-arch") ?? ""}';
 		var libKey = libraries.concat([platform]).join("+");
 		if (libraries.length > 0 && builtLibs != libKey) {
 
@@ -93,6 +109,11 @@ class Init {
 			var libCachePath = Path.join([librariesOutput, ".libset"]);
 			var prevLibCache = FileSystem.exists(libCachePath) ? File.getContent(libCachePath) : "";
 			var forceRebuild = rebuildBool(path, false);
+
+			if (prevLibCache != "" && prevLibCache.split("\n").pop() != platform) {
+				deleteRecursive(librariesOutput);
+				FileSystem.createDirectory(librariesOutput);
+			}
 
 			if (newGoMod || prevLibCache != libCache) {
 				applyTargetEnv();
@@ -146,7 +167,7 @@ class Init {
 		return Path.join([ path, "output/bootstrap/main", executable("main") ]);
 	}
 
-	static function fail(message: String): Void {
+	public static function fail(message: String): Void {
 		var out = Sys.stderr();
 		out.writeString('[hx2go] $message\n');
 		out.flush();
@@ -343,15 +364,26 @@ class Init {
 
 			var res = haxe.Serializer.run(resourceMap);
 
+			if (TinyGo.enabled()) {
+				applyTargetEnv();
+			}
+
 			if (!Context.defined("no-compilation")) {
 				if (!Context.defined("go-no-bootstrap")) {
 					final bin = getBin(path);
 					if (rebuildBool(path, false)) {
 						Sys.println("Building the hx2go backend in Go");
 						Sys.setCwd(path);
+						restoreHostEnv();
+
 						var code = Sys.command('haxe Bootstrap.hxml -D go-no-rebuild');
+						if (TinyGo.enabled()) {
+							applyTargetEnv();
+						}
+
 						if (code != 0)
 							fail('bootstrap failed, $bin might be stale');
+
 						Sys.setCwd(Path.removeTrailingSlashes(root));
 					}
 					var args = [archiveOutput, sourceOutput, mainClassName, singleFile ? "1" : "0", sourcelineComments ? "1" : "0", res, times ? "1" : "0", codegenVersion, disableIncrementalCache ? "1" : "0", sourcemaps ? "1" : "0", goPackage, noEntry ? "1" : "0", profileEnabled ? "1" : "0"];
@@ -368,6 +400,15 @@ class Init {
 					if (code != 0)
 						fail("compiler(eval) failed");
 				}
+			}
+
+			if (TinyGo.enabled()) {
+				restoreHostEnv();
+				if (!Context.defined("no-compilation")) {
+					runTinyGo(sourceOutput);
+				}
+
+				return;
 			}
 
 			applyTargetEnv();
@@ -408,6 +449,34 @@ class Init {
 		var sorted = [for (path in paths.keys()) path];
 		sorted.sort((a, b) -> b.length - a.length);
 		return sorted.map(path -> paths[path] + path);
+	}
+
+	static function runTinyGo(sourceOutput:String):Void {
+		if (Context.defined("go-build")) {
+			TinyGo.build(sourceOutput);
+		}
+
+		if (Context.defined("go-flash")) {
+			TinyGo.flash(sourceOutput);
+		} else if (Context.defined("go-monitor")) {
+			TinyGo.monitor(sourceOutput);
+		}
+
+		if (Context.defined("go-run")) {
+			TinyGo.runProgram(sourceOutput);
+		}
+	}
+
+	static function deleteRecursive(path:String):Void {
+		if (!FileSystem.isDirectory(path)) {
+			FileSystem.deleteFile(path);
+			return;
+		}
+
+		for (entry in FileSystem.readDirectory(path)) {
+			deleteRecursive(Path.join([path, entry]));
+		}
+		FileSystem.deleteDirectory(path);
 	}
 
 	static function goBuild(sourceOutput:String):Void {
@@ -496,6 +565,26 @@ class Init {
 		Compiler.registerCustomDefine({
 			define: "go-arch=",
 			doc: "target architecture, sets GOARCH for go-lib externs and --cmd",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-tinygo=",
+			doc: "use TinyGo for the given target, e.g. pico, esp32, wasm, etc. (requires TinyGo installed)",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-tinygo-flags=",
+			doc: "extra flags for every tinygo command, separated by spaces",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-flash",
+			doc: "flash the program to the board with TinyGo, -D go-flash=port picks the port",
+			platforms: [CustomTarget("go")],
+		});
+		Compiler.registerCustomDefine({
+			define: "go-monitor",
+			doc: "open the serial monitor, after flashing when used with go-flash, -D go-monitor=rate sets the baud rate",
 			platforms: [CustomTarget("go")],
 		});
 		Compiler.registerCustomDefine({

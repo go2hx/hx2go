@@ -1,0 +1,7 @@
+-cp examples/tinygo_uefi
+-L hx2go
+--main Main
+-D go-tinygo=uefi-amd64
+-D go-tinygo-flags=-no-debug -gc=conservative
+-D go-build=output/examples/tinygo_uefi/esp/EFI/BOOT/BOOTX64.EFI
+--custom-target go=output/examples/tinygo_uefi

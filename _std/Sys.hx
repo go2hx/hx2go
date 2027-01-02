@@ -89,6 +89,7 @@ class Sys {
         }
     }
 
+    #if !go_tinygo_baremetal
     @:allow(sys.io.Process)
     static function buildCmd(cmd: String, args: Array<String>): Pointer<go.os.exec.Cmd> {
         if (args != null)
@@ -127,6 +128,12 @@ class Sys {
 
         return exitCode;
     }
+
+    #else
+    public static function command(cmd: String, args: Array<String>=null): Int {
+        throw 'Sys.command is not supported on this board';
+    }
+    #end
 
     public static function exit(code: Int): Void {
         go.haxe.HxProfile.stop();
@@ -183,6 +190,9 @@ class Sys {
     }
 
     public static function getChar(echo: Bool): Int {
+        #if go_tinygo_baremetal
+        throw 'Sys.getChar is not supported on this board';
+        #else
         // raw mode
         var oldState = Term.makeRaw(Go.int(Os.stdin.fd())).sure();
         // restore to previous mode
@@ -195,6 +205,7 @@ class Sys {
             Sys.println(String.fromCharCode(b[0]));
         }
         return b[0];
+        #end
     }
 
 }

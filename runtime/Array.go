@@ -11,6 +11,7 @@ import (
 var hxArrayConstructors sync.Map
 
 func HxRegisterArrayConstructor[T any]() {
+	hxInstantiateArray[T]()
 	target := reflect.TypeOf((*HxArray[T])(nil)).Elem()
 	if _, ok := hxArrayConstructors.Load(target); !ok {
 		hxArrayConstructors.Store(target, func(src HxArrayDyn) any { return HxArrayView[T]{src} })
@@ -94,7 +95,41 @@ type HxArrayImpl[T any] struct {
 	closures map[string]any
 }
 
+// TinyGo 0.45 gives these the wrong signature when a method is the first to use them (golang/go#81602).
+func hxInstantiateArray[T any]() {
+	_ = HxDefault[T]
+	_ = HxDefault[HxNullable[T]]
+	_ = HxConvert[T]
+	_ = HxString[T]
+	_ = HxString[HxNullable[T]]
+	_ = HxMakeArray[T]
+	_ = HxMakeArrayView[T]
+	_ = Hx_Array_Map[T, any]
+	_ = Hx_Array_Push[T]
+	_ = Hx_Array_Pop[T]
+	_ = Hx_Array_Shift[T]
+	_ = Hx_Array_Unshift[T]
+	_ = Hx_Array_Insert[T]
+	_ = Hx_Array_Remove[T]
+	_ = Hx_Array_Contains[T]
+	_ = Hx_Array_IndexOf[T]
+	_ = Hx_Array_LastIndexOf[T]
+	_ = Hx_Array_Concat[T]
+	_ = Hx_Array_Copy[T]
+	_ = Hx_Array_Slice[T]
+	_ = Hx_Array_Splice[T]
+	_ = Hx_Array_Reverse[T]
+	_ = Hx_Array_Sort[T]
+	_ = Hx_Array_Filter[T]
+	_ = Hx_Array_Resize[T]
+	_ = Hx_Array_Join[T]
+	_ = Hx_Array_ToString[T]
+	_ = Hx_Array_Iterator[T]
+	_ = Hx_Array_KeyValueIterator[T]
+}
+
 func HxMakeArray[T any](items ...T) HxArray[T] {
+	hxInstantiateArray[T]()
 	local := make([]T, len(items))
 	copy(local, items)
 	return &HxArrayImpl[T]{data: local}
@@ -369,6 +404,7 @@ func (this HxArrayView[T]) hxArraySource() HxArrayDyn {
 }
 
 func HxMakeArrayView[T any](src HxArrayDyn) HxArray[T] {
+	hxInstantiateArray[T]()
 	if src == nil || isNilArraySource(src) {
 		return nil
 	}

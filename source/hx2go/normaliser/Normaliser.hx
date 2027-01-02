@@ -266,6 +266,10 @@ class Normaliser {
                     var argName: String = a.v.name;
                     local.variableAliases.remove(argName);
 
+                    if (!local.variableIterations.exists(argName)) {
+                        local.variableIterations.set(argName, 0);
+                    }
+
                     if (a.value != null && a.v.type != null && !Semantics.isConstant(a.value) && !Semantics.isNullableType(context, a.v.type)) {
                         a.value = new HxbTypedExpr(TBlock([
                             new HxbTypedExpr(TBinop(OpAssign, new HxbTypedExpr(TLocal(a.v), a.v.type, a.v.pos), a.value), a.v.type, a.v.pos)

@@ -10,8 +10,23 @@ package go.reflect;
     and colon (U+003A ':').  Each value is quoted using U+0022 '"'
     characters and Go string literal syntax.
 **/
+@:forward
 @:go.Type({ name: "StructTag", instanceName: "reflect.StructTag", imports: ["reflect"] })
-extern typedef StructTag = haxe.extern.EitherType<String, {
+extern abstract StructTag(_StructTag) from _StructTag to _StructTag {
+
+    @:from static extern inline function fromBasic(value: String): StructTag {
+        return _StructTagConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): String {
+        return go.Syntax.code("string({0})", this);
+    }
+
+}
+
+@:go.Type({ name: "StructTag", instanceName: "reflect.StructTag", imports: ["reflect"] })
+private extern class _StructTag {
+
     /**
         Get returns the value associated with key in the tag string.
         If there is no such key in the tag, Get returns the empty string.
@@ -30,4 +45,11 @@ extern typedef StructTag = haxe.extern.EitherType<String, {
     **/
     @:go.Tuple("value", "ok") @:native("Lookup") function lookup(key: String): (go.Tuple<{ value: String, ok: Bool }>);
 
-}>;
+}
+
+@:go.Type({ name: "reflect", instanceName: "reflect.reflect", imports: ["reflect"] })
+private extern class _StructTagConv {
+
+    @:pure @:native("StructTag") static function of<T>(value: T): _StructTag;
+
+}

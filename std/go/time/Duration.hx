@@ -5,8 +5,75 @@ package go.time;
     as an int64 nanosecond count. The representation limits the
     largest representable duration to approximately 290 years.
 **/
+@:forward
 @:go.Type({ name: "Duration", instanceName: "time.Duration", imports: ["time"] })
-extern typedef Duration = haxe.extern.EitherType<go.Int64, {
+extern abstract Duration(_Duration) from _Duration to _Duration {
+
+    @:from static extern inline function fromBasic(value: go.Int64): Duration {
+        return _DurationConv.of(value);
+    }
+
+    @:from static extern inline function fromInt(value: Int): Duration {
+        return _DurationConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): go.Int64 {
+        return go.Syntax.code("int64({0})", this);
+    }
+
+    @:op(A + B) static extern inline function add(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} + {1})", a, b);
+    }
+
+    @:op(A / B) static extern inline function div(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} / {1})", a, b);
+    }
+
+    @:op(A * B) static extern inline function mul(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} * {1})", a, b);
+    }
+
+    @:op(A - B) static extern inline function sub(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} - {1})", a, b);
+    }
+
+    @:op(A > B) static extern inline function gt(a: Duration, b: Duration): Bool {
+        return go.Syntax.code("({0} > {1})", a, b);
+    }
+
+    @:op(A >= B) static extern inline function gte(a: Duration, b: Duration): Bool {
+        return go.Syntax.code("({0} >= {1})", a, b);
+    }
+
+    @:op(A < B) static extern inline function lt(a: Duration, b: Duration): Bool {
+        return go.Syntax.code("({0} < {1})", a, b);
+    }
+
+    @:op(A <= B) static extern inline function lte(a: Duration, b: Duration): Bool {
+        return go.Syntax.code("({0} <= {1})", a, b);
+    }
+
+    @:op(A & B) static extern inline function and(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} & {1})", a, b);
+    }
+
+    @:op(A % B) static extern inline function mod(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} % {1})", a, b);
+    }
+
+    @:op(A | B) static extern inline function or(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} | {1})", a, b);
+    }
+
+    @:op(A ^ B) static extern inline function xor(a: Duration, b: Duration): Duration {
+        return go.Syntax.code("({0} ^ {1})", a, b);
+    }
+
+}
+
+@:go.Type({ name: "Duration", instanceName: "time.Duration", imports: ["time"] })
+private extern class _Duration {
+
     /**
         Abs returns the absolute value of d.
         As a special case, Duration([math.MinInt64]) is converted to Duration([math.MaxInt64]),
@@ -59,4 +126,11 @@ extern typedef Duration = haxe.extern.EitherType<go.Int64, {
     **/
     @:native("Truncate") function truncate(m: go.time.Duration): (go.time.Duration);
 
-}>;
+}
+
+@:go.Type({ name: "time", instanceName: "time.time", imports: ["time"] })
+private extern class _DurationConv {
+
+    @:pure @:native("Duration") static function of<T>(value: T): _Duration;
+
+}

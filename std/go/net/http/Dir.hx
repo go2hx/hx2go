@@ -18,12 +18,34 @@ package go.net.http;
     
     An empty Dir is treated as ".".
 **/
+@:forward
 @:go.Type({ name: "Dir", instanceName: "http.Dir", imports: ["net/http"] })
-extern typedef Dir = haxe.extern.EitherType<String, {
+extern abstract Dir(_Dir) from _Dir to _Dir {
+
+    @:from static extern inline function fromBasic(value: String): Dir {
+        return _DirConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): String {
+        return go.Syntax.code("string({0})", this);
+    }
+
+}
+
+@:go.Type({ name: "Dir", instanceName: "http.Dir", imports: ["net/http"] })
+private extern class _Dir {
+
     /**
         Open implements [FileSystem] using [os.Open], opening files for reading rooted
         and relative to the directory d.
     **/
     @:native("Open") function open(name: String): (go.Result<go.net.http.File>);
 
-}>;
+}
+
+@:go.Type({ name: "http", instanceName: "http.http", imports: ["net/http"] })
+private extern class _DirConv {
+
+    @:pure @:native("Dir") static function of<T>(value: T): _Dir;
+
+}

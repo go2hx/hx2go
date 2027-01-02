@@ -96,8 +96,75 @@ package go.runtime.cgo;
     		// Output: hello Go
     	}
 **/
+@:forward
 @:go.Type({ name: "Handle", instanceName: "cgo.Handle", imports: ["runtime/cgo"] })
-extern typedef Handle = haxe.extern.EitherType<go.UIntPtr, {
+extern abstract Handle(_Handle) from _Handle to _Handle {
+
+    @:from static extern inline function fromBasic(value: go.UIntPtr): Handle {
+        return _HandleConv.of(value);
+    }
+
+    @:from static extern inline function fromInt(value: Int): Handle {
+        return _HandleConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): go.UIntPtr {
+        return go.Syntax.code("uintptr({0})", this);
+    }
+
+    @:op(A + B) static extern inline function add(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} + {1})", a, b);
+    }
+
+    @:op(A / B) static extern inline function div(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} / {1})", a, b);
+    }
+
+    @:op(A * B) static extern inline function mul(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} * {1})", a, b);
+    }
+
+    @:op(A - B) static extern inline function sub(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} - {1})", a, b);
+    }
+
+    @:op(A > B) static extern inline function gt(a: Handle, b: Handle): Bool {
+        return go.Syntax.code("({0} > {1})", a, b);
+    }
+
+    @:op(A >= B) static extern inline function gte(a: Handle, b: Handle): Bool {
+        return go.Syntax.code("({0} >= {1})", a, b);
+    }
+
+    @:op(A < B) static extern inline function lt(a: Handle, b: Handle): Bool {
+        return go.Syntax.code("({0} < {1})", a, b);
+    }
+
+    @:op(A <= B) static extern inline function lte(a: Handle, b: Handle): Bool {
+        return go.Syntax.code("({0} <= {1})", a, b);
+    }
+
+    @:op(A & B) static extern inline function and(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} & {1})", a, b);
+    }
+
+    @:op(A % B) static extern inline function mod(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} % {1})", a, b);
+    }
+
+    @:op(A | B) static extern inline function or(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} | {1})", a, b);
+    }
+
+    @:op(A ^ B) static extern inline function xor(a: Handle, b: Handle): Handle {
+        return go.Syntax.code("({0} ^ {1})", a, b);
+    }
+
+}
+
+@:go.Type({ name: "Handle", instanceName: "cgo.Handle", imports: ["runtime/cgo"] })
+private extern class _Handle {
+
     /**
         Delete invalidates a handle. This method should only be called once
         the program no longer needs to pass the handle to C and the C code
@@ -113,4 +180,11 @@ extern typedef Handle = haxe.extern.EitherType<go.UIntPtr, {
     **/
     @:native("Value") function value(): (Dynamic);
 
-}>;
+}
+
+@:go.Type({ name: "cgo", instanceName: "cgo.cgo", imports: ["runtime/cgo"] })
+private extern class _HandleConv {
+
+    @:pure @:native("Handle") static function of<T>(value: T): _Handle;
+
+}

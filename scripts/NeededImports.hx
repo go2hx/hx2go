@@ -11,12 +11,13 @@ function main() {
     var externDir = Path.join([root, "hx2go-extern"]);
     var bin = Path.join([externDir, "output", "main", "main"]);
     if (Sys.systemName() == "Windows") bin += ".exe";
-    if (!FileSystem.exists(bin)) {
-        Sys.println("Building hx2go-extern...");
-        var oldCwd = Sys.getCwd();
-        Sys.setCwd(externDir);
-        Sys.command("haxe", ["Compile.hxml"]);
-        Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
+    Sys.println("Building hx2go-extern...");
+    var oldCwd = Sys.getCwd();
+    Sys.setCwd(externDir);
+    var code = Sys.command("haxe", ["Compile.hxml"]);
+    Sys.setCwd(Path.removeTrailingSlashes(oldCwd));
+    if (code != 0) {
+        Sys.exit(code);
     }
     
     Sys.putEnv("GOOS", "darwin");

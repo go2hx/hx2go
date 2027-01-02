@@ -6,7 +6,7 @@ function main() {
 		var args = ["haxe", 'examples/$dir/build.hxml', '--macro', 'include("go")'];
 		// skip for CI
 		switch dir {
-			case "miqt", "gtk", "http_fileserver", "ebiten", "ssh_client", "bluetooth", "ollama", "tsnet", "go-app", "audio-visualiser", "tinygo_blinky":
+			case "miqt", "gtk", "http_fileserver", "ebiten", "ssh_client", "bluetooth", "ollama", "tsnet", "go-app", "audio-visualiser", "tinygo_blinky", "tinygo_uefi":
 				#if compile_only
 				args.push("--no-output");
 				#else

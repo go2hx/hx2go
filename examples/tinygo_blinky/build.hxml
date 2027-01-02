@@ -3,5 +3,6 @@
 --main Main
 -D go-tinygo=esp32s3-generic
 -D go-lib=tinygo.org/x/drivers/ws2812@dev
+-D go-build=output/examples/tinygo_blinky/blinky.bin
 --dce full
 --custom-target go=output/examples/tinygo_blinky

@@ -7,8 +7,75 @@ package go.io.fs;
     to another portably. Not all bits apply to all systems.
     The only required bit is [ModeDir] for directories.
 **/
+@:forward
 @:go.Type({ name: "FileMode", instanceName: "fs.FileMode", imports: ["io/fs"] })
-extern typedef FileMode = haxe.extern.EitherType<go.UInt32, {
+extern abstract FileMode(_FileMode) from _FileMode to _FileMode {
+
+    @:from static extern inline function fromBasic(value: go.UInt32): FileMode {
+        return _FileModeConv.of(value);
+    }
+
+    @:from static extern inline function fromInt(value: Int): FileMode {
+        return _FileModeConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): go.UInt32 {
+        return go.Syntax.code("uint32({0})", this);
+    }
+
+    @:op(A + B) static extern inline function add(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} + {1})", a, b);
+    }
+
+    @:op(A / B) static extern inline function div(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} / {1})", a, b);
+    }
+
+    @:op(A * B) static extern inline function mul(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} * {1})", a, b);
+    }
+
+    @:op(A - B) static extern inline function sub(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} - {1})", a, b);
+    }
+
+    @:op(A > B) static extern inline function gt(a: FileMode, b: FileMode): Bool {
+        return go.Syntax.code("({0} > {1})", a, b);
+    }
+
+    @:op(A >= B) static extern inline function gte(a: FileMode, b: FileMode): Bool {
+        return go.Syntax.code("({0} >= {1})", a, b);
+    }
+
+    @:op(A < B) static extern inline function lt(a: FileMode, b: FileMode): Bool {
+        return go.Syntax.code("({0} < {1})", a, b);
+    }
+
+    @:op(A <= B) static extern inline function lte(a: FileMode, b: FileMode): Bool {
+        return go.Syntax.code("({0} <= {1})", a, b);
+    }
+
+    @:op(A & B) static extern inline function and(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} & {1})", a, b);
+    }
+
+    @:op(A % B) static extern inline function mod(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} % {1})", a, b);
+    }
+
+    @:op(A | B) static extern inline function or(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} | {1})", a, b);
+    }
+
+    @:op(A ^ B) static extern inline function xor(a: FileMode, b: FileMode): FileMode {
+        return go.Syntax.code("({0} ^ {1})", a, b);
+    }
+
+}
+
+@:go.Type({ name: "FileMode", instanceName: "fs.FileMode", imports: ["io/fs"] })
+private extern class _FileMode {
+
     /**
         IsDir reports whether m describes a directory.
         That is, it tests for the [ModeDir] bit being set in m.
@@ -29,4 +96,11 @@ extern typedef FileMode = haxe.extern.EitherType<go.UInt32, {
     **/
     @:native("Type") function type(): (go.io.fs.FileMode);
 
-}>;
+}
+
+@:go.Type({ name: "fs", instanceName: "fs.fs", imports: ["io/fs"] })
+private extern class _FileModeConv {
+
+    @:pure @:native("FileMode") static function of<T>(value: T): _FileMode;
+
+}

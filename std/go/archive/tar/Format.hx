@@ -39,8 +39,82 @@ package go.archive.tar;
     
     The Writer currently provides no support for sparse files.
 **/
+@:forward
 @:go.Type({ name: "Format", instanceName: "tar.Format", imports: ["archive/tar"] })
-extern typedef Format = haxe.extern.EitherType<go.GoInt, {
+extern abstract Format(_Format) from _Format to _Format {
+
+    @:from static extern inline function fromBasic(value: go.GoInt): Format {
+        return _FormatConv.of(value);
+    }
+
+    @:from static extern inline function fromInt(value: Int): Format {
+        return _FormatConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): go.GoInt {
+        return go.Syntax.code("int({0})", this);
+    }
+
+    @:op(A + B) static extern inline function add(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} + {1})", a, b);
+    }
+
+    @:op(A / B) static extern inline function div(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} / {1})", a, b);
+    }
+
+    @:op(A * B) static extern inline function mul(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} * {1})", a, b);
+    }
+
+    @:op(A - B) static extern inline function sub(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} - {1})", a, b);
+    }
+
+    @:op(A > B) static extern inline function gt(a: Format, b: Format): Bool {
+        return go.Syntax.code("({0} > {1})", a, b);
+    }
+
+    @:op(A >= B) static extern inline function gte(a: Format, b: Format): Bool {
+        return go.Syntax.code("({0} >= {1})", a, b);
+    }
+
+    @:op(A < B) static extern inline function lt(a: Format, b: Format): Bool {
+        return go.Syntax.code("({0} < {1})", a, b);
+    }
+
+    @:op(A <= B) static extern inline function lte(a: Format, b: Format): Bool {
+        return go.Syntax.code("({0} <= {1})", a, b);
+    }
+
+    @:op(A & B) static extern inline function and(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} & {1})", a, b);
+    }
+
+    @:op(A % B) static extern inline function mod(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} % {1})", a, b);
+    }
+
+    @:op(A | B) static extern inline function or(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} | {1})", a, b);
+    }
+
+    @:op(A ^ B) static extern inline function xor(a: Format, b: Format): Format {
+        return go.Syntax.code("({0} ^ {1})", a, b);
+    }
+
+}
+
+@:go.Type({ name: "Format", instanceName: "tar.Format", imports: ["archive/tar"] })
+private extern class _Format {
+
     @:native("String") function string(): (String);
 
-}>;
+}
+
+@:go.Type({ name: "tar", instanceName: "tar.tar", imports: ["archive/tar"] })
+private extern class _FormatConv {
+
+    @:pure @:native("Format") static function of<T>(value: T): _Format;
+
+}

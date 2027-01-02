@@ -32,8 +32,82 @@ package go.golang_org.x.tools.go.packages;
       - https://go.dev/issue/58726
       - https://go.dev/issue/63517
 **/
+@:forward
 @:go.Type({ name: "LoadMode", instanceName: "packages.LoadMode", imports: ["golang.org/x/tools/go/packages"] })
-extern typedef LoadMode = haxe.extern.EitherType<go.GoInt, {
+extern abstract LoadMode(_LoadMode) from _LoadMode to _LoadMode {
+
+    @:from static extern inline function fromBasic(value: go.GoInt): LoadMode {
+        return _LoadModeConv.of(value);
+    }
+
+    @:from static extern inline function fromInt(value: Int): LoadMode {
+        return _LoadModeConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): go.GoInt {
+        return go.Syntax.code("int({0})", this);
+    }
+
+    @:op(A + B) static extern inline function add(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} + {1})", a, b);
+    }
+
+    @:op(A / B) static extern inline function div(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} / {1})", a, b);
+    }
+
+    @:op(A * B) static extern inline function mul(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} * {1})", a, b);
+    }
+
+    @:op(A - B) static extern inline function sub(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} - {1})", a, b);
+    }
+
+    @:op(A > B) static extern inline function gt(a: LoadMode, b: LoadMode): Bool {
+        return go.Syntax.code("({0} > {1})", a, b);
+    }
+
+    @:op(A >= B) static extern inline function gte(a: LoadMode, b: LoadMode): Bool {
+        return go.Syntax.code("({0} >= {1})", a, b);
+    }
+
+    @:op(A < B) static extern inline function lt(a: LoadMode, b: LoadMode): Bool {
+        return go.Syntax.code("({0} < {1})", a, b);
+    }
+
+    @:op(A <= B) static extern inline function lte(a: LoadMode, b: LoadMode): Bool {
+        return go.Syntax.code("({0} <= {1})", a, b);
+    }
+
+    @:op(A & B) static extern inline function and(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} & {1})", a, b);
+    }
+
+    @:op(A % B) static extern inline function mod(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} % {1})", a, b);
+    }
+
+    @:op(A | B) static extern inline function or(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} | {1})", a, b);
+    }
+
+    @:op(A ^ B) static extern inline function xor(a: LoadMode, b: LoadMode): LoadMode {
+        return go.Syntax.code("({0} ^ {1})", a, b);
+    }
+
+}
+
+@:go.Type({ name: "LoadMode", instanceName: "packages.LoadMode", imports: ["golang.org/x/tools/go/packages"] })
+private extern class _LoadMode {
+
     @:native("String") function string(): (String);
 
-}>;
+}
+
+@:go.Type({ name: "packages", instanceName: "packages.packages", imports: ["golang.org/x/tools/go/packages"] })
+private extern class _LoadModeConv {
+
+    @:pure @:native("LoadMode") static function of<T>(value: T): _LoadMode;
+
+}

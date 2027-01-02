@@ -15,8 +15,23 @@ package go.encoding.json.jsontext;
     so comparability of Pointer values is equivalent to checking whether
     they both point to the same value.
 **/
+@:forward
 @:go.Type({ name: "Pointer", instanceName: "jsontext.Pointer", imports: ["encoding/json/jsontext"] })
-extern typedef Pointer = haxe.extern.EitherType<String, {
+extern abstract Pointer(_Pointer) from _Pointer to _Pointer {
+
+    @:from static extern inline function fromBasic(value: String): Pointer {
+        return _PointerConv.of(value);
+    }
+
+    @:to extern inline function toBasic(): String {
+        return go.Syntax.code("string({0})", this);
+    }
+
+}
+
+@:go.Type({ name: "Pointer", instanceName: "jsontext.Pointer", imports: ["encoding/json/jsontext"] })
+private extern class _Pointer {
+
     /**
         AppendToken appends a token to the end of p and returns the full pointer.
     **/
@@ -47,4 +62,11 @@ extern typedef Pointer = haxe.extern.EitherType<String, {
     **/
     @:native("Tokens") function tokens(): (go.iter.Seq<String>);
 
-}>;
+}
+
+@:go.Type({ name: "jsontext", instanceName: "jsontext.jsontext", imports: ["encoding/json/jsontext"] })
+private extern class _PointerConv {
+
+    @:pure @:native("Pointer") static function of<T>(value: T): _Pointer;
+
+}

@@ -18,7 +18,7 @@ class Init {
 	static final pcre2Lib = "github.com/go-regexp/pcre2";
 	static final pcre2Version = "v0.1.0";
 	static final targetVars = ["GOOS" => "go-os", "GOARCH" => "go-arch"];
-	static final hostVars = ["GOOS", "GOARCH", "GOARM", "GOROOT", "GOFLAGS"];
+	static final hostVars = ["GOOS", "GOARCH", "GOARM", "GOROOT", "GOFLAGS", "CGO_ENABLED"];
 
 	static function restoreHostEnv():Void {
 		for (name in hostVars) {

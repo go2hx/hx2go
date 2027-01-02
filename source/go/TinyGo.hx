@@ -110,6 +110,7 @@ class TinyGo {
 			"GOOS" => info.goos,
 			"GOARCH" => info.goarch,
 			"GOARM" => info.goarm ?? "",
+			"CGO_ENABLED" => "1",
 			"GOFLAGS" => '$goFlags -tags=${tags.join(",")}'.trim()
 		];
 	}

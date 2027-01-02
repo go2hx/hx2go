@@ -1,7 +1,7 @@
 -cp examples/tinygo_blinky
 -L hx2go
 --main Main
--D go-tinygo=pico
--D go-tinygo-flags=-opt=z -no-debug -scheduler=none
+-D go-tinygo=esp32s3-generic
+-D go-lib=tinygo.org/x/drivers/ws2812@dev
 --dce full
 --custom-target go=output/examples/tinygo_blinky

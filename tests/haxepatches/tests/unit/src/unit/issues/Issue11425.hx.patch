@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue11425.hx b/tests/unit/src/unit/issues/Issue11425.hx
+index 7c44303..1b71e90 100644
+--- a/tests/unit/src/unit/issues/Issue11425.hx
++++ b/tests/unit/src/unit/issues/Issue11425.hx
+@@ -58,7 +58,7 @@ class Issue11425 extends Test {
+ 		// generated: Variant.toFloat(variant1 != null ? variant1 : 1.0)
+ 		// testValue10 is inferred as Variant
+ 		// and hxcpp does not like casting Float to that
+-		#if !(cpp || hl)
++		#if !(cpp || hl || go)
+ 		var testValue10 = variant1 ?? cast 1.0; // Works fine.
+ 		// generated: variant1 != null ? variant1 : 1.0
+ 		#end

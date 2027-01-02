@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue11647.hx b/tests/unit/src/unit/issues/Issue11647.hx
+index 4463648..bce8524 100644
+--- a/tests/unit/src/unit/issues/Issue11647.hx
++++ b/tests/unit/src/unit/issues/Issue11647.hx
+@@ -1,7 +1,7 @@
+ package unit.issues;
+ 
+ class Issue11647 extends Test {
+-	#if (java || hl || cpp)
++	#if (java || hl || cpp || go)
+ 	function test() {
+ 		foo();
+ 	}

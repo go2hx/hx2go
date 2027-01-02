@@ -1,11 +1,26 @@
 import sys.FileSystem;
+import haxe.io.Path;
 
 function main() {
-    if (!FileSystem.exists("haxe")) {
-        Sys.command("git clone -b go-target https://github.com/pxshadow/haxe");
+    Sys.setCwd("../../..");
+
+    if (!FileSystem.exists("haxe/.git")) {
+        if (FileSystem.exists("haxe")) {
+            #if !macro
+            go.Os.removeAll("haxe").sure();
+            #end
+        }
+        if (Sys.command("git clone --depth 1 https://github.com/haxefoundation/haxe") != 0)
+            throw "Failed to clone haxe repository";
     }
+    if (!FileSystem.exists("haxe/.git"))
+        throw "haxe/.git not found after clone";
+
     Sys.setCwd("haxe");
+    Sys.command("git checkout development");
+    Sys.command("git reset --hard");
     Sys.command("git pull");
+    applyPatches("../tests/haxepatches");
     Sys.setCwd("tests/unit");
     // runTestSuite("macro");
     #if threads
@@ -22,6 +37,41 @@ function main() {
     #end
 }
 
+function applyPatches(dir:String) {
+    var patches = [];
+    collectPatches(dir, patches);
+    patches.sort(Reflect.compare);
+    for (patch in patches) {
+        var target = patch.substr(dir.length + 1);
+        target = target.substr(0, target.length - ".patch".length);
+        var p = new sys.io.Process("git", ["checkout", "--", target]);
+        Sys.println(p.stderr.readAll());
+        var code = p.exitCode();
+        p.close();
+        if (code != 0 && FileSystem.exists(target))
+            FileSystem.deleteFile(target);
+        if (Sys.command("git", ["apply", "--check", patch]) != 0)
+            throw 'Patch no longer applies (upstream touched these lines): $patch';
+        if (Sys.command("git", ["apply", patch]) != 0)
+            throw 'Failed to apply patch: $patch';
+    }
+    Sys.println('applied ${patches.length} patches from $dir');
+}
+
+function collectPatches(dir:String, out:Array<String>) {
+    if (!FileSystem.exists(dir))
+        throw 'patches directory not found: $dir';
+    for (entry in FileSystem.readDirectory(dir)) {
+        var full = Path.join([dir, entry]);
+        if (FileSystem.isDirectory(full)) {
+            collectPatches(full, out);
+        } else if (StringTools.endsWith(entry, ".patch")) {
+            out.push(full);
+        }
+    }
+}
+
+
 function runCommand(command:String):Bool {
     Sys.println(command);
     return Sys.command(command) == 0;
@@ -37,7 +87,7 @@ function runTestSuite(args:Array<String>, run:Bool=true) {
         if (key.indexOf("target") != -1)
             continue;
         switch key {
-            case "eval", "true", "sys", "haxe-ver", "haxe_ver", "haxe":
+            case "eval", "true", "sys", "static", "haxe-ver", "haxe_ver", "haxe", "haxe3", "haxe4", "haxe5", "interp", "go", "hx2go", "go-run", "go_run", "go-build", "go_build", "custom-target", "custom_target", "source-header", "source_header", "dce":
                 continue;
         }
         args.push("-D");
@@ -47,6 +97,7 @@ function runTestSuite(args:Array<String>, run:Bool=true) {
             args.push(key + "=" + value);
         }
     }
+    Sys.println("cwd: " + Sys.getCwd());
     Sys.println("haxe " + args.join(" "));
     var code = Sys.command('haxe', args);
     if (run) {

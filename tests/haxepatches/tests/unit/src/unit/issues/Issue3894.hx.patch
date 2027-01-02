@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/issues/Issue3894.hx b/tests/unit/src/unit/issues/Issue3894.hx
+index b82de94..8897a21 100644
+--- a/tests/unit/src/unit/issues/Issue3894.hx
++++ b/tests/unit/src/unit/issues/Issue3894.hx
+@@ -2,7 +2,7 @@ package unit.issues;
+ 
+ class Issue3894 extends Test {
+ 	function test() {
+-		#if (flash || jvm || cpp)
++		#if (flash || jvm || cpp || go)
+ 		// this doesn't actually error until post-processing so we cannot test it like this
+ 		//t(unit.HelperMacros.typeError((null : haxe.Int64)));
+ 		#end

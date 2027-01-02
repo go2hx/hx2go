@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/teststd/haxe/ds/TestWeakMap.hx b/tests/unit/src/unit/teststd/haxe/ds/TestWeakMap.hx
+index d24bc81..57ce5c6 100644
+--- a/tests/unit/src/unit/teststd/haxe/ds/TestWeakMap.hx
++++ b/tests/unit/src/unit/teststd/haxe/ds/TestWeakMap.hx
+@@ -2,7 +2,7 @@ package unit.teststd.haxe.ds;
+ 
+ class TestWeakMap extends unit.Test {
+ 	public function test() {
+-		#if (flash || jvm)
++		#if (flash || jvm)
+ 		var k1 = new IntWrap(1);
+ 		var k2 = new IntWrap(2);
+ 		var k3 = new IntWrap(3);

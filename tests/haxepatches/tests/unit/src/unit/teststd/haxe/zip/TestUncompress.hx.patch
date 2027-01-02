@@ -1,0 +1,13 @@
+diff --git a/tests/unit/src/unit/teststd/haxe/zip/TestUncompress.hx b/tests/unit/src/unit/teststd/haxe/zip/TestUncompress.hx
+index a8d7b56..d1601d8 100644
+--- a/tests/unit/src/unit/teststd/haxe/zip/TestUncompress.hx
++++ b/tests/unit/src/unit/teststd/haxe/zip/TestUncompress.hx
+@@ -3,7 +3,7 @@ package unit.teststd.haxe.zip;
+ class TestUncompress extends unit.Test {
+ 	public function test() {
+ 		// not supported in js/python yet
+-		#if (cpp || php || jvm || neko || flash)
++		#if (cpp || php || jvm || neko || flash || go)
+ 		var d = [120, 218, 43, 73, 45, 46, 1, 0, 4, 93, 1, 193];
+ 		var b = haxe.io.Bytes.alloc(d.length);
+ 		for (i in 0...d.length) b.set(i, d[i]);

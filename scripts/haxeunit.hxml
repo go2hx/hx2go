@@ -1,3 +1,5 @@
 -cp scripts
 -m RunHaxeUnitTests
---interp
+-L hx2go
+--custom-target go=output/haxeunittests
+-D go-run

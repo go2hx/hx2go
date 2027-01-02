@@ -76,6 +76,11 @@ jobs:
         with:
           haxe-version: ${{ matrix.haxe-version }}
 
+      - uses: acifani/setup-tinygo@v3
+        with:
+          tinygo-version: '0.45.0'
+          install-binaryen: 'false'
+
       - name: Haxe version
         run: haxe --version
 
